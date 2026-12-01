@@ -1,0 +1,1628 @@
+<title>BSC Admin Prototype</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B4D8C'/%3E%3Crect x='5' y='6' width='22' height='5' rx='1' fill='%231FA8E3'/%3E%3Crect x='5' y='13.5' width='22' height='5' rx='1' fill='%238ECBEE'/%3E%3Crect x='5' y='21' width='22' height='5' rx='1' fill='%23FFFFFF'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400&display=swap">
+<style>
+/* Layout: blue top band with nav, centered 1200px work area of white cards on a cool grey ground. Single light look, matching the client app. */
+:root{
+  --page:#EDF0F5; --band:#0B4D8C; --band-accent:#2AA7E1; --navy:#12295E; --sky:#1D63C7;
+  --ink:#202020; --slate:#495A8B; --slate-dk:#2E3C66; --muted:#6E7891;
+  --card:#FFFFFF; --head:#FAFBFD; --line:#E3E7EE; --line2:#D9DEE7; --border:#DCE1EA;
+  --blue:#1B6FD0; --red:#C9302C; --orange:#B45309; --green:#2E8A48; --green-bar:#3BA459;
+  --ghost:#EEF1F5; --ghost-fg:#5D6782; --outline:#C3CAD5; --tint:#F5F9FF; --tint-line:#B9CDE8;
+  --assoc:#EEF3FA; --assoc-row:#FCFDFE; --badge:#C8D4E1; --scrim:rgba(18,41,94,.28);
+  --font:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:16;background:var(--band)}
+body{background:var(--page);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.4}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* top band */
+/* logo bars run flush to the page's left edge, per the header design */
+.band{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;box-shadow:0 1px 0 rgba(18,41,94,.08);background:var(--band);padding-left:env(safe-area-inset-left,0px);padding-right:max(40px,env(safe-area-inset-right,0px))}
+.band-in{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:4px;text-decoration:none;flex:none}
+.logo-bars{display:grid;gap:3px}
+.logo-bars i{display:block;width:36px;height:5px;background:#5DB7E6}
+.logo-bars i:nth-child(2){background:#3FA2DC}
+.logo-bars i:nth-child(3){background:#FFFFFF}
+.logo-word{display:flex;flex-direction:column;line-height:1}
+.logo-word b{font-size:24px;font-weight:900;letter-spacing:4px;color:#5DB7E6}
+.logo-word b span{color:#A8DCF5}
+.logo-word small{font-size:7px;font-weight:500;letter-spacing:2.6px;color:#FFFFFF;margin-top:2px}
+nav.main{display:flex;gap:8px;align-self:stretch;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+nav.main::-webkit-scrollbar{display:none}
+nav.main a{display:flex;align-items:center;padding:4px 6px 0;color:#FFFFFF;text-decoration:none;font-size:15.5px;white-space:nowrap;border-bottom:5px solid transparent;margin-inline:12px}
+nav.main a[aria-current="page"]{color:var(--band-accent);font-weight:700;border-bottom-color:var(--band-accent)}
+nav.main a:hover{color:#BFE6F8}
+.alert-badge{min-width:22px;height:22px;padding:0 6px;border-radius:4px;background:#D2463B;color:#fff;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-variant-numeric:tabular-nums}
+.alert-badge:hover{background:var(--red)}
+.badge{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--badge);color:var(--slate);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.badge.red{background:var(--red);color:#fff}
+.util{display:flex;gap:18px;flex:none;align-items:center}
+.util button{background:none;border:0;color:#FFFFFF;font-size:15px;padding:6px 0}
+.util button:hover{color:#BFE6F8}
+
+/* page */
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.head h1{margin:0;font-size:22px;font-weight:400;color:var(--slate);text-wrap:balance}
+.head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.field{height:32px;border:1px solid var(--line2);border-radius:5px;background:var(--card);padding:0 10px;color:var(--ink);font-size:13px;min-width:0}
+.field::placeholder{color:var(--muted);font-style:italic}
+select.field,select.ifield{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235D6782' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;cursor:pointer}
+select.ifield:disabled{cursor:default}
+.field:focus,.ifield:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(27,111,208,.15)}
+input[type=checkbox],input[type=radio]{accent-color:var(--slate)}
+.head .field{width:240px;max-width:100%}
+.btn{height:32px;padding:0 14px;border-radius:5px;border:1px solid var(--slate);background:var(--slate);color:#fff;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--slate-dk)}
+.btn.ghost{background:var(--card);color:var(--slate);border-color:var(--outline)}
+.btn.ghost:hover{background:var(--ghost)}
+.btn.sm{height:28px;font-size:12px;padding:0 12px}
+.btn.xs{height:24px;font-size:12px;padding:0 10px;border-radius:4px}
+.btn.ok{background:var(--green);border-color:var(--green)}
+.btn.ok:hover{background:#246F3A}
+.btn.danger{background:var(--card);color:var(--red);border-color:#E7B4B2}
+/* footer pinned to the bottom-left corner on every page */
+.foot{position:fixed;z-index:14;left:0;bottom:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--page);border-top-right-radius:6px;color:var(--slate);font-size:11px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.card-h h2{margin:0;font-size:18px;font-weight:400;color:var(--slate)}
+.card-h p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.linkbtn{background:none;border:0;color:var(--slate);font-size:13px;padding:4px;text-decoration:underline;text-underline-offset:2px}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 10px;border-radius:4px;font-size:12px;white-space:nowrap;min-width:78px}
+.pill.auto{min-width:0}
+.pill.blue{background:var(--blue);color:#fff}.pill.red{background:var(--red);color:#fff}
+.pill.orange{background:var(--orange);color:#fff}.pill.green{background:var(--green);color:#fff}
+.pill.ghost{background:var(--ghost);color:var(--ghost-fg)}
+.pill.outline{background:var(--card);color:var(--slate);border:1px solid var(--outline)}
+
+/* issuer page: folder tabs over one white panel, sections split by rules */
+.head.compact{display:none}
+.sr{position:absolute;left:-9999px}
+a.ilink{color:var(--blue);font-weight:500;text-decoration:none}
+a.ilink:hover{text-decoration:underline;text-underline-offset:2px}
+.fil-link{display:inline-flex;text-decoration:none;border-radius:4px}
+.fil-link:hover .pill{box-shadow:0 0 0 2px rgba(27,111,208,.35)}
+.ihead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:4px}
+.crumb{font-size:13px;color:var(--muted);margin-left:30px}
+.ititle{display:flex;align-items:center;gap:8px;margin:2px 0 0;font-size:22px;font-weight:400;color:var(--slate);text-wrap:balance}
+.iback{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:6px;color:var(--slate)}
+.iback:hover{background:var(--ghost)}
+.masq{position:relative}
+.btn.masq-btn{background:var(--blue);border-color:var(--blue);display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.btn.masq-btn:hover{background:#155DB0}
+.masq-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:12;min-width:220px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(18,41,94,.15);padding:4px;display:grid}
+.masq-menu button{background:none;border:0;text-align:left;padding:8px 10px;border-radius:5px;font-size:13px;color:var(--ink)}
+.masq-menu button:hover{background:var(--ghost)}
+/* header + tabs: full-bleed tinted band pinned under the top nav; only the panel below scrolls */
+body.issuer-view{background:var(--card);overflow-x:clip;--seg-sep:var(--card)}
+.card{--seg-sep:var(--card)}
+.itop{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:10;margin-top:-28px;padding-top:22px;background:#E6EBF2;box-shadow:0 0 0 100vmax #E6EBF2;clip-path:inset(0 -100vmax)}
+.itop::after{content:"";position:absolute;left:-100vmax;right:-100vmax;bottom:0;height:1px;background:var(--line2)}
+.itabs{display:flex;gap:2px;margin-top:22px;overflow-x:auto;scrollbar-width:none;padding:0 0 0 40px;align-items:flex-end;position:relative;z-index:1}
+.itabs::-webkit-scrollbar{display:none}
+.itab{flex:none;background:#F4F6FA;border:1px solid var(--line2);border-bottom:0;border-radius:6px 6px 0 0;padding:6px 12px 4px;color:var(--slate);font-size:14px;white-space:nowrap;margin-bottom:1px}
+.itab:hover{background:#fff;color:var(--slate-dk)}
+.itab[aria-selected="true"]{background:var(--card);color:var(--slate-dk);font-weight:500;margin-bottom:0;padding-bottom:5px}
+.ipage{padding:8px 0 32px}
+/* issuer pages: header, tabs and content share one centered 1000px column */
+.itop > .ihead,.itop > .itabs,.ipage{max-width:1000px;margin-inline:auto}
+.isec{padding-top:24px}
+.isec + .isec{border-top:1px solid var(--line2);margin-top:28px}
+.ish{margin:0;font-size:18px;font-weight:400;color:var(--slate);text-wrap:balance}
+.ishead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.ilead{margin:4px 0 24px;font-size:12px;color:var(--muted)}
+.btn.blue{background:var(--blue);border-color:var(--blue)}
+.btn.blue:hover{background:#155DB0}
+.btn.ok-teal{background:#3A9C82;border-color:#3A9C82;display:inline-flex;align-items:center;gap:6px}
+.btn.ok-teal:hover{background:#2F8670}
+.btn.danger-solid{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger-solid:hover{background:#B02824}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.prog{display:grid;grid-template-columns:max-content max-content;column-gap:32px;row-gap:8px;align-items:center}
+.prog-name{background:none;border:0;padding:0;text-align:left;color:var(--blue);font-size:14px;font-weight:500}
+.prog-name:hover{text-decoration:underline}
+.ibar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:14px 0}
+.ibar .meta{color:var(--muted);font-size:13px}
+.isearch{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--muted);font-size:13px}
+.isearch .field{width:240px}
+.meta.tight{margin:0 0 8px;color:var(--muted);font-size:13px}
+.tbl-wrap.boxed{border:1px solid var(--line2);border-radius:8px}
+.tbl-wrap.boxed table{min-width:720px}
+th.c,td.c{text-align:center}
+.icon-btn{width:30px;height:30px;border-radius:50%;border:0;background:var(--ghost);color:var(--slate);display:inline-grid;place-items:center}
+.icon-btn:hover{background:#DCE2EA}
+.icon-btn.ok{background:#E3F1E7;color:var(--green)}
+.icon-btn.ok:hover{background:#CFE8D6}
+.icon-btn.danger{background:#FBE9E8;color:var(--red)}
+.icon-btn.small{width:26px;height:26px;background:none;color:var(--blue)}
+.iform{display:grid;gap:10px;max-width:640px}
+.irow{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;align-items:center}
+.irow > label,.ilabel{color:var(--muted);font-size:13px;text-align:right}
+.ilabel.strong{font-weight:500;text-align:left;color:var(--slate-dk)}
+.igap{height:8px}
+.ifield{height:32px;width:100%;border:1px solid var(--line2);border-radius:5px;background:var(--card);padding:0 10px;font-size:13px;color:var(--ink);font-family:inherit}
+.ifield::placeholder{color:var(--muted);font-style:italic}
+textarea.ifield{height:auto;padding:8px 10px;resize:vertical}
+.ifield[readonly],select.ifield:disabled{background:var(--head);border-color:var(--line);color:var(--ink);opacity:1}
+.ifield.small{height:28px;width:170px;font-size:13px;display:inline-block}
+.ifield.wide{max-width:none}
+.seg.locked .chip{cursor:default}
+.seg .chip:disabled{opacity:.75;cursor:default}
+.seg .chip[aria-pressed="true"]:disabled{opacity:1}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px}
+.chk input{width:16px;height:16px}
+.chk.all{font-weight:500;padding-bottom:14px;border-bottom:1px solid var(--line2);margin-bottom:14px}
+.state-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px}
+.tools-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;margin-top:16px;align-items:start}
+.workflow{font-size:13px}
+.workflow p{margin:0 0 6px;color:var(--slate)}
+.workflow ol{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.5}
+.tool-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tcard{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(18,41,94,.06)}
+.acard{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:22px 24px 24px;box-shadow:0 2px 10px rgba(18,41,94,.06)}
+.acard .ish{margin-bottom:12px}
+.tcard{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:120px}
+.tcard h3{margin:0;font-size:14px;font-weight:500;color:var(--slate-dk);line-height:1.35}
+.tcard .btn{align-self:center}
+.tool-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;color:var(--muted);font-size:13px}
+.upload-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin-top:14px;align-items:start}
+.upload-form{display:grid;gap:10px;justify-items:start}
+.upload-form{font-size:13px}
+.upload-form p{margin:0}
+.linkbtn.inline{padding:0;font-size:inherit;color:var(--blue)}
+.ifile{width:100%;height:32px;border:1px solid var(--line2);border-radius:5px;padding:3px;font-size:13px;color:var(--muted);background:var(--card)}
+.ifile::file-selector-button{height:24px;margin-right:10px;padding:0 12px;border:0;border-radius:999px;background:#E1E5EB;color:var(--ghost-fg);font:inherit;font-size:12px;cursor:pointer}
+.ifile::file-selector-button:hover{background:#D6DBE3}
+.callout{background:#FDF6E3;border-radius:10px;padding:16px 18px;font-size:13px;color:var(--slate-dk)}
+.callout > b{display:flex;align-items:center;gap:6px;color:var(--red);margin-bottom:8px}
+.callout p{margin:0 0 8px}
+table.plain th{border-bottom:1px solid var(--line2)}
+.help{display:inline-flex;vertical-align:middle;color:var(--muted)}
+.inv-lines{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:4px 20px;margin-bottom:12px}
+.inv-lines label{font-size:13px;color:var(--slate);margin-top:8px}
+.inv-lines .field{height:32px;width:100%}
+.tools-seg{flex:none}
+.filings-t td{padding-top:7px;padding-bottom:7px}
+tr.grp-row td{background:var(--assoc);font-size:13px;font-weight:500;color:var(--slate-dk);text-align:left}
+.map-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}
+.map-area{background:#A9C6E2;padding:22px;display:grid;gap:14px;min-width:0}
+.tile-map{display:grid;grid-template-columns:repeat(12,minmax(30px,1fr));grid-template-rows:repeat(8,auto);gap:4px}
+.mt{aspect-ratio:1;max-width:100%;border:0;border-radius:6px;background:#F4F4F2;color:#5C6476;font-size:12px;font-weight:700;padding:0}
+.mt:hover{outline:2px solid #fff}
+.mt.sel{background:var(--blue);color:#fff}
+.m-green{background:#2E9B4F !important;color:#fff !important}
+.m-orange{background:#F59E0B !important;color:#fff !important}
+.m-yellow{background:#ECE41A !important;color:#3A3A00 !important}
+.m-red{background:#D9483B !important;color:#fff !important}
+.m-grey{background:#8C939E !important;color:#fff !important}
+.mt.sel.m-green,.mt.sel.m-orange,.mt.sel.m-yellow,.mt.sel.m-red,.mt.sel.m-grey{outline:3px solid var(--blue);outline-offset:-3px}
+.map-extra{display:flex;flex-wrap:wrap;gap:6px}
+.us-map{display:block;width:100%;height:auto}
+.us-map .ms{stroke:#fff;stroke-width:1;stroke-linejoin:round;cursor:pointer;transition:filter .1s}
+.us-map .ms:hover,.us-map .ms:focus-visible{filter:brightness(.92);outline:none}
+.us-map .ms-sel{fill:none;stroke:var(--blue);stroke-width:3;stroke-linejoin:round;pointer-events:none}
+.us-map text{font:700 11px var(--font);text-anchor:middle;pointer-events:none}
+.map-main{position:relative;display:grid;gap:14px}
+.map-small{position:absolute;right:0;bottom:0;display:grid;gap:4px}
+button.mx{border:0;cursor:pointer}
+button.mx:hover{filter:brightness(.92)}
+.mx.sel{outline:3px solid var(--blue);outline-offset:-3px}
+.map-loading{display:grid;place-items:center;aspect-ratio:975/610;color:#3F5878;font-size:13px}
+.mx{background:#F4F4F2;color:#5C6476;height:24px;min-width:44px;padding:0 8px;display:inline-grid;place-items:center;font-size:12px;font-weight:700;border-radius:4px;font-family:inherit}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px 20px;background:#fff;padding:8px 14px;font-size:12px;border-radius:4px}
+.map-legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.map-side{background:var(--head);padding:24px 18px;min-width:0}
+.map-side h3{margin:0 0 12px;font-size:18px;font-weight:400;color:var(--slate)}
+.map-side dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 8px;margin:0 0 18px;font-size:13px}
+.map-side dt{color:var(--muted)}
+.map-side dd{margin:0}
+.map-side h4{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--slate-dk)}
+table.mini{min-width:0;width:100%}
+table.mini th{background:none;color:var(--muted);font-size:12px;padding:6px}
+table.mini td{background:#E3E3E3;font-size:12px;padding:6px}
+.access-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-top:24px}
+.acard h3{margin:0;font-size:16px;font-weight:500;color:var(--slate)}
+.acard h3.strong{font-weight:500}
+.doc-grid{display:grid;grid-template-columns:max-content max-content;gap:8px 44px;align-items:center;margin:0 0 4px 50px}
+.doc-grid .prog-name{font-size:14px}
+.doc-grid .pill{border-radius:6px;font-weight:600;min-width:72px}
+.status-ctl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:22px;align-items:start}
+.big-toggle{border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:13px;text-align:left;padding:16px 18px;line-height:1.45;min-height:84px}
+.big-toggle:disabled{background:#F1F2F5;color:#C3C8D1;cursor:not-allowed}
+.status-right{display:grid;gap:8px}
+.status-right textarea{height:84px;width:100%;padding:8px 12px;border-radius:14px;resize:none}
+/* disabled = same flat gray as the Submitted tile */
+.status-right textarea:disabled{background:#F1F2F5;border-color:#F1F2F5;cursor:not-allowed}
+.status-right textarea:disabled::placeholder{color:#C3C8D1}
+.status-right .btn:disabled{opacity:1;background:#F1F2F5;border-color:#F1F2F5;color:#C3C8D1}
+.access-top + .isec{border-top:1px solid var(--line2);margin-top:32px}
+.assist{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;margin-top:16px}
+.assist .acard{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.assist .acard:first-child{align-items:center;text-align:center}
+.upload-row{display:flex;gap:12px;align-items:center}
+.upload-row .ifile{flex:1}
+.codes-grid{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);gap:12px 16px;align-items:center}
+.codes-grid label{color:var(--muted);font-size:13px;text-align:right}
+.codes-grid .ifield{font-variant-numeric:tabular-nums}
+.fd-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;padding-top:24px;align-items:start}
+.fd-col{display:grid;gap:16px}
+.fd-card{border:1px solid var(--line2);border-radius:8px;background:#F6F8FB}
+.fd-card .ifield[readonly],.fd-card select.ifield:disabled{background-color:var(--card)}
+.fd-bar{display:flex;justify-content:flex-end;margin-bottom:-4px}
+.fd-h{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:12px 16px;text-align:left;font-size:14px;font-weight:500;color:var(--slate-dk)}
+.fd-h .fd-chev{margin-left:auto;color:var(--slate);transform:rotate(180deg);transition:transform .15s}
+.fd-card:not(.open) .fd-chev{transform:none}
+.fd-card.open .fd-h{border-bottom:1px solid var(--line)}
+.fd-b{padding:16px 18px 20px}
+.fd-grid{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);gap:14px 16px;align-items:start}
+.fd-grid.two{grid-template-columns:max-content minmax(0,1fr)}
+.fd-grid label,.fd-grid .ilabel{font-size:13px;color:var(--muted);text-align:left;padding-top:7px;max-width:170px}
+.fd-grid .ifield{font-size:13px;height:32px}
+.fd-grid textarea.ifield{height:auto}
+.radios{display:grid;gap:10px;font-size:13px;color:var(--ink)}
+.radios label{display:flex;align-items:center;gap:8px;font-weight:400;padding:0;max-width:none}
+.span3{grid-column:span 3}
+.hist{background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 2px 10px rgba(18,41,94,.06);overflow:hidden;position:sticky;top:calc(80px + env(safe-area-inset-top,0px))}
+.hist h3{margin:0;padding:14px 14px 10px;font-size:14px;font-weight:500;color:var(--slate-dk)}
+.hist-e{border-top:1px solid var(--line);padding:8px 14px}
+.hist-at{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--blue);font-size:12px}
+.hist-row{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px;gap:8px;font-size:13px;padding:5px 0}
+.hist-row.head{color:var(--muted);font-size:12px;margin-top:10px}
+.flabel-i{color:var(--muted);font-size:13px}
+.ibar .field{height:32px}
+.ibar #inv-q{width:260px}
+.spacer{flex:1}
+.yn{font-weight:700}
+.yn.y{color:var(--green)}
+.yn.n{color:var(--red)}
+@media (max-width:900px){
+  .tools-grid,.upload-grid,.access-top,.assist,.fd-layout,.map-wrap{grid-template-columns:minmax(0,1fr)}
+  .tool-cards{grid-template-columns:minmax(0,1fr)}
+  .codes-grid,.fd-grid{grid-template-columns:max-content minmax(0,1fr)}
+  .span3{grid-column:span 1}
+  .hist{position:static}
+}
+@media (max-width:640px){
+  .ipage{padding:4px 16px 20px}
+  .irow{grid-template-columns:1fr;gap:4px}
+  .irow > label,.ilabel{text-align:left}
+  .doc-grid{margin-left:0;column-gap:16px}
+  .isearch{margin-left:0}
+}
+
+/* dashboard */
+.today{margin-bottom:28px}
+.today-h{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.today-h h2{margin:0;font-size:18px;font-weight:500;color:var(--slate-dk)}
+.today-h span{color:var(--muted);font-size:13px}
+.today-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media (max-width:1000px){.today-grid{grid-template-columns:minmax(0,1fr)}}
+.soon-row td{padding-top:8px;padding-bottom:8px}
+.when{display:flex;align-items:center;gap:10px}
+.setup-big{display:flex;align-items:baseline;gap:4px;padding:14px 20px;color:var(--slate);font-size:14px}
+.setup-big b,.setup-big strong{font-size:inherit;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.stage{padding:4px 12px 8px;border-top:1px solid var(--line)}
+.stage h3{display:flex;align-items:center;gap:8px;margin:10px 8px 4px;font-size:11px;font-weight:700;letter-spacing:.66px;text-transform:uppercase;color:var(--slate)}
+.stage-n{background:var(--ghost);color:var(--ghost-fg);border-radius:10px;padding:0 7px;font-size:11px;letter-spacing:0}
+.stage-item{text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;padding:7px 8px;border-radius:6px;color:var(--muted)}
+.stage-item:hover{background:var(--head);color:var(--slate)}
+.stage-item b{display:block;font-weight:500;font-size:13px;color:var(--blue)}
+.stage-item:hover b{text-decoration:underline;text-underline-offset:2px}
+.stage-item .sub{font-size:12px}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13px}
+ol.steps li{color:var(--muted)}
+ol.steps li.done{text-decoration:line-through}
+ol.steps li.now{color:var(--ink);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.tile{padding:18px 20px}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile .v{font-size:30px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.tile .v.alert{color:var(--red)}
+.tile .n{font-size:13px;color:var(--slate);font-weight:500}
+.suggest{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:18px 20px;background:var(--tint);border-color:var(--tint-line);margin-bottom:24px}
+.suggest .ic{width:44px;height:44px;border-radius:50%;background:#DCE8F8;display:grid;place-items:center;flex:none}
+.suggest .tx{flex:1;min-width:240px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.7px;color:var(--blue);text-transform:uppercase}
+.suggest h3{margin:2px 0;font-size:17px;font-weight:500}
+.suggest p{margin:0;color:var(--slate);max-width:72ch}
+.suggest .acts{display:flex;gap:8px}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+@media (max-width:1000px){.dash-grid{grid-template-columns:minmax(0,1fr)}}
+.guide-bar{height:6px;border-radius:3px;background:var(--line);margin:14px 20px 4px;overflow:hidden}
+.guide-bar i{display:block;height:100%;background:var(--green-bar);transition:width .3s}
+.guide{list-style:none;margin:0;padding:8px 12px 14px}
+.guide button{display:grid;grid-template-columns:22px 1fr;gap:12px;text-align:left;background:none;border:0;padding:10px 8px;border-radius:6px;width:100%}
+.guide button:hover{background:var(--head)}
+.check{width:22px;height:22px;border-radius:50%;border:2px solid var(--outline);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.done .check{background:var(--green);border-color:var(--green)}
+.guide b{font-weight:500;font-size:14px;display:block}
+.done b{color:var(--muted);text-decoration:line-through}
+.guide span.d{color:var(--muted);font-size:13px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th{background:var(--head);color:var(--muted);font-style:italic;font-weight:400;font-size:12px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th.r,td.r{text-align:right}
+th button.sort{background:none;border:0;padding:0;color:inherit;font:inherit;font-style:italic}
+th button.sort:hover{color:var(--slate)}
+th button.sort[data-on]{color:var(--slate);font-weight:500}
+/* every table uses the Sponsors & Issuers scale: 13px cells, 12px secondary lines */
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:#F7F9FC}
+.sub{color:var(--muted);font-style:italic;font-size:12px}
+.none{color:var(--muted);font-style:italic;font-size:inherit}
+.due-bad{color:var(--red);font-weight:500}
+.due-na{color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row-acts{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.row-acts.start{justify-content:flex-start}
+.btn.icon{width:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 20px}
+.toolbar .field{width:240px}
+.toolbar .dassoc{margin-left:12px}
+.toolbar.out{padding:0 0 20px}
+.tabs.out{padding:0 0 14px;border:0}
+.chip-group{display:flex;flex-wrap:wrap;gap:8px}
+/* segmented filter group: one pill, selected segment filled, small ticks between the rest */
+.seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#E1E5EB;border-radius:999px}
+.seg::-webkit-scrollbar{display:none}
+.seg .chip{position:relative;flex:none;height:28px;padding:0 11px;border:0;border-radius:0;background:transparent;color:var(--ghost-fg);font-style:normal}
+.seg .chip:hover{background:#D6DBE3}
+.seg .chip + .chip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--seg-sep,var(--page));transform:translateX(-50%);z-index:1}
+.seg .chip[aria-pressed="true"]{background:var(--slate);color:#FFFFFF}
+.seg .chip:focus-visible{outline-offset:-2px}
+.seg + .seg{margin-left:12px}
+.fstate-wrap{position:relative;margin-left:12px}
+.fstate{height:28px;padding:0 30px 0 11px;border:0;border-radius:999px;background:#E1E5EB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235D6782' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--ghost-fg);font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.fstate:hover{background-color:#D6DBE3}
+select.fstate{appearance:none;-webkit-appearance:none}
+.fstate option{background:#fff;color:var(--ink)}
+.fstate.on{background-color:var(--slate);color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E")}
+.fstate:focus-visible{outline-offset:2px}
+.fstate-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:220px;max-height:320px;overflow-y:auto;padding:6px;background:var(--card);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(20,30,60,.14)}
+.fstate-opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;font-size:13px;color:var(--ink);cursor:pointer}
+.fstate-opt:hover{background:var(--ghost)}
+.fstate-opt b{width:24px;font-weight:600}
+.fstate-clear{display:block;width:100%;text-align:left;padding:6px 8px;margin-bottom:4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--slate);font-size:12px;cursor:pointer}
+.fstate-clear:disabled{color:var(--muted);cursor:default}
+.chip.toggle-all{font-style:normal;color:var(--slate);border-radius:999px;height:28px;padding:0 11px}
+.chip-sep{width:1px;height:24px;background:var(--outline);margin-inline:6px}
+.toolbar .meta{margin-left:auto;color:var(--muted);font-size:13px}
+.chip{height:32px;padding:0 12px;border-radius:5px;border:1px solid var(--line2);background:var(--card);color:var(--ghost-fg);font-style:italic;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--slate);border-color:var(--slate);color:#fff;font-style:normal}
+.tabs{display:flex;flex-wrap:wrap;padding:0 20px 16px;border-bottom:1px solid var(--line)}
+.tab{height:32px;padding:0 12px;border:0;background:#E1E5EB;color:var(--ghost-fg);font-size:12px}
+.tab[aria-selected="true"]{background:var(--blue);color:#fff}
+.tab:first-child{border-radius:4px 0 0 4px}.tab:last-child{border-radius:0 4px 4px 0}
+.tfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px 20px;color:var(--muted);font-size:12px}
+.assoc{background:var(--assoc)!important}
+th.group{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.66px;color:var(--slate);text-transform:uppercase;border-bottom:0;padding-bottom:0}
+td.as{background:var(--assoc-row);border-left:1px solid var(--line)}
+td.as + td.as{border-left:1px solid var(--line)}
+.stack{display:grid;gap:2px;font-size:13px}
+tr.has-link td{border-bottom:0}
+.link-row td{background:var(--tint);padding:8px 20px 10px}
+.link-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.link-label{color:var(--slate);font-size:12px;font-weight:500}
+.link-field{flex:1;min-width:240px;height:28px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ink)}
+tr.grp{cursor:pointer}
+tr.grp td{background:var(--assoc);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:8px 20px 8px 12px;transition:background .12s}
+tr.grp:hover td{background:#DFE7F3}
+.grp-in{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grp-count{color:var(--muted);font-style:italic;font-size:13px;width:96px;text-align:right;flex:none}
+.grp-t{justify-self:start;text-align:left}
+.grp-t{background:none;border:0;padding:4px 6px;border-radius:4px;font-size:15px;font-weight:500;color:var(--slate-dk);display:inline-flex;gap:8px;align-items:center}
+.caret{flex:none;color:var(--slate);transition:transform .15s}
+.caret.shut{transform:rotate(-90deg)}
+.grp-roll{display:inline-flex;gap:6px}
+/* issuers sit under their sponsor on a tree line */
+tr.iss-row td{padding-top:5px;padding-bottom:5px}
+/* last column: filings status and Add issuer share one width and right edge */
+td.fil{padding-right:20px}
+td.fil .pill,.grp-in .btn{width:96px;justify-content:center;padding-inline:6px}
+td.iss-cell{position:relative;padding-left:76px;font-size:13px}
+td.iss-cell::before{content:"";position:absolute;left:28px;top:0;bottom:0;border-left:2px solid var(--line2)}
+td.iss-cell::after{content:"";position:absolute;left:28px;top:50%;width:30px;border-top:2px solid var(--line2)}
+tr:last-child > td.iss-cell::before, tr:has(+ tr.grp) > td.iss-cell::before{bottom:50%}
+
+/* drawer + modal */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);z-index:21;box-shadow:-8px 0 30px rgba(18,41,94,.18);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px);animation:slide .18s ease-out}
+@keyframes slide{from{transform:translateX(24px);opacity:.6}}
+.drawer-h{display:flex;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.drawer-h h2{margin:0;font-size:19px;font-weight:500;text-wrap:balance}
+.drawer-h p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.x{width:32px;height:32px;border-radius:6px;border:1px solid var(--line2);background:var(--card);color:var(--slate);flex:none;font-size:18px;line-height:1}
+.drawer-b{padding:8px 24px 20px;overflow-y:auto;flex:1}
+dl.kv{display:grid;grid-template-columns:150px 1fr;gap:0;margin:0}
+dl.kv dt,dl.kv dd{padding:11px 0;border-bottom:1px solid var(--line);margin:0}
+dl.kv dt{color:var(--muted);font-size:13px}
+.drawer-f{display:flex;flex-wrap:wrap;gap:8px;padding:16px 24px;border-top:1px solid var(--line)}
+.modal{position:fixed;z-index:21;top:50%;left:50%;transform:translate(-50%,-50%);width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);border-radius:10px;box-shadow:0 20px 50px rgba(18,41,94,.25)}
+.form{display:grid;gap:14px;padding:20px 24px}
+.form label{display:grid;gap:6px;font-size:13px;color:var(--slate);font-weight:500}
+.form .field{height:36px;width:100%;font-size:14px}
+.form .err{color:var(--red);font-size:12px;font-weight:400}
+.form .hint{color:var(--muted);font-size:12px;font-weight:400}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--slate-dk);color:#fff;border-radius:8px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(18,41,94,.3);max-width:calc(100% - 32px);font-size:13px}
+.toast button{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:4px;height:26px;padding:0 10px;font-size:12px}
+.proto-note{font-size:11px;color:var(--muted)}
+
+@media (max-width:640px){
+  .util button{display:none}
+  .band-in{gap:16px}
+  .band{padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .head .field,.toolbar .field{width:100%}
+  .head-actions{width:100%}
+  .toolbar .meta{margin-left:0;width:100%}
+  dl.kv{grid-template-columns:1fr}
+  dl.kv dt{border-bottom:0;padding-bottom:0}
+}
+</style>
+
+<header class="band">
+  <div class="band-in">
+    <a class="logo" href="#dashboard" aria-label="Blue Sky Compliance Solutions, Dashboard">
+      <span class="logo-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="logo-word"><b>BLUE<span>SKY</span></b><small>COMPLIANCE SOLUTIONS</small></span>
+    </a>
+    <nav class="main" id="nav" aria-label="Main"></nav>
+    <div class="util">
+      <a class="alert-badge" id="alert-badge" href="#dashboard" title="Urgent items"></a>
+      <button type="button" data-act="stub" data-what="Settings">Settings</button>
+      <button type="button" data-act="stub" data-what="Logout">Logout</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="head">
+    <div><h1 id="title"></h1><p id="subtitle"></p></div>
+    <form class="head-actions" id="global-search">
+      <input class="field" id="global-q" type="search" placeholder="Search issuer or sponsor" aria-label="Search this page">
+    </form>
+  </div>
+  <main id="main"></main>
+  <div class="foot">Blue Sky Compliance Solutions LLC © 2026 | Privacy Policy</div>
+</div>
+
+<div id="overlay"></div>
+<div id="toast-slot" aria-live="polite"></div>
+
+<script>
+(function(){
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill = (t, tone, auto) => `<span class="pill ${tone}${auto?' auto':''}">${esc(t)}</span>`;
+const none = t => `<span class="none">${esc(t||'None')}</span>`;
+
+const VIEWS = {
+  'dashboard':        ['Dashboard',          'Admin Dashboard',            'What needs you today'],
+  'filings':          ['Filings',            'Filings',                    'Every blue sky and Form D filing, with status and flags'],
+  'sponsors-issuers': ['Clients',            'Sponsors & Issuers',         'Who each issuer belongs to and who is associated with it'],
+  'tpas':             ['TPA',              'Third-Party Administrators', 'TPAs and the issuers they handle'],
+  'users':            ['Users',              'Users',                      'Login accounts and what they are linked to'],
+};
+
+/* ---------- sample data ---------- */
+const F = (id,issuer,sponsor,type,state,due,overdue,flag,tone,created,status) => ({id,issuer,sponsor,type,state,due,overdue,flag,tone,created,status});
+const S = {
+  view:'dashboard',
+  query:'',
+  fType:'All Types', fStates:[], dStates:[], stateOpen:null, fTab:'active', fSort:{key:null,dir:1},
+  dFilter:'All', dSort:{key:null,dir:1},
+  uFilter:'Unconfirmed', uSort:{key:null,dir:1}, collapsed:new Set(), shownLinks:new Set(),
+  suggestion:'open', guideHidden:false,
+  guide:[
+    {t:'Add a sponsor', d:'Create the fund manager first. Every issuer belongs to a sponsor.', done:true},
+    {t:'Add an issuer and link it', d:'Pick its sponsor so filings and fees roll up correctly.', done:true},
+    {t:'Assign the people', d:'Set the issuer person, primary and secondary sponsor users, and the TPA.', done:false},
+    {t:'Enter investors by state', d:'Investor states tell us which blue sky filings are needed. We flag new ones for you.', done:false},
+    {t:'Work the urgent list daily', d:'Past-due and problem-state filings rise to the top of the dashboard.', done:false},
+  ],
+  filings:[
+    F('f1','Jon320 Asset Managment, LLC','Jon320 Fund, LP','Paid BS Filing','DE','2026-02-25',true,'Problem State','red','2026-02-11','active'),
+    F('f2','Jon 92 Fund, LP','Jon 92 Capital Mgmt, LLC','Paid BS Filing','AR','2024-04-08',true,'Late Fee State','orange','2024-03-25','active'),
+    F('f3','Jon 92 Fund, LP','Jon 92 Capital Mgmt, LLC','Paid BS Filing','MN','2024-04-09',true,'< 10 Days','blue','2024-03-26','active'),
+    F('f4','Jon320 Asset Managment, LLC','Jon320 Fund, LP','Paid BS Filing','AK','2024-11-11',true,'< 10 Days','blue','2024-11-04','active'),
+    F('f5','Jon26 Fund, LP','Jon26 Asset Management, LLC','Paid BS Filing','CT','2025-03-05',true,'< 10 Days','blue','2025-02-26','active'),
+    F('f13','Jon26 Second Fund, LP','Jon26 Asset Management, LLC','Paid BS Filing','CO','2026-09-05',true,'','','2026-08-22','active'),
+    F('f6','Jon95 Fund, LP','Jon95 Asset Management, LLC','Paid Form D','Form D','na',false,'FDF Paid > 10 Days','orange','2024-04-02','active'),
+    F('f7','Jon26 test discount carryover','Jon26 Asset Management, LLC','New Issuer','na','na',false,'','','2026-09-15','active'),
+    F('f8','Jon 766 Fund, LP','Jon 766 Management, LLC','New Issuer','na','na',false,'','','2026-07-29','active'),
+    F('f9','Jon26 Fund, LP','Jon26 Asset Management, LLC','Paid BS Filing','TX','2026-12-12',false,'','','2026-11-12','snoozed'),
+    F('f10','Jon95 Fund, LP','Jon95 Asset Management, LLC','Paid BS Filing','CA','2026-06-01',false,'','','2026-05-20','complete'),
+    F('f11','Jon 92 Fund, LP','Jon 92 Capital Mgmt, LLC','Paid Form D','Form D','2025-01-15',false,'','','2025-01-02','complete'),
+    F('f12','Jon320 Asset Managment, LLC','Jon320 Fund, LP','Paid BS Filing','NY','na',false,'','','2023-08-10','forever'),
+    F('f20','Harbor Ridge Fund I, LP','Harbor Ridge Capital, LLC','Paid BS Filing','NJ','2026-10-30',true,'Late Fee State','orange','2026-10-16','active'),
+    F('f21','Harbor Ridge Fund II, LP','Harbor Ridge Capital, LLC','Paid BS Filing','FL','2026-12-08',false,'< 10 Days','blue','2026-11-24','active'),
+    F('f22','Harbor Ridge Fund II, LP','Harbor Ridge Capital, LLC','Paid BS Filing','GA','2026-12-18',false,'','','2026-11-25','active'),
+    F('f23','Harbor Ridge Fund II, LP','Harbor Ridge Capital, LLC','Paid Form D','Form D','2026-12-15',false,'','','2026-11-20','active'),
+    F('f24','Northfield Opportunity Fund, LP','Northfield Partners, LLC','Paid BS Filing','TX','2026-11-14',true,'Problem State','red','2026-10-31','active'),
+    F('f25','Northfield Real Estate Fund, LP','Northfield Partners, LLC','Paid BS Filing','IL','2026-12-22',false,'','','2026-11-27','active'),
+    F('f26','Northfield Real Estate Fund, LP','Northfield Partners, LLC','Paid BS Filing','WA','2027-01-06',false,'','','2026-11-28','active'),
+    F('f27','Silver Mesa Ventures III, LP','Silver Mesa Management, LLC','Paid BS Filing','AZ','2026-12-04',false,'< 10 Days','blue','2026-11-19','active'),
+    F('f28','Silver Mesa Ventures III, LP','Silver Mesa Management, LLC','Paid BS Filing','NV','2026-12-11',false,'','','2026-11-21','active'),
+    F('f29','Silver Mesa Ventures IV, LP','Silver Mesa Management, LLC','New Issuer','na','na',false,'','','2026-11-26','active'),
+    F('f30','Bluewater Holdings Trust','na','Paid BS Filing','MA','2026-12-30',false,'','','2026-11-18','active'),
+    F('f31','Cedar Point Growth Fund, LP','Cedar Point Advisors, LLC','Paid BS Filing','OR','2026-09-12',false,'','','2026-08-29','complete'),
+    F('f32','Cedar Point Growth Fund, LP','Cedar Point Advisors, LLC','Paid Form D','Form D','2026-08-01',false,'','','2026-07-18','complete'),
+    F('f33','Jon 92 Fund II, LP','Jon 92 Capital Mgmt, LLC','Paid BS Filing','PA','2026-12-19',false,'','','2026-11-15','snoozed'),
+    F('f34','Harbor Ridge Co-Invest, LP','Harbor Ridge Capital, LLC','Paid BS Filing','VA','na',false,'','','2025-02-11','forever'),
+  ],
+  urgent:[
+    {id:'u1',p:'Past due',tone:'red',item:'Blue sky notice filing',filing:'f2',act:'File now'},
+    {id:'u2',p:'Problem',tone:'red',item:'Problem state, needs review',filing:'f1',act:'Review'},
+    {id:'u3',p:'Past due',tone:'red',item:'Blue sky notice filing',filing:'f13',act:'File now'},
+    {id:'u4',p:'Suggested',tone:'blue',item:'Possible new filing (Utah investor)',kind:'suggest',issuer:'Jon26 Fund, LP',sponsor:'Jon26 Asset Management, LLC',state:'UT',due:'Check',act:'Review'},
+    {id:'u5',p:'Late fee',tone:'orange',item:'Form D fee paid > 10 days ago',filing:'f6',act:'Review'},
+    {id:'u7',p:'Problem',tone:'red',item:'Problem state, needs review',filing:'f24',act:'Review'},
+    {id:'u8',p:'Late fee',tone:'orange',item:'Late fee state, file today',filing:'f20',act:'File now'},
+    {id:'u6',p:'Setup',tone:'outline',item:'New issuer needs EDGAR codes',kind:'setup',issuer:'Jon 766 Fund, LP',sponsor:'Jon 766 Management, LLC',state:'na',due:'na',act:'Finish setup',done:false},
+  ],
+  dir:[
+    {sp:'Jon26 Asset Management, LLC',iss:'Jon26 Fund, LP',per:'Jon Doe',pri:['Jon26 Admin','Jon26 Operations'],sec:'Jon26 Assistant',tpa:'Jon TPA Services',fil:'4 active',ft:'blue'},
+    {sp:'Jon26 Asset Management, LLC',iss:'Jon26 Second Fund, LP',per:'Jon Doe',pri:['Jon26 Admin'],sec:'',tpa:'Jon TPA Services',fil:'1 past due',ft:'red'},
+    {sp:'Jon26 Asset Management, LLC',iss:'Jon26 test discount carryover',per:'Jane Roe',pri:['Jon26 Admin'],sec:'',tpa:'',fil:'In setup',ft:'outline'},
+    {sp:'Jon 92 Capital Mgmt, LLC',iss:'Jon 92 Fund, LP',per:'Jon 92 CFO',pri:['Jon 92 Partner','Jon 92 Controller'],sec:'Jon 92 Analyst',tpa:'Fund Admin Partners',fil:'2 past due',ft:'red'},
+    {sp:'Jon320 Fund, LP',iss:'Jon320 Asset Managment, LLC',per:'Jon320 GP',pri:['Jon320 Compliance'],sec:'Jon320 Associate',tpa:'',fil:'2 past due',ft:'red'},
+    {sp:'Jon95 Asset Management, LLC',iss:'Jon95 Fund, LP',per:'Jon95 CFO',pri:['Jon95 Admin'],sec:'',tpa:'Fund Admin Partners',fil:'Up to date',ft:'ghost'},
+    {sp:'Jon 766 Management, LLC',iss:'Jon 766 Fund, LP',per:'Jon 766 GP',pri:['Jon 766 Admin'],sec:'Jon 766 Ops',tpa:'Jon TPA Services',fil:'In setup',ft:'outline'},
+    {sp:'',iss:'Hello-Hello',per:'Hello_Hello',pri:[],sec:'',tpa:'',fil:'In setup',ft:'outline'},
+    {sp:'Jon 92 Capital Mgmt, LLC',iss:'Jon 92 Fund II, LP',per:'Jon 92 CFO',pri:['Jon 92 Partner'],sec:'Jon 92 Analyst',tpa:'Fund Admin Partners',fil:'3 active',ft:'blue'},
+    {sp:'Harbor Ridge Capital, LLC',iss:'Harbor Ridge Fund I, LP',per:'Maya Ellison',pri:['Owen Hart','Priya Raman'],sec:'Lena Cho',tpa:'Meridian Fund Services',fil:'1 past due',ft:'red'},
+    {sp:'Harbor Ridge Capital, LLC',iss:'Harbor Ridge Fund II, LP',per:'Maya Ellison',pri:['Owen Hart'],sec:'Lena Cho',tpa:'Meridian Fund Services',fil:'6 active',ft:'blue'},
+    {sp:'Harbor Ridge Capital, LLC',iss:'Harbor Ridge Co-Invest, LP',per:'Daniel Ortiz',pri:['Owen Hart'],sec:'',tpa:'',fil:'Up to date',ft:'ghost'},
+    {sp:'Northfield Partners, LLC',iss:'Northfield Real Estate Fund, LP',per:'Grace Whitman',pri:['Sam Kessler'],sec:'Ivy Brooks',tpa:'Keystone Admin Group',fil:'2 active',ft:'blue'},
+    {sp:'Northfield Partners, LLC',iss:'Northfield Opportunity Fund, LP',per:'Grace Whitman',pri:['Sam Kessler'],sec:'',tpa:'Keystone Admin Group',fil:'1 past due',ft:'red'},
+    {sp:'Cedar Point Advisors, LLC',iss:'Cedar Point Growth Fund, LP',per:'Ravi Mehta',pri:['Hannah Lowe'],sec:'Theo Nguyen',tpa:'Jon TPA Services',fil:'Up to date',ft:'ghost'},
+    {sp:'Silver Mesa Management, LLC',iss:'Silver Mesa Ventures III, LP',per:'Carla Diaz',pri:['Ben Asher','Nora Quinn'],sec:'',tpa:'Atlas TPA',fil:'4 active',ft:'blue'},
+    {sp:'Silver Mesa Management, LLC',iss:'Silver Mesa Ventures IV, LP',per:'Carla Diaz',pri:['Ben Asher'],sec:'',tpa:'',fil:'In setup',ft:'outline'},
+    {sp:'',iss:'Bluewater Holdings Trust',per:'Evan Price',pri:[],sec:'',tpa:'',fil:'1 active',ft:'blue'},
+  ],
+  extraSponsors:[],
+  tpas:[
+    {n:'Jon TPA Services',e:'ops@jontpa.example',c:12,st:'Active',t:'ghost'},
+    {n:'Fund Admin Partners',e:'team@fundadmin.example',c:9,st:'Active',t:'ghost'},
+    {n:'Meridian Fund Services',e:'filings@meridianfs.example',c:7,st:'Active',t:'ghost'},
+    {n:'Keystone Admin Group',e:'admin@keystoneag.example',c:5,st:'Active',t:'ghost'},
+    {n:'Atlas TPA',e:'hello@atlastpa.example',c:3,st:'Active',t:'ghost'},
+    {n:'Jon TPA Test',e:'test@jontpa.example',c:0,st:'Unused',t:'outline'},
+  ],
+  users:[
+    {n:'Jon26 Admin',e:'admin@jon26.example',l:'Jon26 Asset Management, LLC (primary)',st:'Confirmed',t:'ghost'},
+    {n:'Jon26 Assistant',e:'assist@jon26.example',l:'Jon26 Asset Management, LLC (secondary)',st:'Confirmed',t:'ghost'},
+    {n:'Jon Doe',e:'jdoe@jon26fund.example',l:'Jon26 Fund, LP (issuer person)',st:'Confirmed',t:'ghost'},
+    {n:'xk29qa',e:'xk29qa@mail.example',l:'Nothing',st:'Unconfirmed',t:'red'},
+    {n:'qq_lender77',e:'qq77@mail.example',l:'Nothing',st:'Unconfirmed',t:'red'},
+    {n:'Owen Hart',e:'ohart@harborridge.example',l:'Harbor Ridge Capital, LLC (primary)',st:'Confirmed',t:'ghost'},
+    {n:'Priya Raman',e:'praman@harborridge.example',l:'Harbor Ridge Capital, LLC (primary)',st:'Confirmed',t:'ghost'},
+    {n:'Lena Cho',e:'lcho@harborridge.example',l:'Harbor Ridge Capital, LLC (secondary)',st:'Confirmed',t:'ghost'},
+    {n:'Maya Ellison',e:'maya@harborridgefund.example',l:'Harbor Ridge Fund I, LP (issuer person)',st:'Confirmed',t:'ghost'},
+    {n:'Sam Kessler',e:'skessler@northfield.example',l:'Northfield Partners, LLC (primary)',st:'Confirmed',t:'ghost'},
+    {n:'Grace Whitman',e:'gwhitman@northfieldre.example',l:'Northfield Real Estate Fund, LP (issuer person)',st:'Unconfirmed',t:'red'},
+    {n:'Hannah Lowe',e:'hlowe@cedarpoint.example',l:'Cedar Point Advisors, LLC (primary)',st:'Confirmed',t:'ghost'},
+    {n:'Ben Asher',e:'basher@silvermesa.example',l:'Silver Mesa Management, LLC (primary)',st:'Confirmed',t:'ghost'},
+    {n:'Carla Diaz',e:'cdiaz@silvermesa.example',l:'Silver Mesa Ventures III, LP (issuer person)',st:'Confirmed',t:'ghost'},
+    {n:'promo_deals_4u',e:'deals4u@mail.example',l:'Nothing',st:'Unconfirmed',t:'red'},
+    {n:'zz8812',e:'zz8812@mail.example',l:'Nothing',st:'Unconfirmed',t:'red'},
+  ],
+};
+/* filings due in the next few days */
+S.filings.push(
+  F('f35','Jon26 Fund, LP','Jon26 Asset Management, LLC','Paid BS Filing','NY','2026-11-30',false,'< 10 Days','blue','2026-11-16','active'),
+  F('f36','Cedar Point Growth Fund, LP','Cedar Point Advisors, LLC','Paid BS Filing','NC','2026-12-01',false,'< 10 Days','blue','2026-11-17','active'),
+  F('f37','Jon 92 Fund II, LP','Jon 92 Capital Mgmt, LLC','Paid BS Filing','OH','2026-12-02',false,'< 10 Days','blue','2026-11-18','active'),
+);
+/* issuer setup: Form ID, then SEC approval, then EDGAR access codes */
+const STAGES = [
+  {k:'formid', label:'Form ID not filed', next:'Prepare and notarize Form ID, then submit it on EDGAR.', btn:'Mark Form ID submitted'},
+  {k:'sec', label:'Waiting on SEC approval', next:'Form ID is submitted. Check EDGAR for the SEC approval email.', btn:'Mark approved by SEC'},
+  {k:'codes', label:'EDGAR codes needed', next:'Generate the CCC and passphrase, then save the CIK and CCC to the issuer.', btn:'Mark codes saved'},
+];
+const SETUP = {'Jon26 test discount carryover':'formid','Jon 766 Fund, LP':'codes','Hello-Hello':'formid','Silver Mesa Ventures IV, LP':'sec'};
+S.dir.forEach(d => { if (SETUP[d.iss]) d.setup = SETUP[d.iss]; });
+S.dir.push(
+  {sp:'Northfield Partners, LLC',iss:'Northfield Credit Fund, LP',per:'Grace Whitman',pri:['Sam Kessler'],sec:'',tpa:'Keystone Admin Group',fil:'In setup',ft:'outline',setup:'codes'},
+  {sp:'Cedar Point Advisors, LLC',iss:'Cedar Point Income Fund, LP',per:'Ravi Mehta',pri:['Hannah Lowe'],sec:'',tpa:'',fil:'In setup',ft:'outline',setup:'sec'},
+  {sp:'Harbor Ridge Capital, LLC',iss:'Harbor Ridge Fund III, LP',per:'Maya Ellison',pri:['Owen Hart'],sec:'Lena Cho',tpa:'Meridian Fund Services',fil:'In setup',ft:'outline',setup:'formid'},
+);
+S.urgent = S.urgent.filter(u => u.kind!=='setup');
+const SENT = {'xk29qa':'2026-10-02','qq_lender77':'2026-10-19','Grace Whitman':'2026-11-21','promo_deals_4u':'2026-11-03','zz8812':'2026-11-26'};
+S.users.push(
+  {n:'Harbor Ridge Analyst',e:'analyst@harborridge.example',l:'Harbor Ridge Capital, LLC (secondary)',st:'Unconfirmed',t:'blue',invited:'2026-11-10'},
+  {n:'Northfield Ops',e:'ops@northfield.example',l:'Northfield Partners, LLC (secondary)',st:'Unconfirmed',t:'blue',invited:'2026-11-24'},
+);
+const CREATED = ['2025-03-14','2025-03-14','2025-03-18','2026-10-02','2026-10-19','2026-01-22','2026-01-22','2026-01-23','2026-02-04','2026-02-11','2026-11-21','2025-08-30','2025-12-02','2025-12-02','2026-11-03','2026-11-26','2026-11-10','2026-11-24'];
+S.users.forEach((u,k) => {
+  u.created = CREATED[k] || '2026-11-01';
+  if (u.st==='Unconfirmed' && !u.invited) { u.sent = SENT[u.n]; u.tok = ['Xq7Lm2Pz','vR9tKe4N','aH3sWq8D','mB6yTn1C','pF2jUc5K'][k%5] + 'xYz' + (1000+k*37); }
+});
+const TODAY = '2026-11-30';
+const daysUntil = d => Math.round((Date.parse(d) - Date.parse(TODAY)) / 864e5);
+
+/* totals in the full system, shown alongside the sample rows */
+const BASE = {active:74, all:196, pastDue:33, sponsors:50, issuers:100, inSetup:15, users:2033, unconfirmed:1920};
+const init = {
+  active: S.filings.filter(f=>f.status==='active').length,
+  all: S.filings.length,
+  overdue: S.filings.filter(f=>f.status==='active'&&f.overdue).length,
+  dir: S.dir.length, users: S.users.length,
+  unconf: S.users.filter(u=>u.st==='Unconfirmed').length,
+  setup: S.dir.filter(d=>d.fil==='In setup').length,
+};
+const totals = () => {
+  const active = S.filings.filter(f=>f.status==='active').length;
+  return {
+    active: BASE.active - init.active + active,
+    all: BASE.all - init.all + S.filings.length,
+    pastDue: BASE.pastDue - init.overdue + S.filings.filter(f=>f.status==='active'&&f.overdue).length,
+    sponsors: BASE.sponsors + S.extraSponsors.length,
+    issuers: BASE.issuers - init.dir + S.dir.length,
+    inSetup: BASE.inSetup - init.setup + S.dir.filter(d=>d.fil==='In setup').length,
+    users: BASE.users - init.users + S.users.length,
+    unconf: BASE.unconfirmed - init.unconf + S.users.filter(u=>u.st==='Unconfirmed').length,
+  };
+};
+const setQuery = v => { S.query = v; const el = document.getElementById('global-q'); if (el) el.value = v; };
+/* people tied to an issuer, so a filing can be found by person or TPA */
+const people = iss => { const d = S.dir.find(x=>x.iss===iss); return d ? [d.per,...d.pri,d.sec,d.tpa] : []; };
+const sponsorKeys = () => [...new Set([...S.dir.map(d=>d.sp), ...S.extraSponsors])];
+const allCollapsed = () => sponsorKeys().every(k=>S.collapsed.has(k));
+const fById = id => S.filings.find(f=>f.id===id);
+const urgentOpen = () => S.urgent.filter(u => u.filing ? fById(u.filing)?.status==='active' : u.kind==='suggest' ? S.suggestion==='open' : !u.done);
+const urgentRow = u => u.filing ? {...u, ...pick(fById(u.filing))} : u;
+const pick = f => ({issuer:f.issuer, sponsor:f.sponsor, state:f.state, due:f.due, overdue:f.overdue});
+
+/* ---------- nav + header ---------- */
+function renderNav(){
+  document.getElementById('nav').innerHTML = Object.entries(VIEWS).map(([k,[label]]) =>
+    `<a href="#${k}"${(S.view===k||(S.view==='issuer'&&k==='sponsors-issuers'))?' aria-current="page"':''}>${esc(label)}</a>`).join('');
+  const n = S.filings.filter(f=>f.status==='active'&&f.due!=='na'&&daysUntil(f.due)>=0&&daysUntil(f.due)<=3).length, b = document.getElementById('alert-badge');
+  b.textContent = n; b.hidden = !n; b.setAttribute('aria-label', `${n} ${n===1?'filing':'filings'} due in the next 3 days`); b.title = 'Filings due in the next 3 days';
+  const isI = S.view==='issuer', d = isI && S.dir.find(x=>slug(x.iss)===S.issuerSlug);
+  document.querySelector('.head').classList.toggle('compact', isI);
+  document.body.classList.toggle('issuer-view', isI);
+  const [,title,sub] = isI ? ['', '', ''] : VIEWS[S.view];
+  document.getElementById('title').textContent = title;
+  document.getElementById('subtitle').textContent = sub;
+  document.title = `${isI ? (d ? d.iss : 'Issuer') : VIEWS[S.view][0]} · BSC Admin Prototype`;
+}
+
+/* ---------- dashboard ---------- */
+function renderDashboard(){ return renderToday(); }
+/* Today: filings coming due, and issuers stuck in EDGAR / Form ID setup */
+const WINDOW = 45;
+function renderToday(){
+  const t = totals();
+  const q = S.query.trim().toLowerCase(), hit = arr => !q || arr.join(' ').toLowerCase().includes(q);
+  const soon = S.filings.filter(f => f.status==='active' && f.due!=='na' && daysUntil(f.due)>=0 && daysUntil(f.due)<=WINDOW && hit([f.issuer,f.sponsor]))
+    .sort((a,b)=> a.due.localeCompare(b.due));
+  const when = d => { const n=daysUntil(d);
+    return n===0 ? pill('Due today','red') : n===1 ? pill('Tomorrow','orange') : n<=3 ? pill(`In ${n} days`,'orange') : pill(`In ${n} days`,'ghost'); };
+  const setup = S.dir.filter(d => d.setup && hit([d.iss,d.sp,d.per,...d.pri,d.sec,d.tpa]));
+  const clients = new Set(setup.map(d=>d.sp||d.iss)).size;
+  const dateLabel = new Date(TODAY+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  return `<section class="today" aria-labelledby="today-h">
+    <div class="today-h"><h2 id="today-h">Today</h2><span>${esc(dateLabel)}</span></div>
+    <div class="today-grid">
+      <section class="card">
+        <div class="card-h">
+          <div><h2>Filings due soon</h2><p>Next ${WINDOW} days · ${soon.length} ${soon.length===1?'filing':'filings'}</p></div>
+          ${t.pastDue?`<button class="btn danger sm" type="button" data-act="go-past-due">${t.pastDue} already past due</button>`:''}
+        </div>
+        ${soon.length?`<div class="tbl-wrap"><table style="min-width:640px">
+          <thead><tr><th>Due</th><th>Issuer / Sponsor</th><th>State</th><th>Type</th><th class="r">Action</th></tr></thead>
+          <tbody>${soon.map(f=>`<tr class="click soon-row" data-act="filing" data-id="${f.id}">
+            <td><div class="when">${when(f.due)}<span class="mono sub" style="font-style:normal">${esc(f.due)}</span></div></td>
+            <td>${ilink(f.issuer)}<div class="sub">${esc(f.sponsor)}</div></td>
+            <td>${esc(f.state)}</td><td style="font-size:13px">${esc(f.type)}</td>
+            <td><div class="row-acts"><button class="btn ok xs" type="button" data-act="complete" data-id="${f.id}">Complete</button><button class="btn ghost xs" type="button" data-act="snooze" data-id="${f.id}">Snooze</button></div></td>
+          </tr>`).join('')}</tbody></table></div>`
+        : `<div class="empty">${q?'No filings due soon match your search.':`Nothing due in the next ${WINDOW} days.`}</div>`}
+      </section>
+      <section class="card" aria-labelledby="setup-h">
+        <div class="card-h"><div><h2 id="setup-h">Issuer setup</h2><p>EDGAR and Form ID work waiting on you</p></div></div>
+        <div class="setup-big"><b>${clients}</b><span>${clients===1?'client':'clients'} setting up <strong>${setup.length}</strong> ${setup.length===1?'issuer':'issuers'}</span></div>
+        ${STAGES.map(st=>{const list=setup.filter(d=>d.setup===st.k); return list.length?`<div class="stage">
+          <h3>${esc(st.label)} <span class="stage-n">${list.length}</span></h3>
+          ${list.map(d=>`<a class="stage-item" href="${issuerHref(d.iss)}/access"><span><b>${esc(d.iss)}</b><span class="sub">${d.sp?esc(d.sp):'No sponsor linked'}</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}
+        </div>`:''}).join('') || `<div class="empty">${q?'No issuers in setup match your search.':'No issuers in setup.'}</div>`}
+      </section>
+    </div>
+  </section>`;
+}
+const tile = (l,v,n,href,alert) => `<a class="card tile" href="#${href}" style="text-decoration:none;color:inherit"><div class="l">${esc(l)}</div><div class="v${alert?' alert':''}">${esc(v.toLocaleString())}</div><div class="n">${esc(n)}</div></a>`;
+
+/* ---------- filings ---------- */
+// row actions for a filing, shared by the Filings list and the issuer Overview notifications
+const filingActs = f => f.status==='active'
+  ? `<button class="btn ok xs" type="button" data-act="complete" data-id="${f.id}">Complete</button><button class="btn ghost xs" type="button" data-act="snooze" data-id="${f.id}">Snooze</button>`
+  : f.status==='complete' ? `<button class="btn ghost xs" type="button" data-act="reopen" data-id="${f.id}">Reopen</button>`
+  : `<button class="btn ghost xs" type="button" data-act="reopen" data-id="${f.id}">Unsnooze</button>`;
+const TYPES = ['All Types','Paid BS Filing','Paid Form D','New Issuer','Flagged only'];
+const TABS = [['active','Active'],['snoozed','Snoozed'],['forever','∞ Snoozed'],['complete','Complete'],['all','All']];
+function stateFilter(k){
+  const sts=[...new Set(S.filings.map(f=>f.state).filter(Boolean))].sort(), sel=S[k+'States'], open=S.stateOpen===k,
+    lbl=!sel.length?'All States':sel.length<=3?sel.join(', '):`${sel.length} states`;
+  return `<div class="fstate-wrap"><button class="fstate${sel.length?' on':''}" type="button" data-act="fstate-toggle" data-k="${k}" aria-haspopup="true" aria-expanded="${open}">${esc(lbl)}</button>${open?`<div class="fstate-pop" role="group" aria-label="States"><button class="fstate-clear" type="button" data-act="fstate-clear" data-k="${k}"${sel.length?'':' disabled'}>Clear</button>${sts.map(st=>`<label class="fstate-opt"><input type="checkbox" value="${st}" data-k="${k}" data-act-change="fstate-one"${sel.includes(st)?' checked':''}> <b>${st}</b> ${esc(STATE_NAMES[st]||'')}</label>`).join('')}</div>`:''}</div>`;
+}
+function renderFilings(){
+  const t = totals();
+  const n = k => k==='active' ? t.active : k==='all' ? t.all : S.filings.filter(f=>f.status===k).length;
+  return `<div class="toolbar out">
+      <div class="seg" role="group" aria-label="Filing type">${TYPES.map(x=>`<button class="chip" type="button" data-act="ftype" data-v="${esc(x)}" aria-pressed="${S.fType===x}">${esc(x)}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Status">${TABS.map(([k,l])=>{const c=(k==='active'||k==='all')?` (${n(k)})`:'';return `<button class="chip" type="button" data-act="ftab" data-v="${k}" aria-pressed="${S.fTab===k}">${l}${c}</button>`}).join('')}</div>
+      ${stateFilter('f')}
+    </div>
+  <section class="card" style="overflow:hidden">
+    <div id="list">${filingsList()}</div>
+  </section>`;
+}
+function filingsList(){
+  const q = S.query.trim().toLowerCase();
+  let rows = S.filings.filter(f => S.fTab==='all' || f.status===S.fTab)
+    .filter(f => S.fType==='All Types' ? true : S.fType==='Flagged only' ? !!f.flag : f.type===S.fType)
+    .filter(f => !S.fStates.length || S.fStates.includes(f.state))
+    .filter(f => !q || [f.issuer,f.sponsor].join(' ').toLowerCase().includes(q));
+  const {key,dir} = S.fSort;
+  if (key) rows = [...rows].sort((a,b)=> String(a[key]).localeCompare(String(b[key]))*dir);
+  const sh = (k,l) => `<button class="sort" type="button" data-act="fsort" data-k="${k}"${key===k?' data-on':''}>${l} ${key===k?(dir>0?'↑':'↓'):'↓↑'}</button>`;
+  const t = totals();
+  const act = filingActs;
+  return rows.length ? `<div class="tbl-wrap"><table>
+    <thead><tr><th style="width:36px"><span class="sr" style="position:absolute;left:-9999px">Select</span></th><th>${sh('issuer','Issuer Name')}</th><th>${sh('sponsor','Sponsor Name')}</th><th>Type</th><th>State</th><th>${sh('due','Due')}</th><th>Flag</th><th>${sh('created','Created')}</th><th class="r">Actions</th></tr></thead>
+    <tbody>${rows.map(f=>`<tr class="click" data-act="filing" data-id="${f.id}">
+      <td><input type="checkbox" id="sel-${f.id}" aria-label="Select ${esc(f.issuer)} ${esc(f.state)}" data-stop></td>
+      <td>${ilink(f.issuer)}</td><td>${esc(f.sponsor)}</td><td>${esc(f.type)}</td><td>${esc(f.state)}</td>
+      <td class="mono ${f.overdue&&f.status==='active'?'due-bad':f.due==='na'?'due-na':''}">${esc(f.due)}</td>
+      <td>${f.flag?pill(f.flag,f.tone,true):none('na')}</td>
+      <td class="mono" style="color:var(--slate)">${esc(f.created)}</td>
+      <td><div class="row-acts">${act(f)}</div></td></tr>`).join('')}</tbody></table></div>
+    <div class="tfoot"><span>Showing ${rows.length} sample ${rows.length===1?'row':'rows'} · ${t.active} active and ${t.all} total in the full list</span><span>Sample data</span></div>`
+  : `<div class="empty">No filings match. Try another type or tab, or clear the search.</div>`;
+}
+
+/* ---------- sponsors & issuers ---------- */
+function renderDir(){
+  return `<div class="toolbar out">
+      <div class="seg" role="group" aria-label="Show">${['All','Missing TPA','No sponsor'].map(x=>`<button class="chip" type="button" data-act="dfilter" data-v="${x}" aria-pressed="${S.dFilter===x}">${x}</button>`).join('')}</div>
+      ${stateFilter('d')}
+      <input class="field dassoc" id="d-assoc-q" type="search" placeholder="Search associated with" aria-label="Search associated people and TPA" value="${esc(S.dAssocQ||'')}">
+      <span class="meta" id="dir-meta"></span>
+      <button class="chip toggle-all" type="button" data-act="toggle-all">${allCollapsed()?'Expand all':'Collapse all'}</button>
+    </div>
+  <section class="card" style="overflow:hidden">
+    <div id="list">${dirList()}</div>
+  </section>`;
+}
+function dirList(){
+  const q = S.query.trim().toLowerCase(), aq = (S.dAssocQ||'').trim().toLowerCase();
+  let rows = S.dir.filter(d => S.dFilter==='Missing TPA' ? !d.tpa : S.dFilter==='No sponsor' ? !d.sp : true)
+    .filter(d => !q || [d.sp,d.iss].join(' ').toLowerCase().includes(q))
+    .filter(d => !S.dStates.length || S.filings.some(f => f.issuer===d.iss && S.dStates.includes(f.state)))
+    .filter(d => !aq || [d.per,...d.pri,d.sec,d.tpa].join(' ').toLowerCase().includes(aq));
+  const {key,dir} = S.dSort;
+  const sh = (k,l) => `<button class="sort" type="button" data-act="dsort" data-k="${k}"${key===k?' data-on':''}>${l} ${key===k?(dir>0?'↑':'↓'):'↓↑'}</button>`;
+  // one group per sponsor; issuers without a sponsor go last
+  const groups = new Map();
+  rows.forEach(d => { if(!groups.has(d.sp)) groups.set(d.sp, []); groups.get(d.sp).push(d); });
+  if (S.dFilter==='All' && !S.dStates.length && !aq) S.extraSponsors.forEach(n => { if(!groups.has(n) && (!q || n.toLowerCase().includes(q))) groups.set(n, []); });
+  const spDir = key==='sp' ? dir : 1, issDir = key==='iss' ? dir : 1;
+  const order = [...groups.keys()].sort((a,b)=> !a ? 1 : !b ? -1 : a.localeCompare(b)*spDir);
+  order.forEach(sp => groups.get(sp).sort((a,b)=> a.iss.localeCompare(b.iss)*issDir));
+  const t = totals();
+  const nIss = rows.length, nSp = order.filter(Boolean).length;
+  queueMicrotask(()=>{const m=document.getElementById('dir-meta'); if(m) m.textContent=`Showing ${nIss} of ${t.issuers} issuers in ${nSp} of ${t.sponsors} sponsors`;});
+  const roll = list => {
+    const due = list.reduce((s,d)=> s + (/past due/.test(d.fil) ? parseInt(d.fil)||0 : 0), 0);
+    const setup = list.filter(d=>d.fil==='In setup').length;
+    return [due?pill(`${due} past due`,'red',true):'', setup?pill(`${setup} in setup`,'outline',true):''].join(' ');
+  };
+  const groupRows = sp => {
+    const list = groups.get(sp), open = !S.collapsed.has(sp);
+    const head = `<tr class="grp" data-act="toggle-grp" data-sp="${esc(sp)}"><td colspan="6"><div class="grp-in">
+        <button class="grp-t" type="button" data-act="toggle-grp" data-sp="${esc(sp)}" aria-expanded="${open}">
+          <svg class="caret${open?'':' shut'}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>${sp?esc(sp):'No sponsor linked'}
+        </button>
+        <span class="grp-count">${list.length} ${list.length===1?'issuer':'issuers'}</span>
+      </div></td></tr>`;
+    if (!open) return head;
+    if (!list.length) return head + `<tr><td colspan="6" class="iss-cell"><span class="none">No issuers yet</span></td></tr>`;
+    return head + list.map(d=>{const i=S.dir.indexOf(d);return `<tr class="iss-row">
+      <td class="iss-cell">${ilink(d.iss)}</td>
+      <td class="as" style="font-size:13px">${esc(d.per)||none()}</td>
+      <td class="as"><div class="stack">${d.pri.length?d.pri.map(esc).join('<br>'):none()}</div></td>
+      <td class="as" style="font-size:13px">${d.sec?esc(d.sec):none()}</td>
+      <td class="as" style="font-size:13px">${d.tpa?esc(d.tpa):none()}</td>
+      <td class="r fil"><a class="fil-link" href="${issuerHref(d.iss)}/filings" title="Open ${esc(d.iss)} filings">${pill(d.fil,d.ft,true)}</a></td></tr>`}).join('');
+  };
+  return order.length ? `<div class="tbl-wrap"><table style="min-width:960px">
+    <thead>
+      <tr><th style="border-bottom:0"></th><th colspan="4" class="group assoc">Associated with</th><th style="border-bottom:0"></th></tr>
+      <tr><th style="padding-left:20px">${sh('sp','Sponsor')} <span aria-hidden="true">/</span> ${sh('iss','Issuer')}</th><th class="assoc">Issuer person</th><th class="assoc">Primary sponsor users</th><th class="assoc">Secondary sponsor user</th><th class="assoc">TPA</th><th class="r">Filings</th></tr>
+    </thead>
+    <tbody>${order.map(groupRows).join('')}</tbody></table></div>`
+  : `<div class="empty">No sponsors or issuers match. Clear the search or pick All.</div>`;
+}
+
+/* ---------- TPAs + users ---------- */
+function renderTpas(){
+  return `<div class="toolbar out"><span style="color:var(--muted);font-size:13px">${S.tpas.length} third-party administrators</span></div>
+  <section class="card" style="overflow:hidden">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="padding-left:20px">Name</th><th>Email</th><th>Linked to</th><th class="r" style="padding-right:20px">Status</th></tr></thead>
+      <tbody>${S.tpas.filter(x=>{const q=S.query.trim().toLowerCase(); return !q || [x.n,x.e,...S.dir.filter(d=>d.tpa===x.n).map(d=>d.iss+' '+d.sp)].join(' ').toLowerCase().includes(q);}).map(x=>{const i=S.tpas.indexOf(x);return `<tr class="click" data-act="tpa" data-i="${i}">
+        <td style="padding-left:20px">${esc(x.n)}</td><td>${esc(x.e)}</td><td>${x.c} issuers</td><td class="r" style="padding-right:20px">${pill(x.st,x.t,true)}</td></tr>`}).join('')}</tbody>
+    </table></div></section>`;
+}
+function renderUsers(){
+  const t = totals();
+  return `<div class="toolbar out">
+      <div class="seg" role="group" aria-label="Show">${['Unconfirmed','Confirmed','All'].map(x=>`<button class="chip" type="button" data-act="ufilter" data-v="${x}" aria-pressed="${S.uFilter===x}">${x}</button>`).join('')}</div>
+      <span class="meta">${t.users.toLocaleString()} accounts · ${t.unconf.toLocaleString()} unconfirmed (likely spam sign-ups)</span>
+    </div>
+  <section class="card" style="overflow:hidden">
+    <div id="list">${usersList()}</div></section>`;
+}
+/* confirmation links for accounts that never confirmed (sample tokens) */
+const confirmLink = u => `https://www.blueskycompliance.dev/users/confirmation?confirmation_token=${u.tok}`;
+const EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>';
+const STATUS_ORDER = {'Pending confirmation':0,'Pending invitation':1,'Confirmed':2};
+const userStatus = u => u.st==='Confirmed' ? 'Confirmed' : u.invited ? 'Pending invitation' : 'Pending confirmation';
+function usersList(){
+  const q = S.query.trim().toLowerCase();
+  let rows = S.users.filter(u => S.uFilter==='All' || u.st===S.uFilter).filter(u => !q || (u.n+' '+u.e+' '+u.l).toLowerCase().includes(q));
+  const {key,dir} = S.uSort;
+  if (key==='status') rows = [...rows].sort((a,b)=> (STATUS_ORDER[userStatus(a)]-STATUS_ORDER[userStatus(b)])*dir);
+  const sh = (k,l) => `<button class="sort" type="button" data-act="usort" data-k="${k}"${key===k?' data-on':''}>${l} ${key===k?(dir>0?'↑':'↓'):'↓↑'}</button>`;
+  const access = u => u.l==='Nothing' ? none('None') : esc(u.l);
+  const status = u => { const v=userStatus(u); return pill(v, v==='Confirmed'?'ghost':v==='Pending invitation'?'blue':'orange', true); };
+  const sent = u => u.st==='Confirmed' ? '' : esc(u.invited || u.sent || '');
+  const link = (u,i,open) => u.st==='Confirmed' ? ''
+    : u.invited ? `<div class="row-acts start"><button class="btn ghost xs" type="button" data-act="reinvite" data-i="${i}">Re-invite</button></div>`
+    : `<div class="row-acts start">
+        <button class="btn xs" type="button" data-act="copy-link" data-i="${i}">Copy link</button>
+        <button class="btn ghost xs icon" type="button" data-act="show-link" data-i="${i}" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} confirmation link" title="${open?'Hide':'Show'} link">${open?EYE_OFF:EYE}</button></div>`;
+  return rows.length ? `<div class="tbl-wrap"><table>
+    <thead><tr><th style="padding-left:20px">Name</th><th>Email</th><th>Created</th><th>Sponsor access</th><th>Link sent</th><th>Confirmation link</th><th class="r" style="padding-right:20px">${sh('status','Status')}</th></tr></thead>
+    <tbody>${rows.map(u=>{const i=S.users.indexOf(u), open=!u.invited&&u.st!=='Confirmed'&&S.shownLinks.has(u.e);return `<tr class="${open?'has-link':''}">
+      <td style="padding-left:20px">${esc(u.n)}</td><td>${esc(u.e)}</td><td class="mono">${esc(u.created)}</td><td>${access(u)}</td>
+      <td class="mono">${sent(u)}</td>
+      <td>${link(u,i,open)}</td>
+      <td class="r" style="padding-right:20px">${status(u)}</td></tr>${open?`<tr class="link-row"><td colspan="7"><div class="link-box">
+        <span class="link-label">Confirmation link for ${esc(u.e)}</span>
+        <input class="field link-field" id="link-${i}" type="text" readonly value="${esc(confirmLink(u))}" aria-label="Confirmation link for ${esc(u.n)}" data-stop>
+        <button class="btn xs" type="button" data-act="copy-link" data-i="${i}">Copy</button>
+      </div></td></tr>`:''}`}).join('')}</tbody></table></div>`
+  : `<div class="empty">No accounts match.</div>`;
+}
+
+/* ---------- issuer detail page (layout from the issuer page mockups) ---------- */
+const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const issuerHref = name => '#issuer-' + slug(name);
+const ilink = name => S.dir.some(d=>d.iss===name) ? `<a class="ilink" href="${issuerHref(name)}">${esc(name)}</a>` : esc(name);
+const STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+const STATE_NAMES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+/* tile-grid map: each state sits at [column,row] roughly where it is geographically */
+const TILE = {AK:[0,0],ME:[11,0],VT:[10,1],NH:[11,1],WA:[1,2],ID:[2,2],MT:[3,2],ND:[4,2],MN:[5,2],IL:[6,2],WI:[7,2],MI:[8,2],NY:[9,2],RI:[10,2],MA:[11,2],OR:[1,3],NV:[2,3],WY:[3,3],SD:[4,3],IA:[5,3],IN:[6,3],OH:[7,3],PA:[8,3],NJ:[9,3],CT:[10,3],CA:[1,4],UT:[2,4],CO:[3,4],NE:[4,4],MO:[5,4],KY:[6,4],WV:[7,4],VA:[8,4],MD:[9,4],DE:[10,4],AZ:[2,5],NM:[3,5],KS:[4,5],AR:[5,5],TN:[6,5],NC:[7,5],SC:[8,5],DC:[9,5],OK:[4,6],LA:[5,6],MS:[6,6],AL:[7,6],GA:[8,6],HI:[0,7],TX:[4,7],FL:[9,7]};
+/* real US map: pre-projected state outlines (Albers, AK/HI inset) from the public us-atlas dataset */
+const US_MAP_URL = 'https://cdn.jsdelivr.net/npm/us-atlas@3/states-albers-10m.json';
+let US_MAP = null, usMapLoading = false;   // null = not loaded, false = failed (fall back to the tile grid)
+function loadUsMap(){
+  if (US_MAP!==null || usMapLoading) return;
+  usMapLoading = true;
+  fetch(US_MAP_URL).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(topo=>{
+    const abbr = Object.fromEntries(Object.entries(STATE_NAMES).map(([k,v])=>[v,k]));
+    const tf = topo.transform, arcs = topo.arcs.map(a=>{ let x=0,y=0; return a.map(p=> tf ? (x+=p[0], y+=p[1], [x*tf.scale[0]+tf.translate[0], y*tf.scale[1]+tf.translate[1]]) : p); });
+    const ring = ids => { const pts=[]; ids.forEach((id,n)=>{ let a = id<0 ? arcs[~id].slice().reverse() : arcs[id]; pts.push(...(n?a.slice(1):a)); }); return pts; };
+    const area = r => { let s=0; for(let i=0,j=r.length-1;i<r.length;j=i++) s+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]); return Math.abs(s/2); };
+    const centroid = r => { let a=0,cx=0,cy=0; for(let i=0,j=r.length-1;i<r.length;j=i++){ const f=r[j][0]*r[i][1]-r[i][0]*r[j][1]; a+=f; cx+=(r[j][0]+r[i][0])*f; cy+=(r[j][1]+r[i][1])*f; } return [cx/(3*a), cy/(3*a)]; };
+    US_MAP = topo.objects.states.geometries.map(g=>{
+      const polys = g.type==='Polygon' ? [g.arcs] : g.type==='MultiPolygon' ? g.arcs : [];
+      const rings = polys.map(p=>p.map(ring));
+      const d = rings.flat().map(r=>'M'+r.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z').join('');
+      const outer = rings.map(p=>p[0]).sort((a,b)=>area(b)-area(a))[0];
+      return {st: abbr[g.properties.name], d, c: outer ? centroid(outer) : [0,0]};
+    }).filter(x=>x.st);
+  }).catch(()=>{ US_MAP = false; }).finally(()=>{ usMapLoading = false; if (S.view==='issuer' && S.iTab==='filings' && S.iFilView==='map') render(); });
+}
+// states too small to click or label on the map get a labelled box off the Atlantic coast
+const MAP_SMALL = ['VT','NH','MA','RI','CT','NJ','DE','MD','DC'];
+const MAP_FILL = {filed:['#2E9B4F','#fff'], pending:['#F59E0B','#fff'], required:['#ECE41A','#3A3A00'], invoice:['#ECE41A','#3A3A00'], pastdue:['#D9483B','#fff'], none:['#8C939E','#fff']};
+const MAP_LABEL_NUDGE = {FL:[12,0], LA:[-8,0], MI:[10,14], CA:[-8,0], ID:[0,14], KY:[6,2], HI:[-4,6], AK:[0,0], WV:[-3,4], VA:[8,2], NY:[6,0], ME:[0,-4]};
+// small states: same HTML boxes as Form D / Puerto Rico / US VI, stacked off the Atlantic coast, bottom-aligned with that row
+function mapSmallBoxes(byState, sel){
+  const tip = st => `${STATE_NAMES[st]}: ${byState[st]?byState[st].status:'No filing'}`;
+  return `<div class="map-small">${MAP_SMALL.map(st=>`<button class="mx ${byState[st]?MAPTONE[byState[st].grp]:''}${st===sel?' sel':''}" type="button" data-act="map-sel" data-v="${st}" aria-pressed="${st===sel}" title="${esc(tip(st))}">${st}</button>`).join('')}</div>`;
+}
+function usMapSvg(byState, sel){
+  const tone = st => byState[st] ? MAP_FILL[byState[st].grp] || MAP_FILL.none : ['#F4F4F2','#5C6476'];
+  const tip = st => `${STATE_NAMES[st]}: ${byState[st]?byState[st].status:'No filing'}`;
+  const shapes = US_MAP.map(m=>`<path class="ms${m.st===sel?' sel':''}" d="${m.d}" fill="${tone(m.st)[0]}" role="button" tabindex="0" data-act="map-sel" data-v="${m.st}" aria-pressed="${m.st===sel}" aria-label="${esc(tip(m.st))}"><title>${esc(tip(m.st))}</title></path>`).join('');
+  const selShape = US_MAP.find(m=>m.st===sel);
+  const labels = US_MAP.filter(m=>!MAP_SMALL.includes(m.st)).map(m=>{ const [dx,dy]=MAP_LABEL_NUDGE[m.st]||[0,0]; return `<text x="${(m.c[0]+dx).toFixed(1)}" y="${(m.c[1]+dy+4).toFixed(1)}" fill="${tone(m.st)[1]}">${m.st}</text>`; }).join('');
+  return `<svg class="us-map" viewBox="0 0 975 610" role="group" aria-label="Filing status by state">${shapes}${selShape?`<path class="ms-sel" d="${selShape.d}"/>`:''}<g class="mlabels" aria-hidden="true">${labels}</g></svg>`;
+}
+const ITABS = [['overview','Overview'],['general','General'],['tools','Tools'],['invoices','Invoices'],['filings','Filings'],['access','Access'],['form-d','Form D'],['investors','Investor List']];
+const FORM_D_SECTIONS = ["Issuer's Identity","Principal Place of Business and Contact Information","Related Persons","Industry Group","Issuer Size","Federal Exemption(s) and Exclusion(s) Claimed","Type of Filing","Duration of Offering","Type(s) of Securities Offered","Business Combination Transaction","Minimum Investment","Sales Compensation","Offering and Sales Amounts","Investors","Sales Commission and Finders' Fees Expenses"];
+const hash = s => [...s].reduce((h,c)=>(h*31 + c.charCodeAt(0))>>>0, 7);
+const money = n => '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+const ICON = {
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  undo:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
+  hourglass:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2c0 5 10 6 10 10S7 17 7 22M17 2c0 5-10 6-10 10s10 5 10 10"/></svg>',
+  pencil:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  trash:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  download:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  upload:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>',
+  help:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>',
+  warn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>',
+  chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+};
+const downloadCsv = (name, rows) => { const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); };
+const curIssuer = () => S.dir.find(x=>slug(x.iss)===S.issuerSlug);
+
+/* one record per issuer, built from what the prototype already knows; Jon320 uses the live site's values */
+function issuerData(d){
+  S.iData = S.iData || {};
+  if (S.iData[d.iss]) return S.iData[d.iss];
+  const h = hash(d.iss), live = d.iss==='Jon320 Asset Managment, LLC';
+  const stageIdx = d.setup ? STAGES.findIndex(s=>s.k===d.setup) : 3;
+  const own = S.filings.filter(f=>f.issuer===d.iss && f.type==='Paid BS Filing').map(f=>f.state);
+  const extra = STATES.filter((s,k)=>((h>>(k%30))&1) && k%4===1).slice(0,5);
+  const first = (d.per||'contact').split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'');
+  const domain = slug((d.sp||d.iss).split(',')[0]).replace(/-/g,'') + '.example';
+  const email = live ? 'jon320@whitegoosetech.com' : (d.per ? `${first}@${domain}` : '');
+  const names = ['Avery Brooks','Mary Chen','Raj Patel','Elena Ruiz','Tom Becker','Ana Silva','Chris Park','Dana Lee','Sam Ortiz','Priya Nair','Leo Grant','Nina Shah'];
+  const fake = n => String(1000 + (h % 9000) + n);
+  // filings rows grouped the way the live page groups them
+  let rows;
+  if (live) rows = [
+    {st:'Form D / SEC', grp:'required', status:'Checkout', last:'2025-07-30', renew:'2026-07-30'},
+    {st:'ID', grp:'required', status:'Checkout', inv:0, prefiling:true},
+    {st:'MN', grp:'invoice', status:'Pay Invoice', inv:0},
+    ...['AK','AL','AR','AZ','CA','CO','CT','DC','DE','GA'].map(s=>({st:s, grp:'pending', status:'Paid, Filing Pending', inv:0})),
+    {st:'FL', grp:'none', status:'No Filing Required in FL', inv:0},
+  ];
+  else if (d.setup) rows = [];
+  else rows = [
+    {st:'Form D / SEC', grp:'filed', status:'Filed & Current', last:`2026-0${1+h%8}-15`, renew:`2027-0${1+h%8}-15`},
+    ...own.map((s,k)=>({st:s, grp:'pending', status:'Paid, Filing Pending', inv:1+k%3})),
+    ...extra.filter(s=>!own.includes(s)).map((s,k)=>({st:s, grp:'filed', status:'Filed & Current', inv:1+(h+k)%4, last:`2026-0${1+(h+k)%8}-1${k}`, renew:`2027-0${1+(h+k)%8}-1${k}`})),
+    ...(h%3===0?[{st:STATES[h%51], grp:'invoice', status:'Pay Invoice', inv:1}]:[]),
+  ];
+  const investorStates = rows.filter(r=>r.st.length===2 && r.grp!=='none').map(r=>r.st);
+  const nInv = live ? 12 : d.setup ? 0 : 3 + (h % 6);
+  const data = {
+    live, email,
+    contact: live ? 'Jon320 Doe' : (d.per || ''),
+    notes: '',
+    efd: d.setup ? 'Not Specified Yet' : 'Yes',
+    discount: 'None',
+    referrer: live ? 'ILG - Brent Gillett' : (h%3===0 ? 'ILG - Brent Gillett' : 'None'),
+    closed: live ? ['LA','MT','NJ'] : [],
+    baseline: !d.setup,
+    invoices: live ? [['2026-02-11 13:40','Paid'],['2025-07-16 14:44','Unpaid'],['2024-11-04 20:42','Paid'],['2024-11-04 20:36','Paid']]
+      : d.setup ? [] : [[`2026-${String(1+h%10).padStart(2,'0')}-14 10:20`,'Paid'],[`2025-${String(1+h%11).padStart(2,'0')}-03 16:05`, h%2?'Unpaid':'Paid']],
+    rows,
+    docs: stageIdx>=2 ? 'accepted' : stageIdx===1 ? 'pending' : 'incomplete',
+    codes: stageIdx>=3 ? {cik: live?'1234':fake(1), pmac: live?'1234':fake(2), password: live?'1234':fake(3), passphrase: live?'1234':fake(4), ccc: live?'1234':fake(5), accession: live?'1234':fake(6)} : {cik:'',pmac:'',password:'',passphrase:'',ccc:'',accession:''},
+    formDDone: !d.setup,
+    fd: {
+      entity: live ? 'Limited Liability Company' : (d.setup ? '' : 'Limited Partnership'),
+      prev: '', jur: d.setup ? '' : 'DE', yearMode: live ? 'over' : d.setup ? '' : 'within', year: live ? '' : (d.setup ? '' : '2023'),
+      street1: live ? '1 Main St' : (d.setup ? '' : `${100 + h%800} Market St`), street2: '', city: d.setup ? '' : (live ? 'Wilmington' : 'New York'), state: d.setup ? '' : (live ? 'DE' : 'NY'), zip: d.setup ? '' : (live ? '19801' : '10005'), phone: d.setup ? '' : '(555) 010-' + String(1000+h%9000).slice(0,4),
+    },
+    history: live ? [
+      {at:'2024-10-28 11:51 PM EDT', by:email, changes:[]},
+      {at:'2024-10-28 11:51 PM EDT', by:email, changes:[['Year of incorporation details','false','true']]},
+      {at:'2024-10-28 11:51 PM EDT', by:email, changes:[['Year of incorporation details','false','true'],['Year of incorporation details','false','true']]},
+      {at:'2024-10-28 11:51 PM EDT', by:email, changes:[['Year of incorporation details','false','true'],['Year of incorporation details','false','true']]},
+    ] : d.setup ? [] : [{at:`2026-0${1+h%8}-12 3:20 PM EDT`, by:email||'admin', changes:[]},{at:`2026-0${1+h%8}-14 10:02 AM EDT`, by:email||'admin', changes:[['Street address 1','',`${100 + h%800} Market St`],['Entity type','Corporation','Limited Partnership']]}],
+    investors: Array.from({length:nInv}, (_,k)=>({
+      id:k, name: names[(h+k)%names.length],
+      state: investorStates.length ? investorStates[k % investorStates.length] : 'NY',
+      date: `2026-${String(1+((h+k)%10)).padStart(2,'0')}-${String(1+((h*3+k)%27)).padStart(2,'0')}`,
+      amount: live && k===0 ? 1000000 : (1+((h+k)%9))*25000,
+      accredited: (h+k)%5!==0, newInv: (h+k)%3===0,
+    })),
+  };
+  data.rows.forEach(r=>{ if (r.inv===undefined || r.st.length!==2) return; r.inv = data.investors.filter(v=>v.state===r.st).length; });
+  S.iData[d.iss] = data;
+  return data;
+}
+
+/* ---------- page shell ---------- */
+function renderIssuer(){
+  const d = curIssuer();
+  if (!d) return `<div class="ipage"><div class="empty">This issuer isn't in the sample data. <a class="ilink" href="#sponsors-issuers">Back to Sponsors &amp; Issuers</a></div></div>`;
+  const x = issuerData(d);
+  const people = [d.per, ...d.pri, d.sec].filter(Boolean);
+  return `<div class="itop"><div class="ihead">
+      <div>
+        ${d.sp?`<div class="crumb">${esc(d.sp)}</div>`:''}
+        <h1 class="ititle"><a class="iback" href="#sponsors-issuers" aria-label="Back to Sponsors &amp; Issuers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>${esc(d.iss)}</h1>
+      </div>
+      <div class="masq">
+        <button class="btn masq-btn" type="button" data-act="masq-open" aria-expanded="${!!S.masqOpen}" aria-haspopup="menu"${people.length?'':' disabled'}>Masquerade <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 7h16l-8 10z"/></svg></button>
+        ${S.masqOpen?`<div class="masq-menu" role="menu">${people.map(p=>`<button type="button" role="menuitem" data-act="masq" data-v="${esc(p)}">View as ${esc(p)}</button>`).join('')}</div>`:''}
+      </div>
+    </div>
+    <div class="itabs" role="tablist" aria-label="Issuer sections">${ITABS.map(([k,l])=>`<button class="itab" role="tab" type="button" data-act="itab" data-v="${k}" aria-selected="${S.iTab===k}">${l}</button>`).join('')}</div></div>
+    <div class="ipage" role="tabpanel">${({overview:iOverview,general:iGeneral,tools:iTools,invoices:iInvoices,filings:iFilings,access:iAccess,'form-d':iFormD,investors:iInvestors})[S.iTab](d,x)}</div>`;
+}
+
+/* ---------- Overview ---------- */
+const noteFor = f => f.type==='New Issuer' ? `A new Issuer ('${f.issuer}') has been created. Either upload Form ID or test EDGAR credentials.`
+  : f.type==='Paid Form D' ? `${f.issuer} has paid for a Form D Filing.` : `${f.issuer} has paid for a BS Filing for ${f.state}.`;
+function iOverview(d,x){
+  const progress = [
+    ['Provide EDGAR Access Codes', !!x.codes.cik, 'access'],
+    ['Enter past Blue Sky Filings', x.baseline, 'tools'],
+    ['Investor List', null, 'investors'],
+    ['EDGAR & NASAA EFD Consent Authorization', x.docs==='accepted', 'access'],
+    ['Form D Questionnaire', x.formDDone, 'form-d'],
+  ];
+  const done = progress.every(([,v])=>v!==false);
+  const all = S.filings.filter(f=>f.issuer===d.iss);
+  const st = S.iNotif || 'active', q = (S.iNotifQ||'').toLowerCase();
+  const shown = all.filter(f=> st==='all' || f.status===st).filter(f=>!q || [f.type,f.state,f.due,f.created,noteFor(f)].join(' ').toLowerCase().includes(q));
+  return `<section class="isec">
+      <h2 class="ish">Progress Summary</h2>
+      <p class="ilead">The profile for <b>${esc(d.iss)}</b> ${done?"is complete, you're all set to request Form D or Blue Sky filings.":"isn't complete yet. Finish the items below before requesting Form D or Blue Sky filings."}</p>
+      <div class="prog">${progress.map(([n,v,tab])=>`<button class="prog-name" type="button" data-act="itab" data-v="${tab}">${esc(n)}</button>${
+        v===null ? pill(`${x.investors.length} Investors`,'green',true) : v ? pill('Complete','green',true) : pill('Incomplete','orange',true)}`).join('')}</div>
+    </section>
+    <section class="isec">
+      <h2 class="ish">Notifications</h2>
+      <div class="ibar">
+        <div class="seg" role="group" aria-label="Status">${[['active','Active'],['snoozed','Snoozed'],['forever','Muted'],['complete','Complete'],['all','All']].map(([k,l])=>`<button class="chip" type="button" data-act="inotif" data-v="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
+        <span class="meta">Showing ${shown.length?1:0} to ${shown.length} of ${shown.length} entries${shown.length!==all.length?` (filtered from ${all.length} total entries)`:''}</span>
+        <label class="isearch"><span>Search</span><input class="field" id="i-notif-q" type="search" placeholder="Date, type, status, etc." value="${esc(S.iNotifQ||'')}"></label>
+      </div>
+      <div class="tbl-wrap boxed">${shown.length?`<table>
+        <thead><tr><th>Sponsor</th><th>Issuer</th><th>Type</th><th>Status</th><th>Due</th><th style="min-width:240px">Notes</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>${shown.map(f=>`<tr><td>${esc(f.sponsor)}</td><td>${ilink(f.issuer)}</td><td>${esc(f.type)}</td><td>${({active:'Active',snoozed:'Snoozed',forever:'Muted',complete:'Complete'})[f.status]}</td>
+          <td class="mono ${f.overdue&&f.status==='active'?'due-bad':''}">${f.due==='na'?'':esc(f.due)}</td><td>${esc(noteFor(f))}</td><td class="mono">${esc(f.created)}</td>
+          <td><div class="row-acts">${filingActs(f)}</div></td></tr>`).join('')}</tbody></table>`
+        : `<div class="empty">No notifications in this view.</div>`}</div>
+    </section>`;
+}
+
+/* ---------- General ---------- */
+const secHead = (title, key, saveLabel='Save') => {
+  const on = S.iEdit===key;
+  return `<div class="ishead"><h2 class="ish">${title}</h2><div class="row-acts">${on?`<button class="btn danger-solid sm" type="button" data-act="iedit-cancel">Cancel</button><button class="btn ok sm" type="button" data-act="iedit-save" data-k="${key}">${saveLabel}</button>`:`<button class="btn blue sm" type="button" data-act="iedit" data-k="${key}">Edit</button>`}</div></div>`;
+};
+const ifield = (id,label,val,on,opts={}) => `<div class="irow"><label for="${id}">${label}</label>${opts.area?`<textarea class="ifield" id="${id}" rows="3"${on?'':' readonly'}>${esc(val)}</textarea>`:`<input class="ifield" id="${id}" value="${esc(val)}"${on&&!opts.lock?'':' readonly'}${opts.ph?` placeholder="${esc(opts.ph)}"`:''}>`}</div>`;
+function iGeneral(d,x){
+  const g=S.iEdit==='general', f=S.iEdit==='finance', c=S.iEdit==='closed';
+  const draft = c ? (S.closedDraft ||= [...x.closed]) : x.closed;
+  const allState = draft.length===STATES.length ? 'all' : draft.length ? 'some' : 'none';
+  return `<section class="isec">${secHead('General','general')}
+      <div class="iform">
+        ${ifield('g-contact','Primary Contact Name',x.contact,g)}
+        ${ifield('g-email','Primary Contact Email',x.email,g)}
+        <div class="igap"></div>
+        ${ifield('g-issuer','Issuer Name',d.iss,g,{lock:true})}
+        ${ifield('g-sponsor','Sponsor Name',d.sp,g,{lock:true,ph:'No sponsor linked'})}
+        ${ifield('g-notes','Sponsor Notes',x.notes,g,{area:true})}
+      </div></section>
+    <section class="isec">${secHead('Finance','finance')}
+      <div class="iform">
+        <div class="irow"><span class="ilabel">Has the Issuer Paid EFD fee</span><div class="seg${f?'':' locked'}" role="radiogroup" aria-label="EFD fee paid">${['Yes','No','Not Specified Yet'].map(v=>`<button class="chip" type="button" role="radio" data-act="iset" data-k="efd" data-v="${v}" aria-checked="${x.efd===v}" aria-pressed="${x.efd===v}"${f?'':' disabled'}>${v}</button>`).join('')}</div></div>
+        <div class="irow"><label for="f-discount">Discount Code</label><select class="ifield" id="f-discount"${f?'':' disabled'}>${['None','EARLY10','PARTNER15'].map(v=>`<option${v===x.discount?' selected':''}>${v}</option>`).join('')}</select></div>
+        <div class="irow"><label for="f-ref">Referring Firm / Partner</label><select class="ifield" id="f-ref"${f?'':' disabled'}>${['None','ILG - Brent Gillett','ILG - Janie Ivester','360 Diligence'].map(v=>`<option${v===x.referrer?' selected':''}>${v}</option>`).join('')}</select></div>
+      </div></section>
+    <section class="isec">${secHead('Close State or Offering','closed','Update List')}
+      <label class="chk all"><input type="checkbox" id="cs-all" data-act-change="closed-all"${allState==='all'?' checked':''}${c?'':' disabled'}> All States</label>
+      <div class="state-grid">${STATES.map(s=>`<label class="chk"><input type="checkbox" id="cs-${s}" value="${s}" data-act-change="closed-one"${draft.includes(s)?' checked':''}${c?'':' disabled'}> ${s} – ${STATE_NAMES[s]}</label>`).join('')}</div>
+    </section>`;
+}
+
+/* ---------- Tools ---------- */
+function iTools(d,x){
+  return `<section class="isec">
+      <h2 class="ish">Fetch &amp; Amend Historical Filing Data</h2>
+      <div class="tools-grid">
+        <div class="workflow"><p>Recommended workflow for pre-filers:</p><ol>
+          <li>Run Scrape NASAA EFD (filing metadata)</li>
+          <li>Run Fetch latest Form D via NASAA EFD (questionnaire content)</li>
+          <li>User may edit the Form D Questionnaire once the baseline shows Established</li></ol></div>
+        <div>
+          <div class="tool-cards">
+            <div class="tcard"><h3>Scrape NASAA EFD feed</h3><button class="btn blue sm" type="button" data-act="itool" data-what="NASAA EFD feed scraped for ${esc(d.iss)}.">Scrape</button></div>
+            <div class="tcard"><h3>Blue Sky or Form D Filings</h3><button class="btn blue sm" type="button" data-act="itab" data-v="filings">Make Edits</button></div>
+            <div class="tcard"><h3>Form D from EDGAR</h3><button class="btn blue sm" type="button" data-act="fetch-formd">Fetch Latest</button></div>
+          </div>
+          <div class="tool-status"><span>Filed Form D baseline</span>${x.baseline?pill('Established','green',true):pill('Not established','outline',true)}<span>EDGAR CIK</span>${x.codes.cik?pill(x.codes.cik,'green',true):pill('Not set','outline',true)}</div>
+        </div>
+      </div>
+    </section>
+    <section class="isec">
+      <h2 class="ish">Upload Investor List</h2>
+      <div class="upload-grid">
+        <form id="f-investors" class="upload-form">
+          <p><button class="linkbtn inline" type="button" data-act="itool" data-what="The Excel template isn't part of this prototype.">Download our Excel template</button> and fill in this issuer's full investor list. Then upload your completed file below.</p>
+          <label for="inv-file" class="ilabel strong">Investor List File (.xlsx)</label>
+          <input class="ifile" id="inv-file" type="file" accept=".xlsx">
+          <button class="btn ok-teal" type="submit">Upload &amp; Parse</button>
+        </form>
+        <div class="callout"><b>${ICON.warn} Important</b><p>After an admin reviews and approves this import, the system will <b>delete all existing investors</b> for this issuer and <b>replace them entirely</b> with the investors from the uploaded file.</p><p>Make sure the file is complete and accurate before proceeding.</p></div>
+      </div>
+    </section>`;
+}
+
+/* ---------- Invoices ---------- */
+function iInvoices(d,x){
+  const lines = S.invLines || 2;
+  return `<section class="isec">
+      <div class="ishead"><h2 class="ish">Invoices</h2></div>
+      ${x.invoices.length?`<div class="tbl-wrap boxed"><table>
+        <thead><tr><th>Sent At</th><th>Status</th><th>Manage Filings</th><th>View</th><th class="c">Void Invoice <span class="help" title="Only unpaid invoices can be voided.">${ICON.help}</span></th></tr></thead>
+        <tbody>${x.invoices.map(([at,stt],k)=>`<tr><td class="mono">${esc(at)}</td><td>${esc(stt)}</td>
+          <td><button class="linkbtn" type="button" data-act="itool" data-what="Managing an invoice's filings isn't part of this prototype.">Manage</button></td>
+          <td><button class="linkbtn" type="button" data-act="itool" data-what="Invoice preview isn't part of this prototype.">View</button></td>
+          <td class="c">${stt==='Unpaid'?`<button class="btn danger-solid xs" type="button" data-act="void-inv" data-k="${k}">Void Invoice</button>`:`<span class="none">N/A</span> <span class="help" title="${stt==='Void'?'Already voided.':'Paid invoices can\'t be voided.'}">${ICON.help}</span>`}</td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="empty">No invoices yet.</div>`}
+    </section>
+    <section class="isec">
+      <form id="f-invoice" novalidate>
+        <div class="ishead"><h2 class="ish">Manual Invoice</h2><button class="btn ok sm" type="submit">Send Invoice</button></div>
+        <div class="inv-lines">${Array.from({length:lines},(_,k)=>`<label for="inv-desc-${k}">Description of Charge (line ${k+1}):</label><label for="inv-amt-${k}">Amount:</label>
+          <input class="field" id="inv-desc-${k}"><input class="field" id="inv-amt-${k}" inputmode="decimal" placeholder="$0.00">`).join('')}</div>
+        <p class="err" id="inv-err" hidden>Add a description and an amount for at least one charge.</p>
+        <button class="btn blue" type="button" data-act="inv-more">Add More</button>
+      </form>
+    </section>`;
+}
+
+/* ---------- Filings ---------- */
+const GROUPS = [['required','Filing or Renewal Required'],['invoice','Invoice Outstanding'],['pastdue','Past Due'],['pending','Paid, Filing Pending'],['filed','Filed & Current'],['none','No Filing Required']];
+const MAPTONE = {filed:'m-green', pending:'m-orange', required:'m-yellow', invoice:'m-yellow', pastdue:'m-red', none:'m-grey'};
+function iFilings(d,x){
+  const mode = S.iFilView || 'list', q = (S.iFilQ||'').toLowerCase();
+  const rows = x.rows.filter(r=>!q || [r.st, STATE_NAMES[r.st]||'', r.status].join(' ').toLowerCase().includes(q));
+  const action = r => r.status==='Checkout' ? `<button class="btn ok-teal xs" type="button" data-act="itool" data-what="Checkout for ${esc(r.st)} isn't part of this prototype.">Checkout</button>`
+    : r.status==='Pay Invoice' ? `<button class="btn ok-teal xs" type="button" data-act="itab" data-v="invoices">Pay Invoice</button>`
+    : /No Filing/.test(r.status) ? esc(r.status) : `<button class="linkbtn" type="button" data-act="fil-state" data-v="${esc(r.st)}">${esc(r.status)}</button>`;
+  const invCell = r => r.inv===undefined ? '' : `<button class="linkbtn" type="button" data-act="inv-state" data-v="${esc(r.st)}">${r.inv} ${r.inv===1?'investor':'investors'}</button>`;
+  const head = `<div class="ibar">
+      <div class="seg" role="group" aria-label="View">${[['list','List View'],['map','Map View']].map(([k,l])=>`<button class="chip" type="button" data-act="ifilview" data-v="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>
+      ${mode==='list'?`<label class="isearch"><span>Search</span><input class="field" id="i-fil-q" type="search" value="${esc(S.iFilQ||'')}"></label>
+      <div class="seg tools-seg" role="group" aria-label="Export"><button class="chip" type="button" data-act="fil-copy">Copy</button><button class="chip" type="button" data-act="fil-csv">CSV</button><button class="chip" type="button" data-act="fil-print">Print</button></div>`:''}
+    </div>`;
+  if (!x.rows.length) return `<section class="isec">${head}<div class="empty">No filings yet. Filings appear once setup is complete and investors are entered.</div></section>`;
+  if (mode==='list') return `<section class="isec">${head}
+    <p class="meta tight">Showing ${rows.length?1:0} to ${rows.length} of ${rows.length} entries${rows.length!==x.rows.length?` (filtered from ${x.rows.length} total entries)`:''}</p>
+    <div class="tbl-wrap boxed"><table class="filings-t">
+      <thead><tr><th class="c">State</th><th class="c">Status</th><th class="c">Investors <button class="linkbtn" type="button" data-act="itab" data-v="investors">(view all)</button></th><th class="c">Last Filing Date</th><th class="c">Renewal Deadline</th><th></th></tr></thead>
+      <tbody>${GROUPS.map(([g,l])=>{const list=rows.filter(r=>r.grp===g); return list.length?`<tr class="grp-row"><td colspan="6">${l}</td></tr>${list.map(r=>`<tr>
+        <td class="c">${esc(r.st)}</td><td class="c">${action(r)}</td><td class="c">${invCell(r)}</td><td class="c mono">${esc(r.last||'')}</td><td class="c mono">${esc(r.renew||'')}</td>
+        <td class="c">${r.prefiling?`<button class="btn danger-solid xs" type="button" data-act="itool" data-what="Pre-filing cancelled for ${esc(r.st)}.">Cancel Pre-Filing</button>`:/No Filing/.test(r.status)?'':`<button class="linkbtn" type="button" data-act="fil-state" data-v="${esc(r.st)}">View Filing History</button>`}</td></tr>`).join('')}`:''}).join('')}</tbody></table></div></section>`;
+  // map view
+  const byState = Object.fromEntries(x.rows.filter(r=>r.st.length===2).map(r=>[r.st,r]));
+  const sel = S.mapSel && (byState[S.mapSel] || STATE_NAMES[S.mapSel]) ? S.mapSel : (x.rows.find(r=>r.st.length===2 && r.grp==='pending')?.st || x.rows.find(r=>r.st.length===2)?.st || 'NY');
+  const r = byState[sel], inv = x.investors.filter(v=>v.state===sel);
+  const formD = x.rows.find(r=>r.st==='Form D / SEC');
+  return `<section class="isec">${head}
+    <div class="map-wrap">
+      <div class="map-area">
+        <div class="map-main">
+        ${(loadUsMap(), US_MAP) ? usMapSvg(byState, sel) : US_MAP===null ? `<div class="map-loading">Loading map…</div>` : `<div class="tile-map" role="group" aria-label="Filing status by state">${Object.entries(TILE).map(([s,[c,rw]])=>{const t=byState[s]; return `<button class="mt ${t?MAPTONE[t.grp]:''}${s===sel?' sel':''}" style="grid-column:${c+1};grid-row:${rw+1}" type="button" data-act="map-sel" data-v="${s}" aria-pressed="${s===sel}" title="${STATE_NAMES[s]}: ${t?esc(t.status):'No filing'}">${s}</button>`}).join('')}</div>`}
+        <div class="map-extra">
+          <div class="mx ${formD?MAPTONE[formD.grp]:''}">Form D</div><div class="mx">Puerto Rico</div>${US_MAP?'':`<div class="mx ${byState.DC?MAPTONE[byState.DC.grp]:''}">Washington DC</div>`}<div class="mx">US VI</div>
+        </div>
+        ${US_MAP?mapSmallBoxes(byState, sel):''}
+        </div>
+        <div class="map-legend"><span><i class="m-green"></i>Filed &amp; Current</span><span><i class="m-orange"></i>Paid, Filing Pending</span><span><i class="m-yellow"></i>Invoiced or Requires Manager Attention</span><span><i class="m-red"></i>Past Due</span></div>
+      </div>
+      <aside class="map-side">
+        <h3>${esc(STATE_NAMES[sel])}</h3>
+        <dl><dt>Status:</dt><dd>${r?esc(r.status):'No filing'}</dd>
+        <dt>Date of First Sale:</dt><dd>${inv.length?esc(inv.map(v=>v.date).sort()[0]):'N/A'}</dd>
+        <dt>Investors:</dt><dd><button class="linkbtn" type="button" data-act="inv-state" data-v="${sel}">${inv.length} ${inv.length===1?'investor':'investors'}</button></dd>
+        <dt>Amount Sold:</dt><dd>${money(inv.reduce((s,v)=>s+v.amount,0)).replace('.00','')}</dd></dl>
+        <h4>Filing History:</h4>
+        <table class="mini"><thead><tr><th>Status</th><th>Filing Date</th><th>Confirmation</th></tr></thead>
+          <tbody>${r?`<tr><td>${esc(r.status)}</td><td class="mono">${esc(r.last||'')}</td><td>${r.grp==='filed'?'BSC-'+String(hash(sel+d.iss)%99999).padStart(5,'0'):''}</td></tr>`:'<tr><td colspan="3" class="none">No filings in this state</td></tr>'}</tbody></table>
+      </aside>
+    </div></section>`;
+}
+
+/* ---------- Access ---------- */
+function iAccess(d,x){
+  const docLabel = {incomplete:['Incomplete','orange'], pending:['Pending review','blue'], accepted:['Accepted','green'], rejected:['Rejected','red']}[x.docs];
+  const pend = x.docs==='pending', ed = S.iEdit==='codes', cd = x.codes;
+  const codeField = (id,label,val) => `<label for="${id}">${label}</label><input class="ifield" id="${id}" value="${esc(val)}"${ed?'':' readonly'}>`;
+  return `<div class="access-top">
+      <section class="acard"><h2 class="ish">Issuer Documents Status</h2>
+        <div class="doc-grid">${['Form ID Info','Notarized EDGAR Access Consent','Notarized Form ID'].map(n=>`<button class="prog-name" type="button" data-act="itool" data-what="${esc(n)} preview isn't part of this prototype.">${n}</button>${pill(docLabel[0],docLabel[1],true)}`).join('')}</div>
+      </section>
+      <section class="acard"><h2 class="ish">Admin Status Updates</h2>
+        <div class="status-ctl">
+          <button class="big-toggle" type="button" data-act="docs-submit"${pend?' disabled':''}>Submitted<br>&amp; Pending<br>FINRA review</button>
+          <div class="status-right">
+            <textarea class="field" id="doc-note" rows="4" placeholder="Note to Issuer"${pend?'':' disabled'}></textarea>
+            <div class="row-acts start"><button class="btn ok sm" type="button" data-act="docs-set" data-v="accepted"${pend?'':' disabled'}>Accepted</button><button class="btn danger-solid sm" type="button" data-act="docs-set" data-v="rejected"${pend?'':' disabled'}>Rejected</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="isec">
+      <h2 class="ish">Issuer Assistance</h2>
+      <div class="assist">
+        <div class="acard"><h3>Form ID Info</h3><button class="btn blue sm" type="button" data-act="itool" data-what="Form ID info form isn't part of this prototype.">Open Form</button></div>
+        <div class="acard grow"><h3 class="strong">Upload for issuer</h3><div class="upload-row"><input class="ifile" id="formid-file" type="file" accept=".pdf" aria-label="Document to upload for the issuer"><button class="btn ok-teal" type="button" data-act="itool" data-what="Document uploaded for ${esc(d.iss)}.">Upload</button></div></div>
+      </div>
+    </section>
+    <section class="isec">
+      <div class="ishead"><h2 class="ish">Edgar Access Codes</h2><div class="row-acts">${ed?`<button class="btn danger-solid sm" type="button" data-act="iedit-cancel">Cancel</button><button class="btn ok sm" type="button" data-act="iedit-save" data-k="codes">Save</button>`:`<button class="btn blue sm" type="button" data-act="copy-codes"${cd.cik?'':' disabled'}>Copy Codes</button><button class="btn blue sm" type="button" data-act="iedit" data-k="codes">Edit</button>`}</div></div>
+      <div class="codes-grid">${codeField('c-cik','CIK',cd.cik)}${codeField('c-pmac','PMAC',cd.pmac)}${codeField('c-password','Password',cd.password)}${codeField('c-passphrase','Passphrase',cd.passphrase)}${codeField('c-ccc','CCC',cd.ccc)}${codeField('c-acc','Accession Number',cd.accession)}</div>
+    </section>`;
+}
+
+/* ---------- Form D ---------- */
+function iFormD(d,x){
+  const open = S.fdOpen || new Set([0,1]);
+  const fd = x.fd, ro = ' readonly';
+  const body = k => {
+    if (k===0) return `<div class="fd-grid">
+        <label for="fd-cik">CIK:</label><input class="ifield" id="fd-cik" value="${esc(x.codes.cik)}"${ro}>
+        <label for="fd-entity">Entity Type:</label><select class="ifield" id="fd-entity" disabled><option>${esc(fd.entity||'Select…')}</option></select>
+        <label for="fd-name">Name of Issuer:</label><input class="ifield" id="fd-name" value="${esc(d.iss)}"${ro}>
+        <label for="fd-prev">Previous Name(s):</label><textarea class="ifield" id="fd-prev" rows="4"${ro}>${esc(fd.prev)}</textarea>
+        <label for="fd-jur">Jurisdiction of Incorporation / Organization:</label><input class="ifield" id="fd-jur" value="${esc(fd.jur)}"${ro}><span></span><span></span>
+        <span class="ilabel">Year of Incorporation/Organization:</span>
+        <div class="radios span3">
+          <label><input type="radio" name="fd-year" disabled${fd.yearMode==='over'?' checked':''}> Over Five Years Ago</label>
+          <label><input type="radio" name="fd-year" disabled${fd.yearMode==='within'?' checked':''}> Within Last Five Years: <input class="ifield small" id="fd-year" value="${esc(fd.year)}" placeholder="Year of Organization"${ro}></label>
+          <label><input type="radio" name="fd-year" disabled${fd.yearMode==='tbf'?' checked':''}> Yet to Be Formed</label>
+        </div></div>`;
+    if (k===1) return `<div class="fd-grid two">
+        <label for="fd-n2">Name of Issuer:</label><input class="ifield wide" id="fd-n2" value="${esc(d.iss)}"${ro}>
+        <label for="fd-s1">Street Address 1:</label><input class="ifield" id="fd-s1" value="${esc(fd.street1)}"${ro}>
+        <label for="fd-s2">Street Address 2:</label><input class="ifield" id="fd-s2" value="${esc(fd.street2)}"${ro}>
+        <label for="fd-city">City:</label><input class="ifield" id="fd-city" value="${esc(fd.city)}"${ro}>
+        <label for="fd-st">State / Province / Country:</label><input class="ifield" id="fd-st" value="${esc(fd.state)}"${ro}>
+        <label for="fd-zip">Zip / Postal Code:</label><input class="ifield" id="fd-zip" value="${esc(fd.zip)}"${ro}>
+        <label for="fd-phone">Phone Number of Issuer:</label><input class="ifield" id="fd-phone" value="${esc(fd.phone)}"${ro}></div>`;
+    return `<p class="hint-p">${x.formDDone?'Answers on file from the last Form D filing.':'No answers yet. The issuer fills this in during setup.'}</p>`;
+  };
+  return `<div class="fd-layout">
+      <div class="fd-col"><div class="fd-bar"><button class="chip toggle-all" type="button" data-act="fd-all">${open.size===FORM_D_SECTIONS.length?'Collapse all':'Expand all'}</button></div>${FORM_D_SECTIONS.map((n,k)=>`<section class="fd-card${open.has(k)?' open':''}">
+        <button class="fd-h" type="button" data-act="fd" data-k="${k}" aria-expanded="${open.has(k)}"><span>${k+1} — ${esc(n)}</span><span class="help" title="What this section covers">${ICON.help}</span><span class="fd-chev">${ICON.chev}</span></button>
+        ${open.has(k)?`<div class="fd-b">${body(k)}</div>`:''}</section>`).join('')}</div>
+      <aside class="hist">
+        <h3>Submitted version</h3>
+        ${x.history.length?x.history.map((e,k)=>`<div class="hist-e"><div class="hist-at"><span>${esc(e.at)} by ${esc(e.by)}</span><button class="icon-btn small" type="button" data-act="itool" data-what="Downloading this version isn't part of this prototype." aria-label="Download this version">${ICON.download}</button></div>
+          ${k===0?`<div class="hist-row head"><span>Field</span><span>Old Value</span><span>New Value</span></div>`:''}
+          ${e.changes.map(([f,o,n])=>`<div class="hist-row"><span>${esc(f)}</span><span>${esc(o)}</span><span>${esc(n)}</span></div>`).join('')}</div>`).join('')
+        : '<p class="hint-p">Nothing submitted yet.</p>'}
+      </aside>
+    </div>`;
+}
+
+/* ---------- Investor List ---------- */
+function iInvestors(d,x){
+  const f = S.invF || {q:'',state:'',acc:'',nw:'',group:''};
+  const list = x.investors.filter(v=>(!f.q || v.name.toLowerCase().includes(f.q.toLowerCase())) && (!f.state || v.state===f.state) && (!f.acc || (f.acc==='Y')===v.accredited) && (!f.nw || (f.nw==='Y')===v.newInv));
+  const states = [...new Set(x.investors.map(v=>v.state))].sort();
+  const yn = (b,good) => `<span class="yn ${b?'y':'n'}">${b?'Y':'N'}</span>`;
+  const row = v => `<tr><td>${esc(v.name)}</td><td>${esc(v.state)}</td><td class="mono">${esc(v.date)}</td><td class="mono">${money(v.amount)}</td><td>${yn(v.accredited)}</td><td>${yn(v.newInv)}</td>
+    <td class="r"><div class="row-acts"><button class="icon-btn" type="button" data-act="inv-edit" data-k="${v.id}" aria-label="Edit ${esc(v.name)}" title="Edit">${ICON.pencil}</button><button class="icon-btn danger" type="button" data-act="inv-del" data-k="${v.id}" aria-label="Delete ${esc(v.name)}" title="Delete">${ICON.trash}</button></div></td></tr>`;
+  const body = f.group==='state' ? [...new Set(list.map(v=>v.state))].sort().map(s=>{const g=list.filter(v=>v.state===s); return `<tr class="grp-row"><td colspan="7">${esc(STATE_NAMES[s]||s)} · ${g.length} ${g.length===1?'investor':'investors'} · ${money(g.reduce((a,v)=>a+v.amount,0))}</td></tr>${g.map(row).join('')}`;}).join('') : list.map(row).join('');
+  const sel = (id,label,opts,val) => `<select class="fstate${val?' on':''}" id="${id}" aria-label="${label}" data-act-change="inv-filter">${[`<option value="">${label}</option>`,...opts.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${l}</option>`)].join('')}</select>`;
+  return `<section class="isec">
+      <div class="ishead"><h2 class="ish">Investor List</h2><div class="row-acts"><button class="btn sm" type="button" data-act="inv-download">Download</button><button class="btn sm" type="button" data-act="itab" data-v="tools">Upload</button><button class="btn blue sm" type="button" data-act="inv-edit" data-k="new">Add Investors</button></div></div>
+      <div class="ibar">
+        <input class="field" id="inv-q" type="search" placeholder="Search investor" aria-label="Search investor" value="${esc(f.q)}">
+        <span class="flabel-i">Filters</span>
+        ${sel('inv-state','State',states.map(s=>[s,s]),f.state)}
+        ${sel('inv-acc','Accredited',[['Y','Accredited'],['N','Not accredited']],f.acc)}
+        ${sel('inv-new','New Invs.',[['Y','New only'],['N','Existing only']],f.nw)}
+        <span class="spacer"></span>
+        <span class="flabel-i">Group By</span>${sel('inv-group','None',[['state','Filing State']],f.group)}
+      </div>
+      <div class="tbl-wrap boxed">${list.length?`<table>
+        <thead><tr><th>Investor</th><th>State</th><th>Date of Sale</th><th>Amount</th><th>Accredited</th><th>New Investor</th><th></th></tr></thead>
+        <tbody>${body}</tbody></table>`:`<div class="empty">${x.investors.length?'No investors match these filters.':'No investors yet. Add them here or upload a list from Tools.'}</div>`}</div>
+      ${list.length?`<p class="meta tight">${list.length} ${list.length===1?'investor':'investors'} · ${money(list.reduce((a,v)=>a+v.amount,0))} sold</p>`:''}
+    </section>`;
+}
+function investorModal(v){
+  const isNew = !v; v = v || {name:'',state:'',date:TODAY,amount:'',accredited:true,newInv:true};
+  openModal(`<div class="drawer-h"><div><h2 id="md-h">${isNew?'Add investor':'Edit investor'}</h2></div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
+  <form class="form" id="f-inv" data-k="${isNew?'new':v.id}" novalidate>
+    <label for="iv-name">Investor name<input class="field" id="iv-name" value="${esc(v.name)}" autocomplete="off"><span class="err" id="iv-err" hidden>Enter a name, state and amount.</span></label>
+    <label for="iv-state">State<select class="field" id="iv-state"><option value="">Choose a state</option>${STATES.map(s=>`<option value="${s}"${s===v.state?' selected':''}>${s} – ${STATE_NAMES[s]}</option>`).join('')}</select></label>
+    <label for="iv-date">Date of sale<input class="field" id="iv-date" type="date" value="${esc(v.date)}"></label>
+    <label for="iv-amt">Amount<input class="field" id="iv-amt" inputmode="decimal" value="${esc(v.amount)}" placeholder="$0.00"></label>
+    <label class="chk"><input type="checkbox" id="iv-acc"${v.accredited?' checked':''}> Accredited investor</label>
+    <label class="chk"><input type="checkbox" id="iv-new"${v.newInv?' checked':''}> New investor</label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-act="close">Cancel</button><button class="btn" type="submit">${isNew?'Add investor':'Save'}</button></div>
+  </form>`);
+}
+
+/* ---------- render ---------- */
+const VIEW_FN = {'issuer':renderIssuer,'dashboard':renderDashboard,'filings':renderFilings,'sponsors-issuers':renderDir,'tpas':renderTpas,'users':renderUsers};
+const LIST_FN = {'filings':filingsList,'sponsors-issuers':dirList,'users':usersList};
+function render(){ renderNav(); document.getElementById('main').innerHTML = VIEW_FN[S.view](); syncIssuerHash(); }
+// keep the open issuer tab in the URL so a refresh lands on the same tab
+function syncIssuerHash(){ if (S.view!=='issuer') return; const h='#issuer-'+S.issuerSlug+(S.iTab==='overview'?'':'/'+S.iTab); if (location.hash!==h) history.replaceState(null,'',h); }
+function renderList(){ renderNav(); const el=document.getElementById('list'); if(el&&LIST_FN[S.view]) el.innerHTML = LIST_FN[S.view](); }
+function route(){
+  const h = location.hash.slice(1);
+  if (h.startsWith('issuer-')) { const [sl,tab]=h.slice(7).split('/'); if (S.issuerSlug!==sl) { S.iTab='overview'; S.iEdit=null; S.fdOpen=null; S.iNotif='active'; S.iNotifQ=''; S.iFilQ=''; S.mapSel=null; S.invLines=2; S.invF=null; S.masqOpen=false; S.closedDraft=null; } S.issuerSlug=sl; S.view='issuer'; S.iTab = tab && ITABS.some(([k])=>k===tab) ? tab : 'overview'; }
+  else S.view = VIEWS[h] ? h : 'dashboard';
+  closeOverlay(); render(); window.scrollTo(0,0);
+}
+function go(view){ if (location.hash.slice(1)===view) route(); else location.hash = view; }
+
+/* ---------- overlay: drawer, modal ---------- */
+const ov = document.getElementById('overlay');
+let lastFocus = null;
+function openDrawer({title, sub, rows, actions}){
+  lastFocus = document.activeElement;
+  ov.innerHTML = `<div class="scrim" data-act="close"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-h">
+    <div class="drawer-h"><div><h2 id="dr-h">${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
+    <div class="drawer-b"><dl class="kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div>
+    ${actions&&actions.length?`<div class="drawer-f">${actions.map(a=>`<button class="btn ${a.cls||''}" type="button" data-act="${a.act}" ${Object.entries(a.data||{}).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${esc(a.label)}</button>`).join('')}</div>`:''}
+  </aside>`;
+  ov.querySelector('.x').focus();
+}
+function openModal(html){
+  lastFocus = document.activeElement;
+  ov.innerHTML = `<div class="scrim" data-act="close"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="md-h">${html}</div>`;
+  ov.querySelector('input,select')?.focus();
+}
+function closeOverlay(){ if(!ov.innerHTML) return; ov.innerHTML=''; lastFocus?.focus?.(); }
+
+function filingDrawer(f){
+  const linked = S.urgent.find(u=>u.filing===f.id);
+  const status = {active:'Active',snoozed:'Snoozed',forever:'Snoozed indefinitely',complete:'Complete'}[f.status];
+  const acts = f.status==='active'
+    ? [{label:'Mark complete',act:'complete',cls:'ok',data:{id:f.id}},{label:'Snooze 7 days',act:'snooze',cls:'ghost',data:{id:f.id}}]
+    : [{label:f.status==='complete'?'Reopen':'Unsnooze',act:'reopen',cls:'ghost',data:{id:f.id}}];
+  acts.push({label:'Open issuer',act:'issuer-by-name',cls:'ghost',data:{name:f.issuer}});
+  openDrawer({
+    title:`${f.state==='Form D'||f.state==='na'?f.type:f.state+' notice filing'}`,
+    sub:`${f.issuer} · ${f.sponsor}`,
+    rows:[
+      ['Status', esc(status)],
+      ['Type', esc(f.type)],
+      ['State', esc(f.state)],
+      ['Due', `<span class="${f.overdue&&f.status==='active'?'due-bad':''}">${esc(f.due)}</span>${f.overdue&&f.status==='active'?' · past due':''}`],
+      ['Flag', f.flag?pill(f.flag,f.tone,true):none('None')],
+      ['Created', esc(f.created)],
+      ...(linked?[['On dashboard', esc(linked.p+': '+linked.item)]]:[]),
+    ],
+    actions:acts,
+  });
+}
+function issuerDrawer(i){
+  const d = S.dir[i];
+  const fl = S.filings.filter(f=>f.issuer===d.iss);
+  openDrawer({
+    title:d.iss, sub:d.sp?`Sponsor: ${d.sp}`:'No sponsor linked',
+    rows:[
+      ['Sponsor', d.sp?esc(d.sp):pill('No sponsor linked','orange',true)],
+      ['Issuer person', d.per?esc(d.per):none()],
+      ['Primary sponsor users', d.pri.length?d.pri.map(esc).join('<br>'):none()],
+      ['Secondary sponsor user', d.sec?esc(d.sec):none()],
+      ['TPA', d.tpa?esc(d.tpa):none()],
+      ['Filings', pill(d.fil,d.ft,true) + (fl.length?`<div class="sub" style="margin-top:6px">${fl.length} in sample: ${fl.map(f=>esc(f.state)).join(', ')}</div>`:'')],
+    ],
+    actions:[
+      ...(fl.length?[{label:'View filings',act:'filings-for',data:{name:d.iss}}]:[]),
+      ...(!d.tpa?[{label:'Assign TPA',act:'assign-tpa',cls:'ghost',data:{i}}]:[]),
+      ...(!d.sp?[{label:'Link a sponsor',act:'link-sponsor',cls:'ghost',data:{i}}]:[]),
+    ],
+  });
+}
+
+const sponsorNames = () => [...new Set(S.dir.map(d=>d.sp).filter(Boolean))].sort();
+function pickModal(title, label, options, act, i){
+  openModal(`<div class="drawer-h"><div><h2 id="md-h">${esc(title)}</h2></div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
+  <form class="form" id="f-pick" data-act="${act}" data-i="${i}">
+    <label for="pick">${esc(label)}<select class="field" id="pick">${options.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-act="close">Cancel</button><button class="btn" type="submit">Save</button></div>
+  </form>`);
+}
+
+/* ---------- toast ---------- */
+const slot = document.getElementById('toast-slot');
+let toastTimer, undoFn, toastAct;
+function toast(msg, {undo, action}={}){
+  clearTimeout(toastTimer); undoFn = undo; toastAct = action;
+  slot.innerHTML = `<div class="toast"><span>${esc(msg)}</span>${action?`<button type="button" data-act="toast-act">${esc(action.label)}</button>`:''}${undo?`<button type="button" data-act="undo">Undo</button>`:''}</div>`;
+  toastTimer = setTimeout(()=>{slot.innerHTML='';undoFn=null;toastAct=null;}, 6000);
+}
+
+/* ---------- actions ---------- */
+function setStatus(id, status, msg){
+  const f = fById(id), prev = f.status; f.status = status;
+  closeOverlay(); refresh();
+  toast(msg, {undo:()=>{f.status=prev; refresh();}});
+}
+function refresh(){ if (S.view==='filings' && document.getElementById('list')) { render(); } else render(); }
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-stop]')) { e.stopPropagation(); return; }
+  if (S.stateOpen && !e.target.closest('.fstate-wrap')) { S.stateOpen=null; render(); }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, d = el.dataset;
+  if (el.tagName==='TR' && e.target.closest('button,a,input')) return;
+  switch(a){
+    case 'close': closeOverlay(); break;
+    case 'fstate-toggle': S.stateOpen = S.stateOpen===d.k ? null : d.k; render(); break;
+    case 'fstate-clear': S[d.k+'States']=[]; render(); break;
+    case 'stub': toast(`${d.what} is not part of this prototype.`); break;
+    case 'undo': undoFn?.(); slot.innerHTML=''; break;
+    case 'toast-act': {const f=toastAct?.fn; slot.innerHTML=''; f?.(); break;}
+
+    case 'suggest-yes': {
+      const nf = F('f'+Date.now(),'Jon26 Fund, LP','Jon26 Asset Management, LLC','Paid BS Filing','UT','2026-12-20',false,'Suggested','blue','2026-11-30','active');
+      S.filings.unshift(nf); S.suggestion='created'; render();
+      toast('Utah filing created for Jon26 Fund, LP.', {undo:()=>{S.filings=S.filings.filter(f=>f!==nf); S.suggestion='open'; render();}, action:{label:'View', fn:()=>{S.fTab='active';S.fType='All Types';S.fStates=['UT'];setQuery('');go('filings');}}});
+      break;
+    }
+    case 'suggest-no': S.suggestion='dismissed'; render(); toast('Suggestion dismissed.', {undo:()=>{S.suggestion='open';render();}}); break;
+    case 'guide': { const g=S.guide[+d.i]; g.done=!g.done; render(); document.querySelector(`[data-act="guide"][data-i="${d.i}"]`)?.focus(); break; }
+    case 'guide-hide': S.guideHidden=true; render(); break;
+    case 'guide-show': S.guideHidden=false; render(); break;
+
+    case 'urgent': {
+      const u = S.urgent.find(x=>x.id===d.id);
+      if (u.filing) filingDrawer(fById(u.filing));
+      else if (u.kind==='suggest') { window.scrollTo({top:0,behavior:'smooth'}); document.querySelector('.suggest')?.animate?.([{boxShadow:'0 0 0 3px #1B6FD0'},{boxShadow:'0 0 0 0 #1B6FD0'}],{duration:900}); }
+      else if (u.kind==='setup') openDrawer({title:u.issuer, sub:'New issuer needs EDGAR codes', rows:[['Sponsor',esc(u.sponsor)],['Missing','EDGAR CIK and CCC'],['Why','Form D filings cannot be submitted until EDGAR access codes are on file.']], actions:[{label:'Mark setup done',act:'setup-done',cls:'ok',data:{id:u.id}},{label:'Open issuer',act:'issuer-by-name',cls:'ghost',data:{name:u.issuer}}]});
+      break;
+    }
+    case 'go-past-due': S.fTab='active'; S.fType='All Types'; S.fStates=[]; setQuery(''); S.fSort={key:'due',dir:1}; go('filings'); break;
+    case 'setup-done': { const u=S.urgent.find(x=>x.id===d.id); u.done=true; closeOverlay(); render(); toast('Setup marked done for '+u.issuer+'.', {undo:()=>{u.done=false;render();}}); break; }
+
+    case 'ftype': S.fType=d.v; render(); break;
+    case 'ftab': S.fTab=d.v; render(); break;
+    case 'fsort': { const s=S.fSort; s.dir = s.key===d.k ? -s.dir : 1; s.key=d.k; renderList(); break; }
+    case 'filing': filingDrawer(fById(d.id)); break;
+    case 'complete': setStatus(d.id,'complete','Filing marked complete.'); break;
+    case 'snooze': setStatus(d.id,'snoozed','Snoozed for 7 days.'); break;
+    case 'reopen': setStatus(d.id,'active','Filing moved back to Active.'); break;
+    case 'filings-for': setQuery(d.name); S.fTab='all'; S.fType='All Types'; S.fStates=[]; go('filings'); break;
+
+    case 'dfilter': S.dFilter=d.v; render(); break;
+    case 'dsort': { const s=S.dSort; s.dir = s.key===d.k ? -s.dir : 1; s.key=d.k; renderList(); break; }
+    case 'toggle-all': { if (allCollapsed()) S.collapsed.clear(); else sponsorKeys().forEach(k=>S.collapsed.add(k)); render(); document.querySelector('[data-act="toggle-all"]')?.focus(); break; }
+    case 'toggle-grp': { const sp=d.sp; S.collapsed.has(sp)?S.collapsed.delete(sp):S.collapsed.add(sp); render(); document.querySelector(`button[data-act="toggle-grp"][data-sp="${CSS.escape(sp)}"]`)?.focus(); break; }
+    case 'issuer-by-name': { closeOverlay(); location.hash = issuerHref(d.name).slice(1); break; }
+    case 'itab': S.iTab=d.v; S.iEdit=null; S.closedDraft=null; S.masqOpen=false; render(); document.querySelector(`[data-act="itab"][data-v="${d.v}"]`)?.focus(); window.scrollTo(0,0); break;
+    case 'masq-open': S.masqOpen=!S.masqOpen; render(); document.querySelector('.masq-menu button')?.focus(); break;
+    case 'masq': S.masqOpen=false; render(); toast(`Viewing as ${d.v} isn't part of this prototype.`); break;
+    case 'inotif': S.iNotif=d.v; render(); break;
+    case 'iedit': S.iEdit=d.k; S.closedDraft=null; render(); document.querySelector('.ipage input:not([readonly]):not([type=checkbox]),.ipage textarea:not([readonly])')?.focus(); break;
+    case 'iedit-cancel': S.iEdit=null; S.closedDraft=null; render(); break;
+    case 'iedit-save': {
+      const x=issuerData(curIssuer()), v=id=>document.getElementById(id)?.value.trim() ?? '';
+      if (d.k==='general') { x.contact=v('g-contact'); x.email=v('g-email'); x.notes=v('g-notes'); }
+      if (d.k==='finance') { x.discount=v('f-discount'); x.referrer=v('f-ref'); }
+      if (d.k==='closed') { x.closed=[...(S.closedDraft||x.closed)]; }
+      if (d.k==='codes') { Object.assign(x.codes,{cik:v('c-cik'),pmac:v('c-pmac'),password:v('c-password'),passphrase:v('c-passphrase'),ccc:v('c-ccc'),accession:v('c-acc')}); }
+      S.iEdit=null; S.closedDraft=null; render(); toast(d.k==='closed'?'Closed states updated.':'Saved.'); break;
+    }
+    case 'iset': { issuerData(curIssuer())[d.k]=d.v; render(); break; }
+    case 'itool': toast(d.what); break;
+    case 'fetch-formd': { const x=issuerData(curIssuer()); x.baseline=true; render(); toast('Latest Form D fetched from EDGAR. Baseline established.'); break; }
+    case 'void-inv': { const x=issuerData(curIssuer()), inv=x.invoices[+d.k], prev=inv[1]; inv[1]='Void'; render(); toast('Invoice voided.', {undo:()=>{inv[1]=prev; render();}}); break; }
+    case 'inv-more': S.invLines=(S.invLines||2)+1; render(); document.getElementById('inv-desc-'+(S.invLines-1))?.focus(); break;
+    case 'ifilview': S.iFilView=d.v; render(); break;
+    case 'map-sel': S.mapSel=d.v; render(); document.querySelector(`[data-act="map-sel"][data-v="${d.v}"]`)?.focus(); break;
+    case 'fil-state': S.iFilView='map'; S.mapSel=d.v; render(); break;
+    case 'inv-state': S.iTab='investors'; S.invF={q:'',state:d.v,acc:'',nw:'',group:''}; render(); window.scrollTo(0,0); break;
+    case 'fil-copy': case 'fil-csv': case 'fil-print': {
+      const x=issuerData(curIssuer()), lines=[['State','Status','Investors','Last filing date','Renewal deadline'], ...x.rows.map(r=>[r.st,r.status,r.inv??'',r.last||'',r.renew||''])];
+      if (a==='fil-print') { window.print(); break; }
+      if (a==='fil-copy') { const t=lines.map(l=>l.join('\t')).join('\n'); try { navigator.clipboard.writeText(t).then(()=>toast('Filings copied. Paste them into a spreadsheet.'),()=>toast("Couldn't copy here. Use CSV instead.")); } catch { toast("Couldn't copy here. Use CSV instead."); } break; }
+      downloadCsv(`${slug(curIssuer().iss)}-filings.csv`, lines); toast('Filings downloaded as CSV.'); break;
+    }
+    case 'inv-download': { const x=issuerData(curIssuer()); downloadCsv(`${slug(curIssuer().iss)}-investors.csv`, [['Investor','State','Date of sale','Amount','Accredited','New investor'], ...x.investors.map(v=>[v.name,v.state,v.date,v.amount,v.accredited?'Y':'N',v.newInv?'Y':'N'])]); toast('Investor list downloaded as CSV.'); break; }
+    case 'inv-edit': { const x=issuerData(curIssuer()); investorModal(d.k==='new'?null:x.investors.find(v=>v.id===+d.k)); break; }
+    case 'inv-del': { const x=issuerData(curIssuer()), k=x.investors.findIndex(v=>v.id===+d.k), v=x.investors[k]; x.investors.splice(k,1); render(); toast(`Deleted ${v.name}.`, {undo:()=>{x.investors.splice(k,0,v); render();}}); break; }
+    case 'docs-submit': { const x=issuerData(curIssuer()), prev=x.docs; x.docs='pending'; render(); toast('Marked submitted and pending FINRA review.', {undo:()=>{x.docs=prev; render();}}); break; }
+    case 'docs-set': { const x=issuerData(curIssuer()), prev=x.docs, note=document.getElementById('doc-note')?.value.trim(); x.docs=d.v; render(); toast(`Documents ${d.v}.${note?' Note sent to the issuer.':''}`, {undo:()=>{x.docs=prev; render();}}); break; }
+    case 'copy-codes': { const c=issuerData(curIssuer()).codes, t=`CIK: ${c.cik}\nPMAC: ${c.pmac}\nPassword: ${c.password}\nPassphrase: ${c.passphrase}\nCCC: ${c.ccc}\nAccession number: ${c.accession}`; try { navigator.clipboard.writeText(t).then(()=>toast('EDGAR codes copied.'),()=>toast("Couldn't copy here. Select the codes and press Cmd+C.")); } catch { toast("Couldn't copy here. Select the codes and press Cmd+C."); } break; }
+    case 'fd-all': { const o = S.fdOpen || new Set([0,1]); S.fdOpen = o.size===FORM_D_SECTIONS.length ? new Set() : new Set(FORM_D_SECTIONS.map((_,k)=>k)); render(); document.querySelector('[data-act="fd-all"]')?.focus(); break; }
+    case 'fd': { const o = S.fdOpen || new Set([0,1]); o.has(+d.k)?o.delete(+d.k):o.add(+d.k); S.fdOpen=o; render(); document.querySelector(`[data-act="fd"][data-k="${d.k}"]`)?.focus(); break; }
+    case 'assign-tpa': pickModal('Assign TPA','TPA',S.tpas.map(t=>t.n),'set-tpa',d.i); break;
+    case 'link-sponsor': pickModal('Link a sponsor','Sponsor',sponsorNames(),'set-sponsor',d.i); break;
+
+    case 'tpa': {
+      const t = S.tpas[+d.i]; const iss = S.dir.filter(x=>x.tpa===t.n);
+      openDrawer({title:t.n, sub:t.e, rows:[['Status',pill(t.st,t.t,true)],['Issuers',`${t.c} in total`],['In sample', iss.length?iss.map(x=>ilink(x.iss)).join('<br>'):none('None')]], actions:[]});
+      break;
+    }
+    case 'ufilter': S.uFilter=d.v; render(); break;
+    case 'copy-link': {
+      const u = S.users[+d.i], url = confirmLink(u);
+      const fallback = () => { S.shownLinks.add(u.e); renderList(); const f=document.getElementById('link-'+d.i); f?.focus(); f?.select(); toast("Couldn't copy automatically. The link is selected; press Cmd+C (Ctrl+C on Windows)."); };
+      try { navigator.clipboard.writeText(url).then(()=>toast(`Confirmation link copied. Send it to ${u.e}.`), fallback); } catch { fallback(); }
+      break;
+    }
+    case 'show-link': { const u=S.users[+d.i]; S.shownLinks.has(u.e)?S.shownLinks.delete(u.e):S.shownLinks.add(u.e); renderList(); document.querySelector(`[data-act="show-link"][data-i="${d.i}"]`)?.focus(); break; }
+    case 'usort': { const s2=S.uSort; s2.dir = s2.key===d.k ? -s2.dir : 1; s2.key=d.k; renderList(); break; }
+    case 'reinvite': { const u=S.users[+d.i]; const prev=u.invited; u.invited=TODAY; renderList(); toast(`Invitation sent again to ${u.e}.`, {undo:()=>{u.invited=prev; renderList();}}); break; }
+    case 'remove-user': { const i=+d.i, u=S.users[i]; S.users.splice(i,1); render(); toast(`Removed ${u.n}.`, {undo:()=>{S.users.splice(i,0,u); render();}}); break; }
+  }
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id==='global-search') {
+    return;
+  }
+  if (f.id==='f-inv') {
+    const x=issuerData(curIssuer()), g=id=>document.getElementById(id), name=g('iv-name').value.trim(), st=g('iv-state').value, amt=parseFloat(g('iv-amt').value.replace(/[$,]/g,''));
+    if (!name || !st || !(amt>0)) { g('iv-err').hidden=false; return; }
+    const vals={name, state:st, date:g('iv-date').value||TODAY, amount:amt, accredited:g('iv-acc').checked, newInv:g('iv-new').checked};
+    if (f.dataset.k==='new') { x.investors.unshift({id:Date.now(), ...vals}); } else Object.assign(x.investors.find(v=>v.id===+f.dataset.k), vals);
+    closeOverlay(); render(); toast(f.dataset.k==='new'?`${name} added.`:'Investor saved.'); return;
+  }
+  if (f.id==='f-investors') { const file=document.getElementById('inv-file').files[0]; toast(file?`${file.name} uploaded. Parsing isn't part of this prototype.`:'Choose an .xlsx file first.'); return; }
+  if (f.id==='f-invoice') {
+    const lines=[...Array(S.invLines||2).keys()].map(k=>[document.getElementById('inv-desc-'+k).value.trim(), document.getElementById('inv-amt-'+k).value.trim()]).filter(([a,b])=>a&&b);
+    if (!lines.length) { document.getElementById('inv-err').hidden=false; document.getElementById('inv-desc-0').focus(); return; }
+    const x=issuerData(S.dir.find(y=>slug(y.iss)===S.issuerSlug)); x.invoices.unshift([TODAY+' 09:00','Unpaid']); S.invLines=2; render(); toast(`Invoice sent to ${x.email||'the primary contact'}.`); return;
+  }
+  if (f.id==='f-pick') {
+    const i=+f.dataset.i, v=document.getElementById('pick').value, row=S.dir[i];
+    const key = f.dataset.act==='set-tpa' ? 'tpa' : 'sp'; const prev=row[key]; row[key]=v;
+    closeOverlay(); render(); toast(key==='tpa'?`${v} assigned to ${row.iss}.`:`${row.iss} linked to ${v}.`, {undo:()=>{row[key]=prev; render();}});
+  }
+});
+
+document.addEventListener('change', e => {
+  const a = e.target.dataset.actChange;
+  if (a==='fstate-one') { const v=e.target.value, k=e.target.dataset.k+'States'; S[k] = e.target.checked ? [...S[k], v].sort() : S[k].filter(x=>x!==v); render(); }
+  if (a==='closed-all') { S.closedDraft = e.target.checked ? [...STATES] : []; render(); }
+  if (a==='closed-one') { const v=e.target.value, dr=S.closedDraft||[]; S.closedDraft = e.target.checked ? [...dr, v] : dr.filter(x=>x!==v); const all=document.getElementById('cs-all'); if (all) { all.checked=S.closedDraft.length===STATES.length; all.indeterminate=S.closedDraft.length>0&&S.closedDraft.length<STATES.length; } }
+  if (a==='inv-filter') { const f=S.invF||(S.invF={q:'',state:'',acc:'',nw:'',group:''}); f.state=document.getElementById('inv-state').value; f.acc=document.getElementById('inv-acc').value; f.nw=document.getElementById('inv-new').value; f.group=document.getElementById('inv-group').value; render(); }
+});
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id==='global-q') { S.query = e.target.value; render(); }
+  if (id==='d-assoc-q') { S.dAssocQ = e.target.value; renderList(); }
+  const keep = () => { render(); const el=document.getElementById(id); if (el) { el.focus(); el.setSelectionRange?.(el.value.length, el.value.length); } };
+  if (id==='i-notif-q') { S.iNotifQ = e.target.value; keep(); }
+  if (id==='i-fil-q') { S.iFilQ = e.target.value; keep(); }
+  if (id==='inv-q') { (S.invF ||= {q:'',state:'',acc:'',nw:'',group:''}).q = e.target.value; keep(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape' && ov.innerHTML) closeOverlay();
+  if ((e.key==='Enter'||e.key===' ') && e.target.matches('tr.click')) { e.preventDefault(); e.target.click(); }
+  if ((e.key==='Enter'||e.key===' ') && e.target.matches('svg [role="button"]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); }
+});
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
