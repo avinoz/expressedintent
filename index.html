@@ -366,7 +366,10 @@ section{padding-block:var(--section-gap-s)}
 @media (max-width:60rem){
   .sec-head,.why .statement,.services .statement,.studio h2,.studio .copy,.stats{grid-column:1 / -1}
   .stats{grid-row:auto;margin-top:var(--space-xl)}
-  .svc{grid-template-columns:minmax(0,1fr)}
+  .svc{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-lg)}
+  .svc > div{padding-block:var(--space-lg) var(--space-md)}
+  .svc h3{font-size:var(--text-xl)}
+  .svc p{font-size:var(--text-sm)}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--space-xl)}
 }
 @media (max-width:40rem){
