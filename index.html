@@ -33,7 +33,7 @@ a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 button,input,textarea{font:inherit;color:inherit}
 .wrap{max-width:var(--max);margin:0 auto;padding-left:var(--g);padding-right:var(--g)}
-.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-3)}
 .label b{color:var(--ink);font-weight:500}
 .caps{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.01em}
 .it{font-family:var(--serif);font-style:normal;font-weight:400;letter-spacing:-.01em;font-size-adjust:.5;font-weight:500}
@@ -51,7 +51,7 @@ button,input,textarea{font:inherit;color:inherit}
 .cursor span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);opacity:0;transition:opacity .2s}
 .cursor.big{width:84px;height:84px;margin:-42px 0 0 -42px}
 .cursor.big span{opacity:1}
-@media (pointer:coarse),(prefers-reduced-motion:reduce){.cursor{display:none}}
+.cursor{display:none}
 
 /* ---------- header ---------- */
 .hdr{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,transform .5s var(--ease)}
@@ -88,7 +88,7 @@ button,input,textarea{font:inherit;color:inherit}
 .mark-wrap{position:relative;aspect-ratio:1;width:100%}
 .mark-wrap svg{width:100%;height:100%;overflow:visible}
 .mark-cap{position:absolute;left:0;right:0;bottom:-34px;display:flex;justify-content:center;gap:18px}
-.mark-cap span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);transition:color .4s}
+.mark-cap span{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--ink-3);transition:color .4s}
 .mark-cap span.on{color:var(--ink)}
 .mark-cap span.on::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);margin-right:7px;transform:translateY(-1px)}
 .hero-side h2{font-family:var(--display);font-weight:400;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:18px}
@@ -142,7 +142,7 @@ button,input,textarea{font:inherit;color:inherit}
 .card-media{display:block;position:relative;overflow:hidden;background:var(--bg-2);aspect-ratio:4/3}
 .card-media img{width:100%;height:100%;object-fit:cover;object-position:top left;transform:scale(1.08);transition:transform 1.4s var(--ease)}
 .card.in .card-media img{transform:scale(1)}
-.card:hover .card-media img{transform:scale(1.04)}
+
 .card-media::after{content:"";position:absolute;inset:0;background:var(--bg);transform-origin:top;transition:transform 1.1s var(--ease)}
 .card.in .card-media::after{transform:scaleY(0)}
 .card h3{font-family:var(--display);font-weight:400;font-size:clamp(26px,2.6vw,40px);text-transform:uppercase;letter-spacing:-.01em;margin:22px 0 8px}
@@ -153,7 +153,7 @@ button,input,textarea{font:inherit;color:inherit}
 .app-media.alt{background:var(--ink)}
 .app-media img{width:34%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:22%;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);transform:scale(.9)}
 .card.in .app-media img{transform:scale(1)}
-.card:hover .app-media img{transform:scale(1.06) rotate(-3deg)}
+
 @media(max-width:760px){.cards{grid-template-columns:1fr}.card:nth-child(even){margin-top:0}.ghost-word{display:none}}
 
 /* ---------- statement ---------- */
@@ -250,7 +250,7 @@ form{display:flex;flex-direction:column;gap:6px}
 .field{position:relative;border-bottom:1px solid var(--line);transition:border-color .3s}
 .field:focus-within{border-color:var(--ink)}
 .field input,.field textarea{width:100%;background:transparent;border:0;outline:0;padding:22px 0 12px;font-size:16px;resize:vertical}
-.field label{position:absolute;left:0;top:22px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);pointer-events:none;transition:top .3s var(--ease),font-size .3s}
+.field label{position:absolute;left:0;top:22px;font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-3);pointer-events:none;transition:top .3s var(--ease),font-size .3s}
 .field input:focus+label,.field input:not(:placeholder-shown)+label,.field textarea:focus+label,.field textarea:not(:placeholder-shown)+label{top:2px;font-size:10px}
 form .pill{margin-top:22px;align-self:flex-start}
 @media(max-width:860px){.contact .wrap{grid-template-columns:1fr}.contact .divider{display:none}}
@@ -269,7 +269,7 @@ footer{background:var(--night);color:var(--night-ink);padding:clamp(56px,7vw,96p
 .f-mark .ch{display:inline-block;transform:translateY(100%);transition:transform 1s var(--ease)}
 .f-mark.in .ch{transform:none}
 .f-mark .row:last-child{color:var(--accent)}
-.f-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid color-mix(in srgb,var(--night-ink) 16%,transparent);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--night-ink) 55%,transparent)}
+.f-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid color-mix(in srgb,var(--night-ink) 16%,transparent);font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:color-mix(in srgb,var(--night-ink) 55%,transparent)}
 .f-bottom a:hover{color:var(--night-ink)}
 
 @media (prefers-reduced-motion:reduce){
@@ -306,8 +306,8 @@ main,footer{position:relative}
 .hdr-cta{padding:11px 20px}
 
 /* status badge */
-.status{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:color-mix(in srgb,var(--bg) 70%,transparent);margin-bottom:28px}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 0 var(--signal);animation:ping 2.4s infinite}
+.status{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink);background:color-mix(in srgb,var(--bg) 70%,transparent);margin-bottom:28px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--signal)}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--signal) 60%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
 
 /* text roles: white display, deep slate body for legibility */
@@ -500,8 +500,8 @@ main,footer{position:relative}
 .hs-store--apple svg{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round}
 .hs-store--play b{background:#15191c}
 .hs-store--play svg{width:77%;height:77%;transform:translateX(4%)}
-.hs-store span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-a.hs-store:hover b{transform:translateY(-4px)}
+.hs-store span{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--ink);white-space:nowrap}
+a.hs-store:hover b{transform:translateY(-2px)}
 @media(max-width:600px){.hs-stores{right:0;bottom:4%;flex-direction:column;align-items:center;gap:10px}.hs-store{--s:46px}.hs-store+.hs-store{margin:0;z-index:0}}
 @media(max-width:600px){.hs-tiles--app.hs-tiles--stores{container-type:size}.hs-tiles--app.hs-tiles--stores .hs-phone{height:auto;width:min(calc(100cqw - var(--ic) * .78 - 72px),calc((100cqh - var(--ic) * .32) * 640 / 1391))}}
 @media (prefers-reduced-motion:reduce){
@@ -520,7 +520,7 @@ a.hs-store:hover b{transform:translateY(-4px)}
 .ld-name{display:flex;flex-wrap:wrap;justify-content:center;column-gap:.32em;font-family:var(--display);text-transform:uppercase;font-size:clamp(40px,9vw,150px);line-height:.9;letter-spacing:.01em;padding:0 var(--g);text-align:center}
 .ld-w{display:inline-flex;align-items:flex-end;overflow:hidden;padding-bottom:.06em;padding-right:.12em;margin-right:-.12em} /* room so the dot isn't clipped */
 .ld-c{display:inline-block;transform:translateY(105%);opacity:0;transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .65s cubic-bezier(.2,.8,.2,1);transition-delay:calc(.3s + var(--i) * .035s)}
-.ld-dot{display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--accent);margin:0 0 .04em .08em;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(.45s + var(--i) * .035s)}
+.ld-dot{display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--accent);margin:0 0 .04em .08em;transform:scale(0);transition:transform .5s var(--ease);transition-delay:calc(.45s + var(--i) * .035s)}
 .loader.go .ld-c{transform:none;opacity:1}
 .loader.go .ld-dot{transform:none}
 .loader.out .ld-name{opacity:0;transition:opacity .6s ease}
@@ -695,10 +695,9 @@ section.card-sec>.wrap{max-width:calc(var(--max) - var(--g));background:var(--ba
 
 /* ================= color pass: rhythm of light / dark blocks + one warm accent ================= */
 :root{--warm:#f08a5d;--cream:#f3efe2;--deep:#1b2a28}
-/* hero: warm sun glow behind the mark */
-.hero-v2 .mark-wrap::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(circle at 45% 42%,color-mix(in srgb,var(--cream) 62%,transparent) 0%,color-mix(in srgb,var(--cream) 26%,transparent) 50%,transparent 66%);animation:sunpulse 9s ease-in-out infinite}
-.hero-v2 .mark-wrap::after{content:"";position:absolute;width:7%;aspect-ratio:1;border-radius:50%;background:var(--warm);right:9%;top:13%;box-shadow:0 0 0 8px color-mix(in srgb,var(--warm) 22%,transparent);animation:sunpulse 6s ease-in-out infinite}
-@keyframes sunpulse{50%{transform:scale(1.04);opacity:.8}}
+/* hero: a flat warm sun beside the mark, no glow */
+.hero-v2 .mark-wrap::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;display:none}
+.hero-v2 .mark-wrap::after{content:"";position:absolute;width:7%;aspect-ratio:1;border-radius:50%;background:var(--warm);right:9%;top:13%}
 .hero .cycle-xl .caps{color:var(--deep)}
 /* why: cream paper card */
 #why>.wrap{--ink:#14211f;--ink-2:#45564f;--ink-3:#71807b;--line:rgba(20,33,31,.14);--accent:#286273;background:var(--cream);color:var(--ink);box-shadow:0 40px 80px -50px rgba(10,20,18,.55)}
@@ -754,7 +753,7 @@ section.card-sec>.wrap{max-width:calc(var(--max) - var(--g));background:var(--ba
       <div class="hero-main">
         <div class="cycle cycle-xl" aria-hidden="true"><span class="caps">We</span><span class="cycle-word" id="cycle-word">listen.</span></div>
         <div class="hero-side">
-          <p>An idea starts loose — half-spoken, still forming. We listen and use man and AI powers to build quickly to fulfill your needs with taste.</p>
+          <p>An idea starts loose — half-spoken, still forming. We listen, then design and build it with people and AI, quickly and with taste.</p>
         </div>
       </div>
 
@@ -933,10 +932,10 @@ section.card-sec>.wrap{max-width:calc(var(--max) - var(--g));background:var(--ba
         </div>
         <div class="pin-art" aria-hidden="true">
             <figure class="ppanel" data-i="0" data-active><span class="label">2025 — 2026</span><span class="pname">NVIDIA</span><span class="pword">data-center software.</span></figure>
-            <figure class="ppanel has-img"None><div class="pimg"><img src="https://avinoz.com/assets/images/projects/sequitur.png" alt="AmmoniaPro touchscreen device and its testing workflow screens, designed for Sequitur Health" loading="lazy"></div><figcaption><span class="pcap-name">Sequitur</span><span class="pword">clinical diagnostics.</span><span class="label">2024 — 2026</span></figcaption></figure>
-            <figure class="ppanel has-img"None><div class="pimg"><img src="https://avinoz.com/assets/images/projects/kilo.png" alt="Kilo gym management scheduling screen" loading="lazy"></div><figcaption><span class="pcap-name">Kilo</span><span class="pword">gym management SaaS.</span><span class="label">2022 — 2025</span></figcaption></figure>
-            <figure class="ppanel has-img"None><div class="pimg"><img src="https://avinoz.com/assets/images/projects/nebulon.png" alt="Nebulon cloud infrastructure dashboard showing server and drive details" loading="lazy"></div><figcaption><span class="pcap-name">Nebulon</span><span class="pword">enterprise cloud.</span><span class="label">2019 — 2022</span></figcaption></figure>
-            <figure class="ppanel has-img"None><div class="pimg"><img src="https://avinoz.com/assets/images/projects/expanse.png" alt="Qadium attack-surface map and security dashboards" loading="lazy"></div><figcaption><span class="pcap-name">Qadium</span><span class="pword">cybersecurity.</span><span class="label">2016 — 2018</span></figcaption></figure>
+            <figure class="ppanel has-img"><div class="pimg"><img src="https://avinoz.com/assets/images/projects/sequitur.png" alt="AmmoniaPro touchscreen device and its testing workflow screens, designed for Sequitur Health" loading="lazy"></div><figcaption><span class="pcap-name">Sequitur</span><span class="pword">clinical diagnostics.</span><span class="label">2024 — 2026</span></figcaption></figure>
+            <figure class="ppanel has-img"><div class="pimg"><img src="https://avinoz.com/assets/images/projects/kilo.png" alt="Kilo gym management scheduling screen" loading="lazy"></div><figcaption><span class="pcap-name">Kilo</span><span class="pword">gym management SaaS.</span><span class="label">2022 — 2025</span></figcaption></figure>
+            <figure class="ppanel has-img"><div class="pimg"><img src="https://avinoz.com/assets/images/projects/nebulon.png" alt="Nebulon cloud infrastructure dashboard showing server and drive details" loading="lazy"></div><figcaption><span class="pcap-name">Nebulon</span><span class="pword">enterprise cloud.</span><span class="label">2019 — 2022</span></figcaption></figure>
+            <figure class="ppanel has-img"><div class="pimg"><img src="https://avinoz.com/assets/images/projects/expanse.png" alt="Qadium attack-surface map and security dashboards" loading="lazy"></div><figcaption><span class="pcap-name">Qadium</span><span class="pword">cybersecurity.</span><span class="label">2016 — 2018</span></figcaption></figure>
           <div class="pin-ticks"><i></i><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
