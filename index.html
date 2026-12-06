@@ -186,6 +186,7 @@ section{padding-block:var(--section-gap-s)}
 .hs.is-fly .hs-body{flex:none;width:340px;position:relative;z-index:1;margin-left:calc(-1 * var(--space-3xl));translate:0 14%;gap:var(--space-sm);padding:var(--space-lg);background:var(--color-paper-hi);border:var(--rule-hair) solid var(--color-rule);border-radius:16px;box-shadow:var(--shadow-sheet)}
 .hs.is-fly .pic-app + .hs-body{margin-left:var(--space-sm);translate:0 8%}
 .hs.is-fly .hs-body .quote{font-size:var(--text-md)}
+.hs.is-fly .hs-body .tags{margin-inline:calc(-1 * var(--space-lg));padding:var(--space-sm) var(--space-lg) 0;border-top:var(--rule-hair) solid var(--color-rule);font-size:var(--text-xs)}
 .hs.is-fly .hs-title{flex-direction:column;align-items:flex-start}
 /* only the project in front takes clicks: the 3D stage and the projects behind it let them through */
 .hs.is-fly .hs-track{pointer-events:none}
@@ -375,7 +376,7 @@ section{padding-block:var(--section-gap-s)}
 }
 /* phones: the projects slide sideways as you scroll down, like the swipe rail but pinned */
 .hs.is-slide{padding:0}
-.hs.is-slide .hs-view{position:sticky;top:var(--nav-h);height:calc(100svh - var(--nav-h));display:flex;flex-direction:column;justify-content:center;padding-block:var(--space-lg);overflow:hidden}
+.hs.is-slide .hs-view{position:sticky;top:var(--nav-h);height:auto;display:flex;flex-direction:column;padding-block:var(--space-lg) 0;overflow:hidden}
 .hs.is-slide .sec-head{margin-bottom:var(--space-lg)}
 .hs.is-slide .sec-head p{display:none}
 .hs.is-slide .hs-track{position:relative;overflow:visible;scroll-snap-type:none;will-change:transform}
@@ -499,7 +500,7 @@ section{padding-block:var(--section-gap-s)}
           <a href="nugget-log.html" class="pic-app crop" data-cursor="View" aria-label="Nugget Log project details"><img src="images/nuggetlog-shot.jpg" alt="Nugget Log’s timeline screen" width="640" height="1391" loading="lazy"></a>
           <img class="hs-icon" src="images/nuggetlog-icon.jpg?v=3" alt="" width="512" height="512">
           <div class="hs-body">
-            <div class="hs-title"><h3><a href="nugget-log.html">Nugget Log</a></h3><span class="label">App Store, Google Play</span></div>
+            <div class="hs-title"><h3><a href="nugget-log.html">Nugget Log</a></h3></div>
             <p class="quote">“Log the little moments, together.”</p>
             <p class="tags">Live on iOS and Android, free on the App Store and Google Play</p>
             <p class="links"><a class="btn btn--sm" href="nugget-log.html">Details</a><a class="btn btn--sm" href="https://apps.apple.com/us/app/nugget-log/id6800586307" target="_blank" rel="noopener">App Store</a><a class="btn btn--sm" href="https://play.google.com/store/apps/details?id=com.nugget.log.app" target="_blank" rel="noopener">Google Play</a></p>
@@ -509,7 +510,7 @@ section{padding-block:var(--section-gap-s)}
           <a href="map-the-reel.html" class="pic-app crop" data-cursor="View" aria-label="Map the Reel project details"><img src="images/pinthereel-shot.jpg?v=4" alt="Map the Reel’s map of saved places" width="640" height="1391" loading="lazy"></a>
           <img class="hs-icon" src="images/pinthereel-icon.jpg" alt="" width="512" height="512">
           <div class="hs-body">
-            <div class="hs-title"><h3><a href="map-the-reel.html">Map the Reel</a></h3><span class="label">App Store, Live</span></div>
+            <div class="hs-title"><h3><a href="map-the-reel.html">Map the Reel</a></h3></div>
             <p class="quote">“Turn the reels you save into places you actually go.”</p>
             <p class="tags">Product, SwiftUI and MapKit, AI place extraction</p>
             <p class="links"><a class="btn btn--sm" href="map-the-reel.html">Details</a><a class="btn btn--sm" href="https://apps.apple.com/us/app/map-the-reel/id6834596099" target="_blank" rel="noopener">App Store</a></p>
@@ -518,7 +519,7 @@ section{padding-block:var(--section-gap-s)}
         <article class="hs-card">
           <div class="pic-web crop" data-cursor="View"><img src="images/sidetable-home.jpg" alt="Side Table Coffee’s website home page" width="1600" height="910" loading="lazy"></div>
           <div class="hs-body">
-            <div class="hs-title"><h3>Side Table</h3><span class="label">Berkeley, CA, 2026</span></div>
+            <div class="hs-title"><h3>Side Table</h3></div>
             <p class="quote">“A living room to stay awhile.”</p>
             <p class="tags">Brand identity, mascot, website, Square signups</p>
             <p class="links"><a class="btn btn--sm" href="https://sidetablecoffee.com/" target="_blank" rel="noopener">Visit Side Table</a></p>
@@ -527,7 +528,7 @@ section{padding-block:var(--section-gap-s)}
         <article class="hs-card">
           <div class="pic-web crop" data-cursor="View"><img src="https://avinoz.com/assets/images/projects/ashlarlane.png" alt="Ashlar Lane’s website" width="1024" height="588" loading="lazy"></div>
           <div class="hs-body">
-            <div class="hs-title"><h3>Ashlar Lane</h3><span class="label">Bay Area, CA, 2026</span></div>
+            <div class="hs-title"><h3>Ashlar Lane</h3></div>
             <p class="quote">“Match every client with the right local agent.”</p>
             <p class="tags">Brand identity, website, buyer and seller match flows</p>
             <p class="links"><a class="btn btn--sm" href="https://www.ashlarlane.com/" target="_blank" rel="noopener">Visit Ashlar Lane</a></p>
@@ -1567,7 +1568,7 @@ addEventListener('scroll', req, { passive: true }); addEventListener('resize', r
       const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0, last = cards[n - 1];
       dist = Math.max(0, last.offsetLeft + last.offsetWidth + pad - track.clientWidth);
       stops = [0, ...cards.slice(1).map((c) => Math.min(dist, c.offsetLeft - pad))].filter((v, i, a) => i === 0 || v > a[i - 1] + 4);
-      sec.style.height = (vh + (stops.length - 1) * vh * 0.8) + 'px';
+      sec.style.height = (vh + (stops.length - 1) * innerHeight * 0.8) + 'px';
       slideTo();
       return;
     }
