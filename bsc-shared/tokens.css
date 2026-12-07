@@ -1,0 +1,32 @@
+/* Blue Sky Compliance — shared design tokens.
+   Loaded first by both the admin portal (prototype/index.html) and the client portal (prototype/client/index.html).
+   Change a value here and both apps pick it up. */
+:root{
+  /* surfaces + chrome */
+  --page:#EDF0F5; --page-admin:#E7EBF2;  /* admin uses the slightly darker page so the two apps are easy to tell apart */
+  --band:#0B4D8C; --band-accent:#2AA7E1; --navy:#12295E; --sky:#1D63C7;
+  /* text */
+  --ink:#202020; --slate:#495A8B; --slate-dk:#2E3C66; --muted:#6E7891;
+  /* cards, lines, borders */
+  --card:#FFFFFF; --head:#FAFBFD; --line:#E3E7EE; --line2:#D9DEE7; --border:#DCE1EA;
+  /* status + action colours */
+  --blue:#1B6FD0; --red:#C9302C; --orange:#B45309; --green:#2E8A48; --green-bar:#3BA459;
+  /* neutral chips, outlines, tints */
+  /* status pills: light tint + dark text, so a status never reads as a button */
+  --st-blue-bg:#E4EEFA; --st-blue-fg:#154F96; --st-green-bg:#E3F2E8; --st-green-fg:#1F6634;
+  --st-red-bg:#FBE6E5; --st-red-fg:#A02522; --st-orange-bg:#FCEEDD; --st-orange-fg:#8A4108;
+  --ghost:#EEF1F5; --ghost-fg:#5D6782; --outline:#C3CAD5; --tint:#F5F9FF; --tint-line:#B9CDE8;
+  --assoc:#EEF3FA; --assoc-row:#FCFDFE; --badge:#C8D4E1; --scrim:rgba(18,41,94,.28);
+  /* type */
+  --font:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --fs-page:22px;     /* page titles */
+  --fs-section:18px;  /* section + card titles */
+  --fs-dialog:19px;   /* drawer + pop-up titles (weight 500) */
+  --fs-group:15px;    /* group rows */
+  --fs-body:13px;     /* body, tables, buttons */
+  --fs-small:12px;    /* table headers, pills, captions */
+  /* layout: content column widths, used by both apps */
+  --page-w:1100px;    /* Dashboard, Filings, Invoices, Settings, Clients … */
+  --issuer-w:1000px;  /* issuer detail pages */
+  color-scheme:light;
+}

@@ -3,18 +3,12 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400&display=swap">
+<link rel="stylesheet" href="../bsc-shared/tokens.css">
+<link rel="stylesheet" href="../bsc-shared/type.css">
 <style>
 /* Layout: blue top band with nav, centered 1200px work area of white cards on a cool grey ground. Single light look, matching the client app. */
-:root{
-  --page:#EDF0F5; --band:#0B4D8C; --band-accent:#2AA7E1; --navy:#12295E; --sky:#1D63C7;
-  --ink:#202020; --slate:#495A8B; --slate-dk:#2E3C66; --muted:#6E7891;
-  --card:#FFFFFF; --head:#FAFBFD; --line:#E3E7EE; --line2:#D9DEE7; --border:#DCE1EA;
-  --blue:#1B6FD0; --red:#C9302C; --orange:#B45309; --green:#2E8A48; --green-bar:#3BA459;
-  --ghost:#EEF1F5; --ghost-fg:#5D6782; --outline:#C3CAD5; --tint:#F5F9FF; --tint-line:#B9CDE8;
-  --assoc:#EEF3FA; --assoc-row:#FCFDFE; --badge:#C8D4E1; --scrim:rgba(18,41,94,.28);
-  --font:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  color-scheme:light;
-}
+/* design tokens (colours, type scale) live in shared/tokens.css, shared with the client portal */
+:root{--page:var(--page-admin)}   /* admin page background: a step darker than the client's */
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:16;background:var(--band)}
@@ -29,14 +23,7 @@ button{cursor:pointer}
 .band{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;box-shadow:0 1px 0 rgba(18,41,94,.08);background:var(--band);padding-left:env(safe-area-inset-left,0px);padding-right:max(40px,env(safe-area-inset-right,0px))}
 .band-in{display:flex;align-items:center;gap:20px;height:64px}
 .logo{display:flex;align-items:center;gap:4px;text-decoration:none;flex:none}
-.logo-bars{display:grid;gap:3px}
-.logo-bars i{display:block;width:36px;height:5px;background:#5DB7E6}
-.logo-bars i:nth-child(2){background:#3FA2DC}
-.logo-bars i:nth-child(3){background:#FFFFFF}
-.logo-word{display:flex;flex-direction:column;line-height:1}
-.logo-word b{font-size:24px;font-weight:900;letter-spacing:4px;color:#5DB7E6}
-.logo-word b span{color:#A8DCF5}
-.logo-word small{font-size:7px;font-weight:500;letter-spacing:2.6px;color:#FFFFFF;margin-top:2px}
+.logo-img{display:block;height:28px;width:auto}   /* shared/logo-admin.svg (white "Compliance Solutions" — for the dark band) */
 nav.main{display:flex;gap:4px;align-self:stretch;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 nav.main::-webkit-scrollbar{display:none}
 nav.main a{display:flex;align-items:center;padding:4px 8px 0;color:#FFFFFF;text-decoration:none;font-size:15.5px;white-space:nowrap;border-bottom:5px solid transparent;margin-inline:4px}
@@ -51,10 +38,9 @@ nav.main a:hover{color:#BFE6F8}
 .util button:hover{color:#BFE6F8}
 
 /* page */
-.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:calc(var(--page-w) + 32px);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
-.head h1{margin:0;font-size:22px;font-weight:400;color:var(--slate);text-wrap:balance}
-.head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+/* .head h1 → .t-page, .head p → .t-sub (shared/type.css) */
 .head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .field{height:32px;border:1px solid var(--line2);border-radius:5px;background:var(--card);padding:0 10px;color:var(--ink);font-size:13px;min-width:0}
 .field::placeholder{color:var(--muted);font-style:italic}
@@ -63,8 +49,8 @@ select.ifield:disabled{cursor:default}
 .field:focus,.ifield:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(27,111,208,.15)}
 input[type=checkbox],input[type=radio]{accent-color:var(--slate)}
 .head .field{width:240px;max-width:100%}
-.btn{height:32px;padding:0 14px;border-radius:5px;border:1px solid var(--slate);background:var(--slate);color:#fff;font-size:13px;white-space:nowrap}
-.btn:hover{background:var(--slate-dk)}
+.btn{height:32px;padding:0 14px;border-radius:5px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-size:13px;white-space:nowrap}   /* one blue for buttons and selected states, same as the client */
+.btn:hover{background:#155DB0}
 .btn.ghost{background:var(--card);color:var(--slate);border-color:var(--outline)}
 .btn.ghost:hover{background:var(--ghost)}
 .btn.sm{height:28px;font-size:12px;padding:0 12px}
@@ -76,8 +62,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--slate)}
 .foot{position:fixed;z-index:14;left:0;bottom:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--page);border-top-right-radius:6px;color:var(--slate);font-size:11px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:10px;min-width:0}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
-.card-h h2{margin:0;font-size:18px;font-weight:400;color:var(--slate)}
-.card-h p{margin:2px 0 0;color:var(--muted);font-size:13px}
+/* .card-h h2 → .t-section, .card-h p → .t-sub */
 .linkbtn{background:none;border:0;color:var(--slate);font-size:13px;padding:4px;text-decoration:underline;text-underline-offset:2px}
 
 /* pills */
@@ -85,6 +70,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--slate)}
 .pill.auto{min-width:0}
 .pill.blue{background:var(--blue);color:#fff}.pill.red{background:var(--red);color:#fff}
 .pill.orange{background:var(--orange);color:#fff}.pill.green{background:var(--green);color:#fff}
+/* statuses are tinted labels (light bg, dark text); solid colour is reserved for buttons */
+.pill.blue{background:var(--st-blue-bg);color:var(--st-blue-fg)}.pill.green{background:var(--st-green-bg);color:var(--st-green-fg)}
+.pill.red{background:var(--st-red-bg);color:var(--st-red-fg)}.pill.orange{background:var(--st-orange-bg);color:var(--st-orange-fg)}
 .pill.ghost{background:var(--ghost);color:var(--ghost-fg)}
 .pill.outline{background:var(--card);color:var(--slate);border:1px solid var(--outline)}
 
@@ -97,7 +85,7 @@ a.ilink:hover{text-decoration:underline;text-underline-offset:2px}
 .fil-link:hover .pill{box-shadow:0 0 0 2px rgba(27,111,208,.35)}
 .ihead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:4px}
 .crumb{font-size:13px;color:var(--muted);margin-left:30px}
-.ititle{display:flex;align-items:center;gap:8px;margin:2px 0 0;font-size:22px;font-weight:400;color:var(--slate);text-wrap:balance}
+.ititle{display:flex;align-items:center;gap:8px;margin:2px 0 0}   /* type → .t-page */
 .iback{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:6px;color:var(--slate)}
 .iback:hover{background:var(--ghost)}
 .masq{position:relative}
@@ -118,10 +106,10 @@ body.issuer-view{background:var(--card);overflow-x:clip;--seg-sep:var(--card)}
 .itab[aria-selected="true"]{background:var(--card);color:var(--slate-dk);font-weight:500;margin-bottom:0;padding-bottom:5px}
 .ipage{padding:8px 0 32px}
 /* issuer pages: header, tabs and content share one centered 1000px column */
-.itop > .ihead,.itop > .itabs,.ipage{max-width:1000px;margin-inline:auto}
+.itop > .ihead,.itop > .itabs,.ipage{max-width:var(--issuer-w);margin-inline:auto}
 .isec{padding-top:24px}
 .isec + .isec{border-top:1px solid var(--line2);margin-top:28px}
-.ish{margin:0;font-size:18px;font-weight:400;color:var(--slate);text-wrap:balance}
+/* .ish type → .t-section */
 .ishead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .ilead{margin:4px 0 24px;font-size:12px;color:var(--muted)}
 .btn.blue{background:var(--blue);border-color:var(--blue)}
@@ -385,7 +373,7 @@ tbody tr.click:hover td{background:#F7F9FC}
 .seg .chip{position:relative;flex:none;height:28px;padding:0 11px;border:0;border-radius:0;background:transparent;color:var(--ghost-fg);font-style:normal}
 .seg .chip:hover{background:#D6DBE3}
 .seg .chip + .chip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--seg-sep,var(--page));transform:translateX(-50%);z-index:1}
-.seg .chip[aria-pressed="true"]{background:var(--slate);color:#FFFFFF}
+.seg .chip[aria-pressed="true"]{background:var(--blue);color:#FFFFFF}
 .seg .chip:focus-visible{outline-offset:-2px}
 .seg + .seg{margin-left:12px}
 .fstate-wrap{position:relative;margin-left:12px}
@@ -405,7 +393,7 @@ select.fstate{appearance:none;-webkit-appearance:none}
 .chip-sep{width:1px;height:24px;background:var(--outline);margin-inline:6px}
 .toolbar .meta{margin-left:auto;color:var(--muted);font-size:13px}
 .chip{height:32px;padding:0 12px;border-radius:5px;border:1px solid var(--line2);background:var(--card);color:var(--ghost-fg);font-style:italic;font-size:13px}
-.chip[aria-pressed="true"]{background:var(--slate);border-color:var(--slate);color:#fff;font-style:normal}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff;font-style:normal}
 .tabs{display:flex;flex-wrap:wrap;padding:0 20px 16px;border-bottom:1px solid var(--line)}
 .tab{height:32px;padding:0 12px;border:0;background:#E1E5EB;color:var(--ghost-fg);font-size:12px}
 .tab[aria-selected="true"]{background:var(--blue);color:#fff}
@@ -446,8 +434,8 @@ tr:last-child > td.iss-cell::before, tr:has(+ tr.grp) > td.iss-cell::before{bott
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);z-index:21;box-shadow:-8px 0 30px rgba(18,41,94,.18);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px);animation:slide .18s ease-out}
 @keyframes slide{from{transform:translateX(24px);opacity:.6}}
 .drawer-h{display:flex;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
-.drawer-h h2{margin:0;font-size:19px;font-weight:500;text-wrap:balance}
-.drawer-h p{margin:4px 0 0;color:var(--muted);font-size:13px}
+/* .drawer-h h2 → .t-dialog, .drawer-h p → .t-sub */
+.drawer-h .t-sub{margin-top:4px}
 .x{width:32px;height:32px;border-radius:6px;border:1px solid var(--line2);background:var(--card);color:var(--slate);flex:none;font-size:18px;line-height:1}
 .drawer-b{padding:8px 24px 20px;overflow-y:auto;flex:1}
 dl.kv{display:grid;grid-template-columns:150px 1fr;gap:0;margin:0}
@@ -481,21 +469,20 @@ dl.kv dt{color:var(--muted);font-size:13px}
 <header class="band">
   <div class="band-in">
     <a class="logo" href="#dashboard" aria-label="Blue Sky Compliance Solutions, Dashboard">
-      <span class="logo-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="logo-word"><b>BLUE<span>SKY</span></b><small>COMPLIANCE SOLUTIONS</small></span>
+      <img class="logo-img" src="../bsc-shared/logo-admin.svg" alt="" width="192" height="28">
     </a>
     <nav class="main" id="nav" aria-label="Main"></nav>
     <div class="util">
       <a class="alert-badge" id="alert-badge" href="#dashboard" title="Urgent items"></a>
       <button type="button" data-act="stub" data-what="Settings">Settings</button>
-      <button type="button" data-act="stub" data-what="Logout">Logout</button>
+      <button type="button" onclick="location.href='../bsc-client/#/login?role=admin'">Logout</button>
     </div>
   </div>
 </header>
 
 <div class="wrap">
   <div class="head">
-    <div><h1 id="title"></h1><p id="subtitle"></p></div>
+    <div><h1 id="title" class="t-page"></h1><p id="subtitle" class="t-sub"></p></div>
     <form class="head-actions" id="global-search">
       <input class="field" id="global-q" type="search" placeholder="Search issuer or sponsor" aria-label="Search this page">
     </form>
@@ -507,6 +494,7 @@ dl.kv dt{color:var(--muted);font-size:13px}
 <div id="overlay"></div>
 <div id="toast-slot" aria-live="polite"></div>
 
+<script src="../bsc-shared/eqcols.js"></script>
 <script>
 (function(){
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -725,7 +713,7 @@ function renderToday(){
     <div class="today-grid">
       <section class="card">
         <div class="card-h">
-          <div><h2>Filings due soon</h2><p>Next ${WINDOW} days · ${soon.length} ${soon.length===1?'filing':'filings'}</p></div>
+          <div><h2 class="t-section">Filings due soon</h2><p class="t-sub">Next ${WINDOW} days · ${soon.length} ${soon.length===1?'filing':'filings'}</p></div>
           ${t.pastDue?`<button class="btn danger sm" type="button" data-act="go-past-due">${t.pastDue} already past due</button>`:''}
         </div>
         ${soon.length?`<div class="tbl-wrap"><table style="min-width:640px">
@@ -739,7 +727,7 @@ function renderToday(){
         : `<div class="empty">${q?'No filings due soon match your search.':`Nothing due in the next ${WINDOW} days.`}</div>`}
       </section>
       <section class="card" aria-labelledby="setup-h">
-        <div class="card-h"><div><h2 id="setup-h">Issuer setup</h2><p>EDGAR and Form ID work waiting on you</p></div></div>
+        <div class="card-h"><div><h2 id="setup-h" class="t-section">Issuer setup</h2><p class="t-sub">EDGAR and Form ID work waiting on you</p></div></div>
         <div class="setup-big"><b>${clients}</b><span>${clients===1?'client':'clients'} setting up <strong>${setup.length}</strong> ${setup.length===1?'issuer':'issuers'}</span></div>
         ${STAGES.map(st=>{const list=setup.filter(d=>d.setup===st.k); return list.length?`<div class="stage">
           <h3>${esc(st.label)} <span class="stage-n">${list.length}</span></h3>
@@ -1060,7 +1048,7 @@ function renderIssuer(){
   return `<div class="itop"><div class="ihead">
       <div>
         ${d.sp?`<div class="crumb">${esc(d.sp)}</div>`:''}
-        <h1 class="ititle"><a class="iback" href="#sponsors-issuers" aria-label="Back to Sponsors &amp; Issuers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>${esc(d.iss)}</h1>
+        <h1 class="ititle t-page"><a class="iback" href="#sponsors-issuers" aria-label="Back to Sponsors &amp; Issuers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>${esc(d.iss)}</h1>
       </div>
       <div class="masq">
         <button class="btn masq-btn" type="button" data-act="masq-open" aria-expanded="${!!S.masqOpen}" aria-haspopup="menu"${people.length?'':' disabled'}>Masquerade <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 7h16l-8 10z"/></svg></button>
@@ -1087,13 +1075,13 @@ function iOverview(d,x){
   const st = S.iNotif || 'active', q = (S.iNotifQ||'').toLowerCase();
   const shown = all.filter(f=> st==='all' || f.status===st).filter(f=>!q || [f.type,f.state,f.due,f.created,noteFor(f)].join(' ').toLowerCase().includes(q));
   return `<section class="isec">
-      <h2 class="ish">Progress Summary</h2>
+      <h2 class="ish t-section">Progress Summary</h2>
       <p class="ilead">The profile for <b>${esc(d.iss)}</b> ${done?"is complete, you're all set to request Form D or Blue Sky filings.":"isn't complete yet. Finish the items below before requesting Form D or Blue Sky filings."}</p>
       <div class="prog">${progress.map(([n,v,tab])=>`<button class="prog-name" type="button" data-act="itab" data-v="${tab}">${esc(n)}</button>${
         v===null ? pill(`${x.investors.length} Investors`,'green',true) : v ? pill('Complete','green',true) : pill('Incomplete','orange',true)}`).join('')}</div>
     </section>
     <section class="isec">
-      <h2 class="ish">Notifications</h2>
+      <h2 class="ish t-section">Notifications</h2>
       <div class="ibar">
         <div class="seg" role="group" aria-label="Status">${[['active','Active'],['snoozed','Snoozed'],['forever','Muted'],['complete','Complete'],['all','All']].map(([k,l])=>`<button class="chip" type="button" data-act="inotif" data-v="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
         <span class="meta">Showing ${shown.length?1:0} to ${shown.length} of ${shown.length} entries${shown.length!==all.length?` (filtered from ${all.length} total entries)`:''}</span>
@@ -1111,7 +1099,7 @@ function iOverview(d,x){
 /* ---------- General ---------- */
 const secHead = (title, key, saveLabel='Save') => {
   const on = S.iEdit===key;
-  return `<div class="ishead"><h2 class="ish">${title}</h2><div class="row-acts">${on?`<button class="btn danger-solid sm" type="button" data-act="iedit-cancel">Cancel</button><button class="btn ok sm" type="button" data-act="iedit-save" data-k="${key}">${saveLabel}</button>`:`<button class="btn blue sm" type="button" data-act="iedit" data-k="${key}">Edit</button>`}</div></div>`;
+  return `<div class="ishead"><h2 class="ish t-section">${title}</h2><div class="row-acts">${on?`<button class="btn danger-solid sm" type="button" data-act="iedit-cancel">Cancel</button><button class="btn ok sm" type="button" data-act="iedit-save" data-k="${key}">${saveLabel}</button>`:`<button class="btn blue sm" type="button" data-act="iedit" data-k="${key}">Edit</button>`}</div></div>`;
 };
 const ifield = (id,label,val,on,opts={}) => `<div class="irow"><label for="${id}">${label}</label>${opts.area?`<textarea class="ifield" id="${id}" rows="3"${on?'':' readonly'}>${esc(val)}</textarea>`:`<input class="ifield" id="${id}" value="${esc(val)}"${on&&!opts.lock?'':' readonly'}${opts.ph?` placeholder="${esc(opts.ph)}"`:''}>`}</div>`;
 function iGeneral(d,x){
@@ -1142,7 +1130,7 @@ function iGeneral(d,x){
 /* ---------- Tools ---------- */
 function iTools(d,x){
   return `<section class="isec">
-      <h2 class="ish">Fetch &amp; Amend Historical Filing Data</h2>
+      <h2 class="ish t-section">Fetch &amp; Amend Historical Filing Data</h2>
       <div class="tools-grid">
         <div class="workflow"><p>Recommended workflow for pre-filers:</p><ol>
           <li>Run Scrape NASAA EFD (filing metadata)</li>
@@ -1159,13 +1147,13 @@ function iTools(d,x){
       </div>
     </section>
     <section class="isec">
-      <h2 class="ish">Upload Investor List</h2>
+      <h2 class="ish t-section">Upload Investor List</h2>
       <div class="upload-grid">
         <form id="f-investors" class="upload-form">
           <p><button class="linkbtn inline" type="button" data-act="itool" data-what="The Excel template isn't part of this prototype.">Download our Excel template</button> and fill in this issuer's full investor list. Then upload your completed file below.</p>
           <label for="inv-file" class="ilabel strong">Investor List File (.xlsx)</label>
           <input class="ifile" id="inv-file" type="file" accept=".xlsx">
-          <button class="btn ok-teal" type="submit">Upload &amp; Parse</button>
+          <button class="btn" type="submit">Upload &amp; Parse</button>
         </form>
         <div class="callout"><b>${ICON.warn} Important</b><p>After an admin reviews and approves this import, the system will <b>delete all existing investors</b> for this issuer and <b>replace them entirely</b> with the investors from the uploaded file.</p><p>Make sure the file is complete and accurate before proceeding.</p></div>
       </div>
@@ -1176,7 +1164,7 @@ function iTools(d,x){
 function iInvoices(d,x){
   const lines = S.invLines || 2;
   return `<section class="isec">
-      <div class="ishead"><h2 class="ish">Invoices</h2></div>
+      <div class="ishead"><h2 class="ish t-section">Invoices</h2></div>
       ${x.invoices.length?`<div class="tbl-wrap boxed"><table>
         <thead><tr><th>Sent At</th><th>Status</th><th>Manage Filings</th><th>View</th><th class="c">Void Invoice <span class="help" title="Only unpaid invoices can be voided.">${ICON.help}</span></th></tr></thead>
         <tbody>${x.invoices.map(([at,stt],k)=>`<tr><td class="mono">${esc(at)}</td><td>${esc(stt)}</td>
@@ -1187,7 +1175,7 @@ function iInvoices(d,x){
     </section>
     <section class="isec">
       <form id="f-invoice" novalidate>
-        <div class="ishead"><h2 class="ish">Manual Invoice</h2><button class="btn ok sm" type="submit">Send Invoice</button></div>
+        <div class="ishead"><h2 class="ish t-section">Manual Invoice</h2><button class="btn ok sm" type="submit">Send Invoice</button></div>
         <div class="inv-lines">${Array.from({length:lines},(_,k)=>`<label for="inv-desc-${k}">Description of Charge (line ${k+1}):</label><label for="inv-amt-${k}">Amount:</label>
           <input class="field" id="inv-desc-${k}"><input class="field" id="inv-amt-${k}" inputmode="decimal" placeholder="$0.00">`).join('')}</div>
         <p class="err" id="inv-err" hidden>Add a description and an amount for at least one charge.</p>
@@ -1200,7 +1188,7 @@ function iInvoices(d,x){
 const GROUPS = [['required','Filing or Renewal Required'],['invoice','Invoice Outstanding'],['pastdue','Past Due'],['pending','Paid, Filing Pending'],['filed','Filed & Current'],['none','No Filing Required']];
 const MAPTONE = {filed:'m-green', pending:'m-orange', required:'m-yellow', invoice:'m-yellow', pastdue:'m-red', none:'m-grey'};
 function iFilings(d,x){
-  const mode = S.iFilView || 'list', q = (S.iFilQ||'').toLowerCase();
+  const mode = S.iFilView || localStorage.getItem('bsc.admin.iFilView') || 'list', q = (S.iFilQ||'').toLowerCase();
   const rows = x.rows.filter(r=>!q || [r.st, STATE_NAMES[r.st]||'', r.status].join(' ').toLowerCase().includes(q));
   const action = r => r.status==='Checkout' ? `<button class="btn ok-teal xs" type="button" data-act="itool" data-what="Checkout for ${esc(r.st)} isn't part of this prototype.">Checkout</button>`
     : r.status==='Pay Invoice' ? `<button class="btn ok-teal xs" type="button" data-act="itab" data-v="invoices">Pay Invoice</button>`
@@ -1255,10 +1243,10 @@ function iAccess(d,x){
   const pend = x.docs==='pending', ed = S.iEdit==='codes', cd = x.codes;
   const codeField = (id,label,val) => `<label for="${id}">${label}</label><input class="ifield" id="${id}" value="${esc(val)}"${ed?'':' readonly'}>`;
   return `<div class="access-top">
-      <section class="acard"><h2 class="ish">Issuer Documents Status</h2>
+      <section class="acard"><h2 class="ish t-section">Issuer Documents Status</h2>
         <div class="doc-grid">${['Form ID Info','Notarized EDGAR Access Consent','Notarized Form ID'].map(n=>`<button class="prog-name" type="button" data-act="itool" data-what="${esc(n)} preview isn't part of this prototype.">${n}</button>${pill(docLabel[0],docLabel[1],true)}`).join('')}</div>
       </section>
-      <section class="acard"><h2 class="ish">Admin Status Updates</h2>
+      <section class="acard"><h2 class="ish t-section">Admin Status Updates</h2>
         <div class="status-ctl">
           <button class="big-toggle" type="button" data-act="docs-submit"${pend?' disabled':''}>Submitted<br>&amp; Pending<br>FINRA review</button>
           <div class="status-right">
@@ -1269,14 +1257,14 @@ function iAccess(d,x){
       </section>
     </div>
     <section class="isec">
-      <h2 class="ish">Issuer Assistance</h2>
+      <h2 class="ish t-section">Issuer Assistance</h2>
       <div class="assist">
         <div class="acard"><h3>Form ID Info</h3><button class="btn blue sm" type="button" data-act="itool" data-what="Form ID info form isn't part of this prototype.">Open Form</button></div>
-        <div class="acard grow"><h3 class="strong">Upload for issuer</h3><div class="upload-row"><input class="ifile" id="formid-file" type="file" accept=".pdf" aria-label="Document to upload for the issuer"><button class="btn ok-teal" type="button" data-act="itool" data-what="Document uploaded for ${esc(d.iss)}.">Upload</button></div></div>
+        <div class="acard grow"><h3 class="strong">Upload for issuer</h3><div class="upload-row"><input class="ifile" id="formid-file" type="file" accept=".pdf" aria-label="Document to upload for the issuer"><button class="btn" type="button" data-act="itool" data-what="Document uploaded for ${esc(d.iss)}.">Upload</button></div></div>
       </div>
     </section>
     <section class="isec">
-      <div class="ishead"><h2 class="ish">Edgar Access Codes</h2><div class="row-acts">${ed?`<button class="btn danger-solid sm" type="button" data-act="iedit-cancel">Cancel</button><button class="btn ok sm" type="button" data-act="iedit-save" data-k="codes">Save</button>`:`<button class="btn blue sm" type="button" data-act="copy-codes"${cd.cik?'':' disabled'}>Copy Codes</button><button class="btn blue sm" type="button" data-act="iedit" data-k="codes">Edit</button>`}</div></div>
+      <div class="ishead"><h2 class="ish t-section">Edgar Access Codes</h2><div class="row-acts">${ed?`<button class="btn danger-solid sm" type="button" data-act="iedit-cancel">Cancel</button><button class="btn ok sm" type="button" data-act="iedit-save" data-k="codes">Save</button>`:`<button class="btn blue sm" type="button" data-act="copy-codes"${cd.cik?'':' disabled'}>Copy Codes</button><button class="btn blue sm" type="button" data-act="iedit" data-k="codes">Edit</button>`}</div></div>
       <div class="codes-grid">${codeField('c-cik','CIK',cd.cik)}${codeField('c-pmac','PMAC',cd.pmac)}${codeField('c-password','Password',cd.password)}${codeField('c-passphrase','Passphrase',cd.passphrase)}${codeField('c-ccc','CCC',cd.ccc)}${codeField('c-acc','Accession Number',cd.accession)}</div>
     </section>`;
 }
@@ -1333,7 +1321,7 @@ function iInvestors(d,x){
   const body = f.group==='state' ? [...new Set(list.map(v=>v.state))].sort().map(s=>{const g=list.filter(v=>v.state===s); return `<tr class="grp-row"><td colspan="7">${esc(STATE_NAMES[s]||s)} · ${g.length} ${g.length===1?'investor':'investors'} · ${money(g.reduce((a,v)=>a+v.amount,0))}</td></tr>${g.map(row).join('')}`;}).join('') : list.map(row).join('');
   const sel = (id,label,opts,val) => `<select class="fstate${val?' on':''}" id="${id}" aria-label="${label}" data-act-change="inv-filter">${[`<option value="">${label}</option>`,...opts.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${l}</option>`)].join('')}</select>`;
   return `<section class="isec">
-      <div class="ishead"><h2 class="ish">Investor List</h2><div class="row-acts"><button class="btn sm" type="button" data-act="inv-download">Download</button><button class="btn sm" type="button" data-act="itab" data-v="tools">Upload</button><button class="btn blue sm" type="button" data-act="inv-edit" data-k="new">Add Investors</button></div></div>
+      <div class="ishead"><h2 class="ish t-section">Investor List</h2><div class="row-acts"><button class="btn sm" type="button" data-act="inv-download">Download</button><button class="btn sm" type="button" data-act="itab" data-v="tools">Upload</button><button class="btn blue sm" type="button" data-act="inv-edit" data-k="new">Add Investors</button></div></div>
       <div class="ibar">
         <input class="field" id="inv-q" type="search" placeholder="Search investor" aria-label="Search investor" value="${esc(f.q)}">
         <span class="flabel-i">Filters</span>
@@ -1351,7 +1339,7 @@ function iInvestors(d,x){
 }
 function investorModal(v){
   const isNew = !v; v = v || {name:'',state:'',date:TODAY,amount:'',accredited:true,newInv:true};
-  openModal(`<div class="drawer-h"><div><h2 id="md-h">${isNew?'Add investor':'Edit investor'}</h2></div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
+  openModal(`<div class="drawer-h"><div><h2 id="md-h" class="t-dialog">${isNew?'Add investor':'Edit investor'}</h2></div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
   <form class="form" id="f-inv" data-k="${isNew?'new':v.id}" novalidate>
     <label for="iv-name">Investor name<input class="field" id="iv-name" value="${esc(v.name)}" autocomplete="off"><span class="err" id="iv-err" hidden>Enter a name, state and amount.</span></label>
     <label for="iv-state">State<select class="field" id="iv-state"><option value="">Choose a state</option>${STATES.map(s=>`<option value="${s}"${s===v.state?' selected':''}>${s} – ${STATE_NAMES[s]}</option>`).join('')}</select></label>
@@ -1366,10 +1354,10 @@ function investorModal(v){
 /* ---------- render ---------- */
 const VIEW_FN = {'issuer':renderIssuer,'dashboard':renderDashboard,'filings':renderFilings,'sponsors-issuers':renderDir,'tpas':renderTpas,'users':renderUsers};
 const LIST_FN = {'filings':filingsList,'sponsors-issuers':dirList,'users':usersList};
-function render(){ renderNav(); document.getElementById('main').innerHTML = VIEW_FN[S.view](); syncIssuerHash(); }
+function render(){ renderNav(); document.getElementById('main').innerHTML = VIEW_FN[S.view](); syncIssuerHash(); equalizeColumns(document.getElementById('main')); }
 // keep the open issuer tab in the URL so a refresh lands on the same tab
 function syncIssuerHash(){ if (S.view!=='issuer') return; const h='#issuer-'+S.issuerSlug+(S.iTab==='overview'?'':'/'+S.iTab); if (location.hash!==h) history.replaceState(null,'',h); }
-function renderList(){ renderNav(); const el=document.getElementById('list'); if(el&&LIST_FN[S.view]) el.innerHTML = LIST_FN[S.view](); }
+function renderList(){ renderNav(); const el=document.getElementById('list'); if(el&&LIST_FN[S.view]){ el.innerHTML = LIST_FN[S.view](); equalizeColumns(el); } }
 function route(){
   const h = location.hash.slice(1);
   if (h.startsWith('issuer-')) { const [sl,tab]=h.slice(7).split('/'); if (S.issuerSlug!==sl) { S.iTab='overview'; S.iEdit=null; S.fdOpen=null; S.iNotif='active'; S.iNotifQ=''; S.iFilQ=''; S.mapSel=null; S.invLines=2; S.invF=null; S.masqOpen=false; S.closedDraft=null; } S.issuerSlug=sl; S.view='issuer'; S.iTab = tab && ITABS.some(([k])=>k===tab) ? tab : 'overview'; }
@@ -1385,7 +1373,7 @@ function openDrawer({title, sub, rows, actions}){
   lastFocus = document.activeElement;
   ov.innerHTML = `<div class="scrim" data-act="close"></div>
   <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-h">
-    <div class="drawer-h"><div><h2 id="dr-h">${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
+    <div class="drawer-h"><div><h2 id="dr-h" class="t-dialog">${esc(title)}</h2>${sub?`<p class="t-sub">${esc(sub)}</p>`:''}</div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
     <div class="drawer-b"><dl class="kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div>
     ${actions&&actions.length?`<div class="drawer-f">${actions.map(a=>`<button class="btn ${a.cls||''}" type="button" data-act="${a.act}" ${Object.entries(a.data||{}).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${esc(a.label)}</button>`).join('')}</div>`:''}
   </aside>`;
@@ -1443,7 +1431,7 @@ function issuerDrawer(i){
 
 const sponsorNames = () => [...new Set(S.dir.map(d=>d.sp).filter(Boolean))].sort();
 function pickModal(title, label, options, act, i){
-  openModal(`<div class="drawer-h"><div><h2 id="md-h">${esc(title)}</h2></div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
+  openModal(`<div class="drawer-h"><div><h2 id="md-h" class="t-dialog">${esc(title)}</h2></div><button class="x" type="button" data-act="close" aria-label="Close">×</button></div>
   <form class="form" id="f-pick" data-act="${act}" data-i="${i}">
     <label for="pick">${esc(label)}<select class="field" id="pick">${options.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-act="close">Cancel</button><button class="btn" type="submit">Save</button></div>
@@ -1535,7 +1523,7 @@ document.addEventListener('click', e => {
     case 'fetch-formd': { const x=issuerData(curIssuer()); x.baseline=true; render(); toast('Latest Form D fetched from EDGAR. Baseline established.'); break; }
     case 'void-inv': { const x=issuerData(curIssuer()), inv=x.invoices[+d.k], prev=inv[1]; inv[1]='Void'; render(); toast('Invoice voided.', {undo:()=>{inv[1]=prev; render();}}); break; }
     case 'inv-more': S.invLines=(S.invLines||2)+1; render(); document.getElementById('inv-desc-'+(S.invLines-1))?.focus(); break;
-    case 'ifilview': S.iFilView=d.v; render(); break;
+    case 'ifilview': S.iFilView=d.v; localStorage.setItem('bsc.admin.iFilView', d.v); render(); break;
     case 'map-sel': S.mapSel=d.v; render(); document.querySelector(`[data-act="map-sel"][data-v="${d.v}"]`)?.focus(); break;
     case 'fil-state': S.iFilView='map'; S.mapSel=d.v; render(); break;
     case 'inv-state': S.iTab='investors'; S.invF={q:'',state:d.v,acc:'',nw:'',group:''}; render(); window.scrollTo(0,0); break;

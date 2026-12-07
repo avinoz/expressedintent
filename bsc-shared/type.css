@@ -1,0 +1,15 @@
+/* Blue Sky Compliance — shared text styles. Used by the admin portal and the client portal.
+   Sizes come from shared/tokens.css. --z scales them for areas drawn smaller than real size
+   (the client's page canvas sets --z:1.282 because it renders at 78%); everywhere else it is 1. */
+.t-page   {margin:0;font-size:calc(var(--fs-page) * var(--z,1));font-weight:400;color:var(--slate);text-wrap:balance}
+.t-sub    {margin:2px 0 0;font-size:calc(var(--fs-body) * var(--z,1));font-weight:400;color:var(--muted)}
+.t-section{margin:0;font-size:calc(var(--fs-section) * var(--z,1));font-weight:400;color:var(--slate);text-wrap:balance}
+.t-dialog {margin:0;font-size:calc(var(--fs-dialog) * var(--z,1));font-weight:500;color:var(--ink);text-wrap:balance}
+.t-group  {margin:0;font-size:calc(var(--fs-group) * var(--z,1));font-weight:500;color:var(--slate-dk)}
+.t-body   {font-size:calc(var(--fs-body) * var(--z,1));color:var(--ink)}
+.t-label  {font-size:calc(var(--fs-small) * var(--z,1));font-style:italic;color:var(--muted)}
+.t-muted  {font-size:calc(var(--fs-body) * var(--z,1));color:var(--muted)}
+.t-empty  {font-size:calc(var(--fs-body) * var(--z,1));font-style:italic;color:var(--muted)}
+.t-strong {font-weight:500;color:var(--slate-dk)}
+.t-error  {font-size:calc(var(--fs-body) * var(--z,1));color:var(--red)}
+.t-num    {font-size:calc(var(--fs-section) * var(--z,1));color:var(--ink);font-variant-numeric:tabular-nums}
