@@ -95,6 +95,19 @@ section{padding-block:var(--section-gap-s)}
 .hdr nav a:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 .hdr .right{display:flex;align-items:center;gap:var(--space-xl)}
 .hdr .btn{min-height:40px;padding:0 var(--space-md);font-size:var(--text-sm)}
+.hdr nav .has-menu{position:relative}
+.hdr nav .has-menu > a{display:inline-flex;align-items:center;gap:6px}
+.hdr nav .has-menu > a::after{content:"";width:5px;height:5px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform var(--dur-short) var(--ease-out)}
+.hdr nav .menu{position:absolute;top:100%;left:calc(-1 * var(--space-md));z-index:var(--z-dropdown);display:grid;gap:0;min-width:260px;margin:0;padding:var(--space-xs);list-style:none;background:var(--color-paper);border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius-card);box-shadow:var(--shadow-sheet);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity var(--dur-short) var(--ease-out),transform var(--dur-short) var(--ease-out),visibility 0s linear var(--dur-short)}
+.hdr nav .menu::before{content:"";position:absolute;inset:calc(-1 * var(--space-sm)) 0 auto;height:var(--space-sm)}
+.hdr nav .has-menu:hover .menu,.hdr nav .has-menu:focus-within .menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.hdr nav .has-menu:hover > a::after,.hdr nav .has-menu:focus-within > a::after{transform:translateY(1px) rotate(225deg)}
+.hdr nav .menu a{display:grid;gap:2px;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-card);text-decoration:none}
+.hdr nav .menu a:hover,.hdr nav .menu a:focus-visible{background:var(--color-paper-2);text-decoration:none}
+.hdr nav .menu b{font-weight:500;color:var(--color-ink)}
+.hdr nav .menu span{font-weight:400;color:var(--color-muted)}
+.hdr nav .menu a[aria-current] b{color:var(--color-accent-ink)}
+@media (prefers-reduced-motion:reduce){.hdr nav .menu{transform:none}}
 @media (max-width:60rem){.hdr nav{display:none}}
 
 /* ---------- hero: Corridor ---------- */
@@ -445,7 +458,12 @@ section{padding-block:var(--section-gap-s)}
     <div class="right">
       <nav aria-label="Primary">
         <ul>
-          <li><a href="#work">Work</a></li>
+          <li class="has-menu"><a href="#work">Work</a>
+            <ul class="menu" aria-label="Work">
+              <li><a href="nugget-log.html"><b>Nugget Log</b><span>Log the little moments, together</span></a></li>
+              <li><a href="map-the-reel.html"><b>Map the Reel</b><span>Saved reels, turned into places</span></a></li>
+            </ul>
+          </li>
           <li><a href="#services">Services</a></li>
           <li><a href="#process">Process</a></li>
           <li><a href="#experience">Experience</a></li>
