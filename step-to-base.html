@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step to Base: case study | Expressed Intent</title>
+<link rel="icon" href="images/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="images/favicon.png">
+<meta name="description" content="Step to Base is an iPhone app that helps homeless youth, ages 18 to 24, find a bed, food money, health care, an ID and housing in the Bay Area.">
+<meta property="og:title" content="Step to Base: case study">
+<meta property="og:description" content="The way to housing, one step at a time, for ages 18 to 24.">
+<meta property="og:image" content="https://expressedintent.com/images/stb/store-1-made-for-18-to-24.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+/* Hallmark · shape: Letter · genre: editorial · theme: Studio (matches index.html) · signature: one night, one count, 7,728
+ * hero: Ledge · nav: the home page's bar · footer: the home page's statement · imagery: real screens of the app
+ * axes: light/roman-serif/warm · posture: restrained · v2.0.0 */
+/* Hallmark · the app's own colours live in the token block below because they are content */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root{
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --nav-h: 72px;
+  --mask-solid: #000;
+  --color-app-teal: #3a9c93; --color-app-sky: #cfe0e0; --color-app-navy: #2c3868;
+  --color-on-ink-2: color-mix(in oklab, var(--color-paper) 72%, var(--color-ink));
+}
+
+/* ---------- frame ---------- */
+section{padding-block:var(--section-gap-s)}
+section[id]{scroll-margin-top:var(--nav-h)}
+.band{background:var(--color-paper-2)}
+.label{font-size:var(--text-sm);font-weight:500;color:var(--color-muted);font-variant-numeric:tabular-nums}
+.eyebrow{display:block;margin-bottom:var(--space-md)}
+.sh{display:grid;grid-template-columns:minmax(0,52rem) auto;grid-template-areas:"h f" "p f";justify-content:space-between;column-gap:var(--gap-columns);row-gap:var(--space-md);margin-bottom:var(--space-2xl)}
+.sh h2{grid-area:h}
+.sh p{grid-area:p}
+.sh .folio{grid-area:f;align-self:start;padding-top:var(--space-sm);white-space:nowrap}
+.sh p{color:var(--color-ink-2);font-size:var(--text-lead);line-height:1.45;max-width:52ch}
+em{font-style:normal}
+
+/* ---------- proof ground (hero only, as on the home page) ---------- */
+.proof{background-image:var(--grain),radial-gradient(circle at 1px 1px,var(--color-dot) 1px,transparent 1.4px);background-size:160px 160px,24px 24px}
+.proof-top{position:relative}
+.proof-top::before{content:"";position:absolute;inset:0;z-index:-1;background-image:inherit;-webkit-mask-image:linear-gradient(to bottom,var(--mask-solid) 70%,transparent);mask-image:linear-gradient(to bottom,var(--mask-solid) 70%,transparent)}
+
+/* ---------- controls ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);min-height:48px;padding:0 var(--space-lg);border:var(--rule-hair) solid var(--color-ink);border-radius:2px;background:var(--color-paper-hi);color:var(--color-ink);font-family:var(--font-body);font-weight:500;font-size:var(--text-md);white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color var(--dur-short) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
+.btn::after{content:"";position:absolute;inset:2px;border:var(--rule-hair) solid var(--color-mark);border-radius:1px;pointer-events:none;transition:border-color var(--dur-short) var(--ease-out)}
+.btn--primary{background:var(--color-accent);color:var(--color-accent-ink)}
+.btn:hover{background:var(--color-paper-2)}
+.btn--primary:hover{background:color-mix(in oklab,var(--color-accent) 88%,var(--color-ink))}
+.btn:hover::after{border-color:var(--color-ink)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px;transition:none}
+.btn:disabled,.btn[aria-disabled="true"]{background:var(--color-paper-3);color:var(--color-muted);cursor:not-allowed}
+.btn--sm{min-height:34px;padding:0 var(--space-sm);font-size:var(--text-xs)}
+@media (pointer:coarse){.btn--sm{min-height:44px}}
+
+/* ---------- nav (the home page bar) ---------- */
+.hdr{position:sticky;top:0;z-index:var(--z-sticky-nav);background-color:var(--color-paper)}
+.hdr .bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg);min-height:var(--nav-h);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.wordmark{display:inline-flex;align-items:center;gap:var(--space-xs);font-family:var(--font-display);font-size:var(--text-lg);letter-spacing:-.005em;color:var(--color-ink);text-decoration:none;white-space:nowrap}
+.wordmark svg{width:24px;height:24px}
+.wordmark:focus-visible{outline:2px solid var(--color-focus);outline-offset:4px}
+.hdr nav ul{display:flex;gap:var(--space-lg);list-style:none;margin:0;padding:0}
+.hdr nav a{font-size:var(--text-sm);font-weight:500;color:var(--color-ink-2);text-decoration:none;padding-block:var(--space-xs);transition:color var(--dur-short) var(--ease-out)}
+.hdr nav a:hover{color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-accent);text-underline-offset:.3em}
+.hdr nav a:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.hdr .right{display:flex;align-items:center;gap:var(--space-xl)}
+.hdr .btn{min-height:40px;padding:0 var(--space-md);font-size:var(--text-sm)}
+.hdr nav .has-menu{position:relative}
+.hdr nav .has-menu > a{display:inline-flex;align-items:center;gap:var(--space-xs)}
+.hdr nav .has-menu > a::after{content:"";width:5px;height:5px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform var(--dur-short) var(--ease-out)}
+.hdr nav .menu{position:absolute;top:100%;left:calc(-1 * var(--space-md));z-index:var(--z-dropdown);display:grid;gap:0;min-width:260px;margin:0;padding:var(--space-xs);list-style:none;background:var(--color-paper);border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius-card);box-shadow:var(--shadow-sheet);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity var(--dur-short) var(--ease-out),transform var(--dur-short) var(--ease-out),visibility 0s linear var(--dur-short)}
+.hdr nav .menu::before{content:"";position:absolute;inset:calc(-1 * var(--space-sm)) 0 auto;height:var(--space-sm)}
+.hdr nav .has-menu:hover .menu,.hdr nav .has-menu:focus-within .menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.hdr nav .has-menu:hover > a::after,.hdr nav .has-menu:focus-within > a::after{transform:translateY(1px) rotate(225deg)}
+.hdr nav .menu a{display:grid;gap:var(--space-3xs);padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-card);text-decoration:none}
+.hdr nav .menu a:hover,.hdr nav .menu a:focus-visible{background:var(--color-paper-2);text-decoration:none}
+.hdr nav .menu b{font-weight:500;color:var(--color-ink)}
+.hdr nav .menu span{font-weight:400;color:var(--color-muted)}
+.hdr nav .menu a[aria-current] b{color:var(--color-accent-ink)}
+@media (prefers-reduced-motion:reduce){.hdr nav .menu{transform:none}}
+@media (max-width:60rem){.hdr nav{display:none}}
+
+/* ---------- hero ---------- */
+.hero2{padding-block:var(--space-2xl) var(--space-3xl)}
+.hero2 .container{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:var(--space-3xl);row-gap:var(--space-2xl);align-items:center}
+.meta{display:flex;flex-wrap:wrap;gap:var(--space-2xs) var(--space-md)}
+.meta span + span{padding-left:var(--space-md);border-left:var(--rule-hair) solid var(--color-rule)}
+.hero2 h1{margin-top:var(--space-md);font-size:clamp(3.25rem,5vw + 1rem,6rem);line-height:.98}
+.hero2 .tag{margin-top:var(--space-lg);color:var(--color-ink-2);font-size:var(--text-lead);line-height:1.45;max-width:30ch}
+.stores{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-xl)}
+.store svg{width:18px;height:18px;flex:none}
+.store small{font-size:inherit;font-weight:400;opacity:.8}
+.store i{width:8px;height:8px;border-radius:50%;background:var(--color-success)}
+.stage{position:relative;justify-self:center;width:min(300px,64vw)}
+.stage .phone{position:relative;z-index:1;border-radius:28px;overflow:hidden;aspect-ratio:640/1391;background:var(--color-paper-hi);box-shadow:var(--shadow-sheet)}
+.stage .phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+.stage .appic{position:absolute;z-index:2;left:0;top:var(--space-xl);width:clamp(72px,7vw,96px);translate:-40% 0;border-radius:22%;box-shadow:var(--shadow-sheet)}
+
+/* ---------- brief ---------- */
+.brief-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:var(--space-2xl);align-items:stretch}
+.bq{margin-bottom:var(--space-xl);font-family:var(--font-display);font-size:var(--text-section);line-height:1.08;letter-spacing:var(--tracking-display);text-wrap:balance}
+.bq span{display:block;margin-top:var(--space-xs);color:var(--color-ink-2);font-size:var(--text-2xl)}
+.goalcards{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm);counter-reset:g;margin:0;padding:0}
+.goalcards li{counter-increment:g;display:flex;gap:var(--space-sm);align-items:flex-start;padding:var(--space-md) var(--space-lg);background:var(--color-paper-hi);border:var(--rule-hair) solid var(--color-rule);border-radius:12px;line-height:1.4}
+.goalcards li::before{content:counter(g,decimal-leading-zero);flex:none;font-size:var(--text-sm);font-weight:500;color:var(--color-muted);font-variant-numeric:tabular-nums;padding-top:var(--space-3xs)}
+.brief-nums{display:flex;flex-direction:column;justify-content:center;border-top:var(--rule-hair) solid var(--color-ink)}
+.num{padding-block:var(--space-lg);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.num b{display:block;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--text-display-s);line-height:1;letter-spacing:var(--tracking-display);font-variant-numeric:tabular-nums}
+.num b small{margin-left:var(--space-xs);font-family:var(--font-body);font-size:var(--text-md);font-weight:500;letter-spacing:0;color:var(--color-ink-2)}
+.num span{display:block;margin-top:var(--space-xs);font-size:var(--text-sm);color:var(--color-muted)}
+
+.quote{font-family:var(--font-display);font-size:var(--text-section);line-height:1.08;letter-spacing:var(--tracking-display);max-width:24ch;text-wrap:balance}
+/* ---------- end ---------- */
+.end{padding-inline:calc(var(--gutter) * .5)}
+.end-card{max-width:calc(var(--container) - var(--gutter));margin-inline:auto;padding:var(--space-3xl) var(--space-2xl);border-radius:clamp(22px,2.4vw,36px);background-color:var(--color-ink);background-image:var(--grain);background-size:160px 160px;color:var(--color-paper);text-align:center;box-shadow:var(--shadow-sheet)}
+.end .quote{margin:0 auto var(--space-xl);max-width:26ch;color:var(--color-paper)}
+.end .stores{justify-content:center;margin-top:0}
+.next{display:flex;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap;max-width:var(--container);margin:var(--space-2xl) auto 0;padding:var(--space-lg) calc(var(--gutter) * .5) 0;border-top:var(--rule-hair) solid var(--color-rule)}
+.next a{display:flex;flex-direction:column;gap:var(--space-2xs);text-decoration:none;color:var(--color-ink)}
+.next a.fwd{text-align:right;align-items:flex-end}
+.next a b{font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--text-2xl);letter-spacing:var(--tracking-display);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;text-decoration-color:var(--color-rule);transition:text-decoration-color var(--dur-short) var(--ease-out)}
+.next a.fwd b::after{content:" \2192"}
+.next a:hover b{text-decoration-color:var(--color-accent)}
+.next a:active b{color:var(--color-ink-2)}
+.next a:focus-visible{outline:2px solid var(--color-focus);outline-offset:4px}
+
+/* ---------- footer: the home page statement ---------- */
+.foot{padding-block:var(--section-gap-s) var(--space-xl);background:var(--color-paper-2)}
+.foot h2{font-size:var(--text-title);font-family:var(--font-body);font-weight:500;letter-spacing:0;color:var(--color-muted)}
+.foot .mail{display:inline-block;margin-top:var(--space-sm);font-family:var(--font-display);font-size:clamp(1.125rem,5.6vw,5.25rem);line-height:1.05;letter-spacing:var(--tracking-display);color:var(--color-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;text-decoration-color:var(--color-rule);overflow-wrap:anywhere;transition:text-decoration-color var(--dur-short) var(--ease-out)}
+.foot .mail:hover{text-decoration-color:var(--color-accent)}
+.foot .mail:focus-visible{outline:2px solid var(--color-focus);outline-offset:4px}
+.foot .where{margin-top:var(--space-md);color:var(--color-ink-2)}
+.foot .base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--space-md);margin-top:var(--space-3xl);padding-top:var(--space-lg);border-top:var(--rule-hair) solid var(--color-accent);font-size:var(--text-sm);color:var(--color-muted)}
+.foot .base a{font-weight:500;color:var(--color-ink-2);text-decoration:none}
+.foot .base a:hover{color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-accent)}
+.foot .base a:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+
+/* ---------- reveal (visible without scripting) ---------- */
+.js .rv{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;transform:none}
+}
+
+/* ---------- this page ---------- */
+.hdr nav ul{align-items:center}
+.hdr nav .menu{align-items:stretch}
+.sh{display:block;margin-bottom:var(--space-2xl);max-width:52rem}
+.sh p{margin-top:var(--space-md)}
+.ph{border-radius:28px;overflow:hidden;background:var(--color-paper-hi);box-shadow:var(--shadow-sheet)}
+.ph img{display:block;width:100%;height:auto}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-2xl);align-items:center}
+.split .sh{margin-bottom:var(--space-xl)}
+.ageview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:var(--space-2xl);align-items:center}
+.ageview .sh{margin-bottom:0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,320px));grid-template-rows:auto auto;gap:var(--space-lg) var(--space-xl);justify-content:end}
+.duo figure{display:grid;grid-row:span 2;grid-template-rows:subgrid;margin:0}
+.duo figcaption b{display:block;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--text-2xl);line-height:1.1}
+.duo figcaption span{display:block;margin-top:var(--space-2xs);color:var(--color-ink-2)}
+.idsteps{list-style:none;margin:0;padding:0;counter-reset:s;border-top:var(--rule-hair) solid var(--color-ink)}
+.idsteps li{counter-increment:s;display:grid;grid-template-columns:2.5rem minmax(0,1fr);padding-block:var(--space-md);border-bottom:var(--rule-hair) solid var(--color-rule);line-height:1.5}
+.idsteps li::before{content:counter(s);font-family:var(--font-display);font-size:var(--text-xl);line-height:1.1;color:var(--color-accent-ink)}
+.idsteps b{display:block;font-weight:500}
+.idsteps span{color:var(--color-ink-2)}
+.one{width:min(320px,100%);justify-self:center}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:var(--space-lg);justify-content:center;align-items:start}
+.pair .ph:last-child{margin-top:var(--space-2xl)}
+.care{margin:0;border-top:var(--rule-hair) solid var(--color-ink)}
+.care div{padding-block:var(--space-md);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.care dt{font-weight:500}
+.care dd{margin:var(--space-2xs) 0 0;color:var(--color-ink-2);line-height:1.5}
+.end .quote{margin-bottom:var(--space-md)}
+.end-card p + p{color:var(--color-on-ink-2);max-width:46ch;margin-inline:auto;line-height:1.5}
+/* ---------- the story ---------- */
+.night{padding-inline:calc(var(--gutter) * .5)}
+.night-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--space-2xl);align-items:end;max-width:calc(var(--container) - var(--gutter));margin-inline:auto;padding:var(--space-4xl,6rem) var(--space-3xl) var(--space-3xl);border-radius:clamp(22px,2.4vw,36px);background-color:var(--color-ink);background-image:var(--grain);background-size:160px 160px;color:var(--color-paper)}
+.night h2{font-size:clamp(2.25rem,4vw + .5rem,4.5rem);line-height:1.04;color:var(--color-paper);text-wrap:balance}
+.night-p{display:grid;gap:var(--space-md);font-size:var(--text-lead);line-height:1.5;color:var(--color-on-ink-2)}
+.night-p p:last-child{color:var(--color-paper)}
+.count{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2xl);align-items:end}
+.count .big{font-family:var(--font-display);font-size:clamp(5rem,16vw,14rem);line-height:.8;letter-spacing:var(--tracking-display);font-variant-numeric:lining-nums}
+.count .big-t{font-size:var(--text-2xl);font-family:var(--font-display);line-height:1.3;max-width:22ch;font-variant-numeric:tabular-nums}
+.split-bar{display:flex;gap:var(--space-2xs);margin-top:var(--space-2xl)}
+.split-bar div{display:grid;gap:var(--space-2xs);align-content:end;min-height:132px;padding:var(--space-md) var(--space-lg);border-radius:12px;min-width:0}
+.split-bar .out{flex:4390 1 0;background:var(--color-accent);color:var(--color-accent-ink)}
+.split-bar .in{flex:3338 1 0;background:var(--color-paper-3);color:var(--color-ink)}
+.split-bar b{font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--text-3xl);line-height:1}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2xl);margin:var(--space-2xl) 0 0}
+.facts dt{font-family:var(--font-display);font-size:var(--text-3xl);line-height:1.1}
+.facts dd{margin:var(--space-2xs) 0 0;color:var(--color-ink-2);line-height:1.5;max-width:44ch}
+.src{margin-top:var(--space-xl);font-size:var(--text-sm);color:var(--color-muted);line-height:1.5}
+.src a,.gap footer a{color:inherit;text-decoration:underline;text-decoration-color:var(--color-rule);text-underline-offset:.25em}
+.src a:hover,.gap footer a:hover{color:var(--color-ink);text-decoration-color:var(--color-accent)}
+.src a:focus-visible,.gap footer a:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.when{list-style:none;margin:0;padding:0;border-top:var(--rule-hair) solid var(--color-ink)}
+.when li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-lg);padding-block:var(--space-md);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.when b{display:block;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--text-xl);line-height:1.25}
+.when p{color:var(--color-ink-2);line-height:1.5}
+.whys{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2xl);margin:0;padding:0}
+.whys img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:20px}
+.whys h3{margin-top:var(--space-lg);font-size:var(--text-2xl);line-height:1.15}
+.whys p{margin-top:var(--space-xs);color:var(--color-ink-2);line-height:1.5;max-width:36ch}
+.helps{list-style:none;margin:0;padding:0;border-top:var(--rule-hair) solid var(--color-ink)}
+.helps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:var(--space-lg);align-items:center;padding-block:var(--space-md);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.helps .need{font-family:var(--font-display);font-size:var(--text-xl);line-height:1.2}
+.helps b{display:block;font-weight:500}
+.helps div span{color:var(--color-ink-2)}
+.call{display:inline-flex;align-items:center;justify-content:center;min-width:11rem;min-height:44px;padding:0 var(--space-md);border:var(--rule-hair) solid var(--color-ink);border-radius:2px;background:var(--color-paper-hi);color:var(--color-ink);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:none;transition:background-color var(--dur-short) var(--ease-out)}
+.call:hover{background:var(--color-accent);color:var(--color-accent-ink)}
+.call:active{transform:translateY(1px)}
+.call:focus-visible,.sh p a:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px;transition:none}
+.sh p a{color:var(--color-ink);text-underline-offset:.25em}
+.gap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-2xl);align-items:start}
+.gap blockquote{margin:0}
+.gap blockquote p{font-family:var(--font-display);font-size:clamp(2rem,3.4vw + .5rem,3.75rem);line-height:1.1;letter-spacing:var(--tracking-display);text-wrap:balance}
+.gap footer{margin-top:var(--space-lg);color:var(--color-ink-2);line-height:1.5;max-width:56ch}
+@media (max-width:60rem){
+  .night-card,.count,.gap{grid-template-columns:minmax(0,1fr)}
+  .night-card{padding:var(--space-2xl) var(--space-lg)}
+  .count{gap:var(--space-lg)}
+  .gap{gap:var(--space-lg)}
+  .hero2{padding-block:var(--space-2xl)}
+  .hero2 .container,.split,.ageview{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+  .stage{width:min(250px,62vw)}
+  .end-card{padding:var(--space-2xl) var(--space-lg)}
+  section{padding-block:var(--space-3xl)}
+}
+@media (max-width:40rem){
+  .whys{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}
+  .when li,.helps li,.facts{grid-template-columns:minmax(0,1fr)}
+  .when li,.helps li{gap:var(--space-2xs)}
+  .helps .call{justify-self:start;margin-top:var(--space-xs)}
+  .facts{gap:var(--space-lg)}
+  .split-bar div{padding:var(--space-sm) var(--space-md)}
+  .duo,.pair{gap:var(--space-md);justify-content:center}
+  .duo .ph,.pair .ph{border-radius:18px}
+  .duo figcaption b{font-size:var(--text-xl)}
+  .duo figcaption span{font-size:var(--text-sm)}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr proof proof-top" id="hdr">
+  <div class="container bar">
+    <a href="index.html" class="wordmark" aria-label="Expressed Intent, home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="7" width="10" height="10" fill="currentColor"/><rect x="18.5" y="15" width="2" height="6" fill="currentColor"/></svg>
+      Expressed Intent
+    </a>
+    <div class="right">
+      <nav aria-label="Primary">
+        <ul>
+          <li class="has-menu"><a href="index.html#work">Work</a>
+            <ul class="menu" aria-label="Work">
+              <li><a href="nugget-log.html"><b>Nugget Log</b><span>Log the little moments, together</span></a></li>
+              <li><a href="map-the-reel.html"><b>Map the Reel</b><span>Saved reels, turned into places</span></a></li>
+              <li><a href="step-to-base.html" aria-current="page"><b>Step to Base</b><span>The way to housing, ages 18 to 24</span></a></li>
+            </ul>
+          </li>
+          <li><a href="index.html#services">Services</a></li>
+          <li><a href="index.html#process">Process</a></li>
+          <li><a href="index.html#experience">Experience</a></li>
+          <li><a href="index.html#studio">Studio</a></li>
+        </ul>
+      </nav>
+      <a href="#contact" class="btn">Let’s talk</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero2 proof">
+    <div class="container">
+      <div class="rv">
+        <h1>Step<br>to Base</h1>
+        <p class="tag">An iPhone app that guides homeless youth, 18 to 24, to housing.</p>
+        <div class="stores"><a class="btn btn--primary" href="#story">Read the story</a><a class="btn" href="#help">Get help now</a></div>
+      </div>
+      <div class="stage rv">
+        <div class="phone"><img src="images/stb/map.jpg?v=2" alt="Step to Base on iPhone: a floating island where each building is a step, with a bridge to your home base" width="720" height="1565"></div>
+        <img class="appic" src="images/stb/icon.jpg?v=2" alt="" width="512" height="512">
+      </div>
+    </div>
+  </section>
+
+  <section class="night" id="story">
+    <div class="night-card">
+      <h2 class="rv">Imagine you’re 19, and tonight you have nowhere to sleep.</h2>
+      <div class="night-p rv">
+        <p>You have a phone and no ID. The first shelter you try only takes minors. The next is for families. Someone hands you a list of numbers, and half of them ring out.</p>
+        <p>There may be a bed for you across town. Nobody has told you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="container">
+      <div class="count rv">
+        <p class="big">7,728</p>
+        <p class="big-t">Californians ages 18 to 24 were homeless and on their own, on a single night in January 2025.</p>
+      </div>
+      <div class="split-bar rv" role="img" aria-label="57 percent had no shelter that night, 43 percent were in a shelter or transitional housing">
+        <div class="out"><b>4,390</b><span>had no shelter</span></div>
+        <div class="in"><b>3,338</b><span>were in a shelter or transitional housing</span></div>
+      </div>
+      <dl class="facts rv">
+        <div><dt>47,157</dt><dd>young people up to 24, on their own, used California’s homeless services in 2025.</dd></div>
+        <div><dt>1,427</dt><dd>of those 7,728 were in San Francisco and Alameda County, where the app starts.</dd></div>
+      </dl>
+      <p class="src">Sources: HUD 2025 counts for <a href="https://files.hudexchange.info/reports/published/CoC_PopSub_State_CA_2025.pdf" target="_blank" rel="noopener">California</a>, <a href="https://files.hudexchange.info/reports/published/CoC_PopSub_CoC_CA-501-2025_CA_2025.pdf" target="_blank" rel="noopener">San Francisco</a> and <a href="https://files.hudexchange.info/reports/published/CoC_PopSub_CoC_CA-502-2025_CA_2025.pdf" target="_blank" rel="noopener">Alameda County</a>; <a href="https://calich.ca.gov/hdis.html" target="_blank" rel="noopener">State of California</a>.</p>
+    </div>
+  </section>
+
+  <section class="band" id="gap">
+    <div class="container">
+      <div class="gap rv">
+        <h2>Help exists, but many never hear of it</h2>
+        <blockquote>
+          <p>“I didn’t know about services or organizations that were available at the time.”</p>
+          <footer>A participant in <a href="https://homelessness.ucsf.edu/sites/default/files/2026-04/CASPEH_Report_62023_v4.pdf" target="_blank" rel="noopener">UCSF’s statewide study</a> of homeless adults, all ages. Many said they didn’t know help existed.</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section id="navigate">
+    <div class="container split">
+      <div>
+        <div class="sh rv">
+          <h2>We help them navigate the system</h2>
+          <p>The app takes benefits one step at a time and shows who can help.</p>
+        </div>
+        <ol class="when rv">
+          <li><b>See what they can get</b><p>A few questions, then a plain answer.</p></li>
+          <li><b>Apply</b><p>What to have ready, and who can help them do it.</p></li>
+          <li><b>Keep it</b><p>Renewal reminders, and a log for the new 80-hour work rule.</p></li>
+          <li><b>If the answer is no</b><p>How to ask for a free hearing, and who gives free legal help.</p></li>
+        </ol>
+        <div class="stores"><a class="btn btn--primary" href="#help">Connect to help</a></div>
+      </div>
+      <div class="one rv"><div class="ph"><img src="images/stb/talk.jpg" alt="The Talk to a person screen: 911, 988, 211 and directions to a youth drop-in" width="720" height="1565" loading="lazy"></div></div>
+    </div>
+  </section>
+
+  <section class="band" id="help">
+    <div class="container">
+      <div class="sh rv">
+        <h2>Connect to help now</h2>
+        <p>You don’t need the app for this. In danger, call <a href="tel:911">911</a>.</p>
+      </div>
+      <ul class="helps">
+          <li class="rv"><span class="need">A bed or food tonight</span><div><b>211 helpline</b><span>Any hour, anywhere in the Bay Area</span></div><a class="call" href="tel:211" aria-label="Call the 211 helpline">211</a></li>
+          <li class="rv"><span class="need">Someone to talk to</span><div><b>988 Lifeline</b><span>Call or text, any hour</span></div><a class="call" href="tel:988" aria-label="Call 988 Lifeline, 988">988</a></li>
+          <li class="rv"><span class="need">Under 18</span><div><b>National Runaway Safeline</b><span>Private, any hour</span></div><a class="call" href="tel:18007862929" aria-label="Call National Runaway Safeline, 1-800-786-2929">1-800-786-2929</a></li>
+          <li class="rv"><span class="need">18 to 24, East Bay</span><div><b>Covenant House California</b><span>Shelter and housing sign-up</span></div><a class="call" href="tel:15103791010" aria-label="Call Covenant House California, 510-379-1010">510-379-1010</a></li>
+          <li class="rv"><span class="need">18 to 24, San Francisco</span><div><b>Larkin Street Youth Services</b><span>Drop-in, meals and housing sign-up</span></div><a class="call" href="tel:14156730911" aria-label="Call Larkin Street Youth Services, 415-673-0911">415-673-0911</a></li>
+          <li class="rv"><span class="need">Keep food money or Medi-Cal</span><div><b>Homeless Action Center</b><span>Free help in Alameda County</span></div><a class="call" href="tel:15105400878" aria-label="Call Homeless Action Center, 510-540-0878">510-540-0878</a></li>
+          <li class="rv"><span class="need">Benefits cut or denied</span><div><b>Bay Area Legal Aid</b><span>Free legal advice</span></div><a class="call" href="tel:18005515554" aria-label="Call Bay Area Legal Aid, 800-551-5554">800-551-5554</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="app">
+    <div class="container split">
+      <div class="one rv"><div class="ph"><img src="images/stb/near.jpg" alt="The island map up close: a dog with a backpack at the Safe tonight treehouse" width="720" height="1565" loading="lazy"></div></div>
+      <div>
+        <div class="sh rv">
+          <h2>So we drew a map</h2>
+          <p>An island of steps to housing, linked to 49 shelters, clinics, food programs and other places. Start anywhere. When the steps are done, a bridge opens to your home base.</p>
+        </div>
+        <dl class="care rv">
+          <div><dt>A bed tonight</dt><dd>Shelters that take your age.</dd></div>
+          <div><dt>Food money and health care</dt><dd>How to apply, and how to keep them.</dd></div>
+          <div><dt>An ID and a housing list</dt><dd>How to get a free California ID and sign up for housing.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="friendly">
+    <div class="container">
+      <div class="sh rv">
+        <h2>Designed to be approachable</h2>
+        <p>Asking for help is hard. The app shouldn’t feel like one more office.</p>
+      </div>
+      <ul class="whys">
+        <li class="rv"><img src="images/stb/why-animals.jpg" alt="A low-poly dog and cat, each with a shirt and backpack" width="900" height="900" loading="lazy"><h3>Animals, not people</h3><p>Draw a person and some kids won’t see themselves. Anyone can be a dog or a cat.</p></li>
+        <li class="rv"><img src="images/stb/why-map.jpg" alt="The dog on the island path by the housing list and the ID office" width="900" height="900" loading="lazy"><h3>A little like a game</h3><p>You explore, and finishing a step gets a small cheer. No points or rankings.</p></li>
+        <li class="rv"><img src="images/stb/why-words.jpg" alt="One question on a screen, How old are you, with large number buttons" width="900" height="900" loading="lazy"><h3>Less to read</h3><p>One question, big buttons. The details wait behind “Why we ask”.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="age">
+    <div class="container ageview">
+      <div class="sh rv">
+        <h2>Places matched to your age</h2>
+        <p>Many youth services end at 25, and some can’t take minors. So the app asks early. Here is one shelter at 19 and under 18.</p>
+      </div>
+      <div class="duo">
+        <figure class="rv"><figcaption><b>Age 19</b><span>It’s for your age, so you can call or go.</span></figcaption><div class="ph"><img src="images/stb/place.jpg" alt="Covenant House California as a 19-year-old sees it" width="720" height="1565" loading="lazy"></div></figure>
+        <figure class="rv"><figcaption><b>Under 18</b><span>It warns you before you make the trip.</span></figcaption><div class="ph"><img src="images/stb/minor-places.jpg" alt="The same shelter for someone under 18, with a warning that it may not be for you" width="720" height="1565" loading="lazy"></div></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="id">
+    <div class="container split">
+      <div class="one rv"><div class="ph "><img src="images/stb/idsteps.jpg" alt="The free California ID checklist in the app" width="720" height="1565" loading="lazy"></div></div>
+      <div>
+        <div class="sh rv">
+          <h2>Getting an ID, in order</h2>
+          <p>A lease, a benefits card and many offices all ask for one. Each paper here helps you get the next.</p>
+        </div>
+        <ol class="idsteps rv">
+          <li><div><b>Proof you’re homeless</b><span>Form DL 933. The app lists who can sign it.</span></div></li>
+          <li><div><b>Birth certificate</b></div></li>
+          <li><div><b>Free California ID</b><span>At the DMV, with nearby offices shown.</span></div></li>
+          <li><div><b>Social Security card</b></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="safe">
+    <div class="container split">
+      <div>
+        <div class="sh rv">
+          <h2>Private, and quick to hide</h2>
+          <p>Someone else may be looking at the screen. Turn on quick exit, tap Hide, and the app turns into a calculator.</p>
+        </div>
+        <dl class="care rv">
+          <div><dt>No sign-up</dt><dd>Answers and papers stay encrypted on the phone. Backing up to iCloud is a choice.</dd></div>
+          <div><dt>A person to talk to</dt><dd>The Talk button reaches 911, 988 and 211 from the main screens.</dd></div>
+        </dl>
+      </div>
+      <div class="pair rv"><div class="ph "><img src="images/stb/hide.jpg" alt="The Learn screen with the red Hide button" width="720" height="1565" loading="lazy"></div><div class="ph "><img src="images/stb/calc.jpg" alt="The same app disguised as a calculator" width="720" height="1565" loading="lazy"></div></div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="end-card">
+      <p class="quote rv">We’re here to guide and inform youth in need.</p>
+      <p>Step to Base is in private testing on iPhone. Before release, all 49 places get a call to check the facts.</p>
+    </div>
+    <div class="next">
+      <a href="index.html#work"><span class="label">Back</span><b>All work</b></a>
+      <a class="fwd" href="nugget-log.html"><span class="label">Next project</span><b>Nugget Log</b></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="contact">
+  <div class="container">
+    <h2>Work with us</h2>
+    <a class="mail" href="mailto:hello@expressedintent.com">hello@expressedintent.com</a>
+    <p class="where">Bay Area, California</p>
+    <div class="base">
+      <a href="#top">Back to the top</a>
+      <span>© <span id="yr">2026</span> Expressed Intent, a Side Table LLC company. Bay Area, CA.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
+  els.forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
