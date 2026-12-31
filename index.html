@@ -159,7 +159,7 @@ section{padding-block:var(--section-gap-s)}
 .hs-track:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
 .hs-card{flex:none;width:clamp(288px,min(36vw,calc((100svh - 520px) * 1.25)),560px);scroll-snap-align:start;display:grid;gap:var(--space-lg);align-content:start}
 .hs-card .pic-web,.hs-card .pic-app{aspect-ratio:5 / 4}
-.pic-web{background:var(--color-paper-2)}
+.pic-web{display:block;background:var(--color-paper-2)}
 .pic-web img{width:100%;height:100%;object-fit:cover;object-position:top}
 .pic-app{display:block;background:var(--color-paper-2)}
 .pic-app img{position:absolute;top:var(--space-md);left:50%;height:calc(100% - 2 * var(--space-md));width:auto;max-width:none;transform:translateX(-50%);border-radius:18px;box-shadow:var(--shadow-sheet)}
@@ -416,8 +416,8 @@ section{padding-block:var(--section-gap-s)}
   .hs.is-fly .hs-title{align-items:center}
   .hs.is-fly .links{justify-content:center}
   /* the two websites: large shots that run off the screen, Side Table to the left, Ashlar Lane to the right */
-  .hs.is-fly .hs-card:nth-child(4) .pic-web{width:108vw;max-width:none;translate:-4.5vw 0}
-  .hs.is-fly .hs-card:nth-child(5) .pic-web{width:150vw;max-width:none;translate:27.5vw 0}
+  .hs.is-fly .hs-card:nth-child(5) .pic-web{width:108vw;max-width:none;translate:-4.5vw 0}
+  .hs.is-fly .hs-card:nth-child(6) .pic-web{width:150vw;max-width:none;translate:27.5vw 0}
   .hs.is-fly .hs-body .quote{font-size:var(--text-sm)}
   .hs.is-fly .hs-icon{width:88px;left:calc(50% - var(--app-h) * 640 / 1391 / 2);translate:-45% -22%}
 }
@@ -463,6 +463,7 @@ section{padding-block:var(--section-gap-s)}
               <li><a href="nugget-log.html"><b>Nugget Log</b><span>Log the little moments, together</span></a></li>
               <li><a href="map-the-reel.html"><b>Map the Reel</b><span>Saved reels, turned into places</span></a></li>
               <li><a href="step-to-base.html"><b>Step to Base</b><span>The way to housing, ages 18 to 24</span></a></li>
+              <li><a href="doorpost.html"><b>Doorpost</b><span>Rent, repairs and rules in one place</span></a></li>
             </ul>
           </li>
           <li><a href="#services">Services</a></li>
@@ -546,6 +547,15 @@ section{padding-block:var(--section-gap-s)}
             <p class="quote">“The way to housing, for young people ages 18 to 24.”</p>
             <p class="tags">Product, SwiftUI, 3D map, in private testing</p>
             <p class="links"><a class="btn btn--sm" href="step-to-base.html">Details</a></p>
+          </div>
+        </article>
+        <article class="hs-card">
+          <a href="doorpost.html" class="pic-web crop" data-cursor="View" aria-label="Doorpost project details"><img src="images/doorpost/dashboard-rent.jpg" alt="Doorpost’s private landlord dashboard on macOS" width="2880" height="1800" loading="lazy"></a>
+          <div class="hs-body">
+            <div class="hs-title"><h3><a href="doorpost.html">Doorpost</a></h3></div>
+            <p class="quote">“Keep the rent, repairs and rules straight.”</p>
+            <p class="tags">Product, React, on-device AI, private Mac app</p>
+            <p class="links"><a class="btn btn--sm" href="doorpost.html">Details</a></p>
           </div>
         </article>
         <article class="hs-card">
