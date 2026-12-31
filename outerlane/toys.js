@@ -6,7 +6,8 @@ export const T = (x, y, z) => [1, 0, 0, 0, 1, 0, 0, 0, 1, x, y, z], SC = s => [s
 export const RX = t => { const c = Math.cos(t), s = Math.sin(t); return [1, 0, 0, 0, c, s, 0, -s, c, 0, 0, 0]; }, RY = t => { const c = Math.cos(t), s = Math.sin(t); return [c, 0, -s, 0, 1, 0, s, 0, c, 0, 0, 0]; }, RZ = t => { const c = Math.cos(t), s = Math.sin(t); return [c, s, 0, -s, c, 0, 0, 0, 1, 0, 0, 0]; };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const GLAZE = 0, CLAY = 1, DIP = 2, GLOW = 3, GOLD = 4, SIGN = 5, WATER = 6;
-const cl = { milk: '#f6ecd2', orange: '#d4502a', cobalt: '#2f5d86', celadon: '#a9c39a', butter: '#e9bd4c', pink: '#dd8a86', clay: '#a5683f', ox: '#8e3029', jade: '#4c7a3c', moss: '#7f9636', sea: '#3f86a0', ink: '#2a2630', lilac: '#9a86a8', sky: '#8fb4bd', tan: '#d6ab72', gold: '#c99a3c', grey: '#b9b3a2', coral: '#dd6f4a' };
+// storybook pastels: powder pink, robin's egg, butter, mint, with oxblood and mustard for weight
+const cl = { milk: '#fbf0df', orange: '#e0644f', cobalt: '#3b7f8c', celadon: '#aad6c0', butter: '#f4c95d', pink: '#f3aeb0', clay: '#b97850', ox: '#93303f', jade: '#5c9c7e', moss: '#a9bd78', sea: '#7cc6c8', ink: '#33262f', lilac: '#bda3c9', sky: '#a5d3dc', tan: '#e8c295', gold: '#d9a23c', grey: '#dccabb', coral: '#ee9076' };
 
 // Kit collects solids; `at` nests transforms
 export class Kit {
@@ -68,7 +69,7 @@ function lombard(k) {
 }
 export const RAMP = .27, rail = x => 3.7 + x * Math.tan(RAMP);
 function hill(k) {
-  base(k, 'butter', 'tan'); k.put(0, 'grey', mul(T(0, 1.2, 1.95), RZ(RAMP)), [13.2, 2.4, 3.25], .5, { m: GLAZE }); for (let i = 0; i < 10; i++) k.box(i % 2 ? 'tan' : 'milk', 4.3 + i * .58, -.2, 5.75, .62, 4.9 - i * .5, 1.35, .08); k.box('clay', 6.6, -.4, 1.4, 12, 3.4, 5.2, .5, { m: CLAY }); for (const z of [.7, 2.1]) k.rod('gold', [-12, rail(-12) + .02, z], [12, rail(12) + .02, z], .09, { m: GOLD });
+  base(k, 'butter', 'tan'); k.put(0, 'grey', mul(T(0, 1.2, 1.95), RZ(RAMP)), [13.2, 2.4, 3.25], .5, { m: GLAZE }); for (let i = 0; i < 10; i++) k.box(i % 2 ? 'tan' : 'milk', 4.3 + i * .58, -.2, 5.75, .62, 4.9 - i * .5, 1.35 + (i % 2) * .04, .08); k.box('clay', 6.6, -.4, 1.4, 12, 3.4, 5.2, .5, { m: CLAY }); for (const z of [.7, 2.1]) k.rod('gold', [-12, rail(-12) + .02, z], [12, rail(12) + .02, z], .09, { m: GOLD });
   ['pink', 'celadon', 'butter', 'sky', 'coral', 'lilac'].forEach((c, i) => { const x = -10 + i * 4, y = Math.max(0, rail(x) - 1.6); k.at(T(x, y, -4.2), () => { block(k, c, 0, 0, 3.5, 7 + (i % 2) * 1.5, 4); k.box(c, -.85, 1.7, 2.1, 1.3, 3.6, .8, .25); pane(k, -.85, 2, 2.5, .7, 1.1); pane(k, -.85, 3.7, 2.5, .7, 1.1); k.box('ox', 1, .2, 2, .8, 1.9, .3, .15); }); k.box('clay', x, -.4, -4.2, 3.6, y + .7, 4.2, .2, { m: CLAY }); });
   tree(k, -12.5, 0, 6, 1.2); k.cyl('ink', -14.2, 0, 2.4, .14, 4.4, .1); k.ball('butter', -14.2, 4.7, 2.4, .5, .5, .5, { m: GLOW });
 }
@@ -79,11 +80,28 @@ function downtown(k) {
   k.at(T(-4.6, 0, 2.8), () => { for (const x of [-4.4, -1.7, 1.7, 4.4]) { k.box('milk', x, 0, 0, .8, x * x > 9 ? 4.2 : 5.6, .9, .16, { m: DIP }); k.box('grey', x, 0, 0, 1.2, .7, 1.4, .2); } const roof = (x, y, w) => { k.box('ox', x, y - .5, 0, w - .5, .7, 1.1, .15); k.box('gold', x, y - .32, .52, w - .9, .24, .16, .08, { m: GOLD }); k.box('jade', x, y + .1, 0, w + .9, .95, 2.7, .3, { tp: .72 }); for (let i = 0; i < Math.round(w * 1.5); i++) k.rod('jade', [x - w / 2 + .1 + i / 1.5, y + .32, 1.36], [x - w / 2 * .75 + i / 1.5 * .77 + .1, y + 1, .98], .12); for (const s of [-1, 1]) { k.line('jade', .22, [[x + s * w * .42, y + .3, 1.15], [x + s * (w * .5 + .4), y + .35, 1.3], [x + s * (w * .5 + .85), y + .9, 1.4]]); k.ball('gold', x + s * (w * .5 + .9), y + 1.05, 1.4, .17, .17, .17, { m: GOLD }); } k.rod('gold', [x - w * .34, y + 1.1, 0], [x + w * .34, y + 1.1, 0], .15, { m: GOLD }); }; roof(-3.1, 4.5, 3.1); roof(3.1, 4.5, 3.1); roof(0, 6.1, 4.2); k.box('cobalt', 0, 4.6, .3, 2.5, .8, .4, .12); for (let i = 0; i < 4; i++) k.ball('gold', -.8 + i * .53, 5, .52, .15, .15, .06, { m: GOLD }); const d = []; for (let i = 0; i <= 10; i++) d.push([-1.3 + i * .26, 7.75 + Math.sin(i * 1.15) * .24, 0]); k.line('coral', .2, d); k.ball('coral', 1.55, 8, 0, .36, .3, .3); });
   k.box('milk', 4, -.06, 6.2, .9, .14, 3, .06); k.box('milk', 5.7, -.06, 6.2, .9, .14, 3, .06); k.box('milk', 7.4, -.06, 6.2, .9, .14, 3, .06);
 }
+export const PICNIC = { x: -3, z: 8.2, w: 5.4, d: 3.2 }; // half sizes of the blanket
+function picnic(k) {
+  const { w, d } = PICNIC, n = 9; k.box('milk', 0, -.02, 0, w * 2, .12, d * 2, .05); // striped blanket with a fringe
+  for (let i = 0; i < n; i++) if (i % 2 === 0) k.box('pink', -w + (i + .5) * 2 * w / n, .03, 0, 2 * w / n, .1, d * 2 + .03, .04);
+  for (let i = 0; i < 30; i++) for (const s of [-1, 1]) k.box('milk', -w + .2 + i * (2 * w - .4) / 29, -.02, s * (d + .16), .13, .07, .4, .03);
+  const plate = (x, z, c, f) => k.at(T(x, .13, z), () => { k.cyl('milk', 0, 0, 0, .62, .1, .05); k.cyl(c, 0, .06, 0, .44, .07, .03); f?.(); });
+  // pink cake on a stand, one slice gone
+  k.at(T(.1, .13, .75), () => { k.cyl('sky', 0, 0, 0, .5, .12, .05); k.cyl('sky', 0, .1, 0, .13, .5, .05); k.cyl('sky', 0, .55, 0, .98, .12, .05); k.cyl('pink', 0, .66, 0, .8, .5, .12); k.cyl('milk', 0, .84, 0, .82, .1, .05); k.cyl('pink', 0, 1.1, 0, .58, .42, .12); k.cyl('milk', 0, 1.45, 0, .6, .1, .05); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; k.ball('milk', Math.cos(a) * .7, 1.2, Math.sin(a) * .7, .11); } k.ball('ox', 0, 1.68, 0, .17); });
+  // pastry box tied with ribbon
+  k.at(mul(T(2.05, .13, 1.75), RY(-.35)), () => { k.box('pink', 0, 0, 0, 1.3, .75, 1, .05); k.box('cobalt', 0, .01, 0, .13, .77, 1.03, .02); k.box('cobalt', 0, .01, 0, 1.33, .77, .13, .02); for (const s of [-1, 1]) k.put(0, 'cobalt', mul(T(s * .2, .87, 0), RZ(s * .5)), [.22, .07, .1], .05); });
+  plate(-1.55, 1.75, 'butter', () => { for (const [x, z, r] of [[-.12, .05, .4], [.2, -.1, -.5]]) k.put(0, 'tan', mul(T(x, .24, z), RY(r)), [.27, .13, .2], .06); k.box('jade', -.1, .22, .05, .5, .05, .36, .02); });
+  plate(.45, 2.35, 'celadon', () => { for (let i = 0; i < 6; i++) k.ball('ox', Math.cos(i) * .2, .2 + (i % 2) * .12, Math.sin(i) * .2, .13); });
+  plate(-2.9, 1.15, 'sky', () => { for (const s of [0, 1]) k.at(mul(T(-.1 + s * .25, .12, 0), RY(.4 + s)), () => { k.cyl('jade', 0, 0, 0, .34, .09, .03, { rz: .2 }); k.cyl('coral', 0, .08, 0, .29, .1, .03, { rz: .16 }); }); });
+  // bread, cheese, lemonade and glasses
+  k.put(0, 'tan', mul(T(-.55, .3, 2.72), mul(RY(1.4), RX(0))), [.17, .15, .95], .14); for (let i = 0; i < 4; i++) k.put(0, 'milk', mul(T(-1.15 + i * .4, .45, 2.72 + i * .02), RY(.5)), [.05, .02, .13], .02);
+  k.put(0, 'butter', mul(T(1.35, .32, .8), RY(.6)), [.36, .19, .26], .04); k.cyl('sky', -1.05, .13, .6, .27, .85, .1, { m: GLOW }); k.cyl('sky', -1.05, .95, .6, .11, .42, .05); k.cyl('ox', -1.05, 1.33, .6, .13, .14, .04); for (const [x, z] of [[-2.05, .55], [1.35, 2.35], [-2.35, 2.35]]) { k.cyl('butter', x, .13, z, .17, .4, .05, { tp: 1.2 }); k.rod('ox', [x, .4, z], [x + .12, .85, z], .025); }
+}
 function dolores(k) {
   base(k, 'pink', 'moss'); k.ball('jade', 3.4, -.6, -7.4, 8, 6.4, 5.4); k.ball('moss', -6, -.6, -7.6, 6.6, 4.2, 5);
   k.at(T(3.4, 5.4, -7.4), () => { for (let a = 0; a < 3; a++) { const q = a * 2.0944 + .52, c = Math.cos(q), s = Math.sin(q), R = [1.75, 1.05, .82, 1.05], P = R.map((r, i) => [c * r, i * 2.9, s * r]); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const u = P[i].map((v, n) => v + (P[i + 1][n] - v) * j / 2), v = P[i].map((w, n) => w + (P[i + 1][n] - w) * (j + 1) / 2); k.rod((i * 2 + j) % 2 ? 'milk' : 'orange', u, v, .2); } k.rod('milk', P[3], [P[3][0], 11.6, P[3][2]], .1); k.ball('orange', P[3][0], 11.8, P[3][2], .2, .2, .2, { m: GLOW }); const b = (a + 1) * 2.0944 + .52; for (const [i, y] of [[1, 2.9], [2, 5.8], [3, 8.7]]) k.rod('orange', P[i], [Math.cos(b) * R[i], y, Math.sin(b) * R[i]], .16); } });
-  k.at(T(8.8, 0, -1.6), () => { k.box('milk', 0, 0, 0, 5.4, 5, 5, .3, { m: DIP }); k.put(0, 'coral', mul(T(0, 4.7, .05), RZ(.7854)), [1.95, 1.95, 2.45], .2); for (const x of [-2.7, 2.7]) { k.box('milk', x, 0, 1.4, 1.7, 7.4, 1.9, .25, { m: DIP }); k.ball('coral', x, 7.5, 1.4, .95, 1, .95); k.rod('gold', [x, 8.4, 1.4], [x, 9.3, 1.4], .07, { m: GOLD }); k.rod('gold', [x - .25, 9, 1.4], [x + .25, 9, 1.4], .07, { m: GOLD }); pane(k, x, 5.2, 2.35, .6, 1.2); } k.box('clay', 0, 0, 2.5, 1.5, 2.6, .3, .3, { m: CLAY }); k.ball('cobalt', 0, 4.5, 2.5, .55, .55, .14, { m: GLOW }); });
-  ['butter', 'sky', 'coral', 'celadon', 'lilac'].forEach((c, i) => block(k, c, -11.4 + i * 2.7, -3.4 - (i % 2) * .5, 2.4, 4 + (i * 7 % 3) * .8, 3)); palm(k, -8.4, 0, 1.2, 6.6); palm(k, 3.4, 0, .6, 5.2); palm(k, -12.4, 0, 3.6, 4.8); palm(k, 12.6, 0, 4, 5.6); k.put(0, 'butter', mul(T(-3, .1, 7.4), RY(-.2)), [2.7, .08, 1.7], .07); k.line('tan', .5, [[1.4, -.38, 13.6], [2, -.38, 9.6], [4.6, -.38, 6], [5, -.38, 2.4]]);
+  k.at(T(8.8, 0, -1.6), () => { k.box('milk', 0, 0, 0, 5.4, 5, 5, .3, { m: DIP }); k.put(0, 'coral', mul(T(0, 4.7, .05), RZ(.7854)), [1.95, 1.95, 2.36], .2); for (const x of [-2.7, 2.7]) { k.box('milk', x, 0, 1.4, 1.7, 7.4, 1.9, .25, { m: DIP }); k.ball('coral', x, 7.5, 1.4, .95, 1, .95); k.rod('gold', [x, 8.4, 1.4], [x, 9.3, 1.4], .07, { m: GOLD }); k.rod('gold', [x - .25, 9, 1.4], [x + .25, 9, 1.4], .07, { m: GOLD }); pane(k, x, 5.2, 2.35, .6, 1.2); } k.box('clay', 0, 0, 2.5, 1.5, 2.6, .3, .3, { m: CLAY }); k.ball('cobalt', 0, 4.5, 2.5, .55, .55, .14, { m: GLOW }); });
+  ['butter', 'sky', 'coral', 'celadon', 'lilac'].forEach((c, i) => block(k, c, -11.4 + i * 2.7, -3.4 - (i % 2) * .5, 2.4, 4 + (i * 7 % 3) * .8, 3)); palm(k, -8.4, 0, 1.2, 6.6); palm(k, 3.4, 0, .6, 5.2); palm(k, -12.4, 0, 3.6, 4.8); palm(k, 12.6, 0, 4, 5.6); k.at(T(PICNIC.x, 0, PICNIC.z), () => picnic(k)); k.line('tan', .5, [[4.4, -.38, 13.2], [4.3, -.38, 9.6], [5, -.38, 6], [5, -.38, 2.4]]);
 }
 function ferry(k) {
   base(k, 'cobalt', 'grey'); k.cyl('sea', 0, -.5, -9, 14, .7, .3, { m: WATER, rz: 5 });
@@ -92,7 +110,7 @@ function ferry(k) {
   palm(k, -8.6, 0, 2.6, 4.6); palm(k, -4.6, 0, 2.4, 4.2); palm(k, 4.8, 0, 2.4, 4.4); palm(k, 9, 0, 2.6, 4.8);
   for (const x of [-9.5, 9.5]) { k.box('grey', x, -.3, -9.6, .5, 9.6, .5, .15); k.box('grey', x, -.3, -11, .5, 9.6, .5, .15); for (const y of [3, 5.6, 8.4]) k.rod('grey', [x, y, -9.6], [x, y, -11], .16); } k.box('grey', 0, 3.6, -10.3, 27, .4, 1.9, .16); for (const [a, b, s] of [[-9.5, 9.5, 4.4]]) { const p = []; for (let i = 0; i <= 14; i++) { const t = i / 14; p.push([a + (b - a) * t, 9.2 - s * 4 * t * (1 - t), -9.6]); } k.line('milk', .09, p); p.forEach(q => k.ball('butter', q[0], q[1] + .12, q[2], .14, .14, .14, { m: GLOW })); }
 }
-export const PLACES = [gate, palace, ladies, lombard, hill, downtown, dolores, ferry];
+export const PLACES = [gate, palace, ladies, lombard, hill, dolores, downtown, ferry];
 
 const S = ['#8f5638', '#f0bd96', '#5e3829', '#cf9266', '#f7d3b4', '#ad6d48'], F = (p, x, z, s, walk, o) => ({ p, x, z, s, walk, o });
 export const PEOPLE = [
@@ -129,6 +147,7 @@ export const THINGS = {
   coyoteLeg: kit(k => { k.rod('#b77b45', [0, 0, 0], [0, -.75, -.06], .17); k.rod('#4b3f37', [0, -.75, -.06], [0, -1.62, .03], .085); k.box('#4b3f37', 0, -1.76, .1, .2, .14, .34, .05); }),
   brush: kit(k => { for (let r = 0; r < 7; r++) for (let q = 0; q < 6; q++) { const a = q * 1.047 + r * .5, R = [.12, .24, .33, .37, .34, .25, .1][r]; k.put(0, r > 4 ? '#efe0bd' : q % 3 ? '#b77b45' : '#6f6254', mul(T(Math.sin(a) * R, Math.cos(a) * R, -.15 - r * .33), mul(RZ(-a), RX(.12))), [.2, .05, .32], .03); } }),
   seal: kit(k => { k.ball('#6b5563', 0, .55, -.3, .72, .6, 1.5); k.ball('#6b5563', 0, 1.15, .75, .55, .95, .6); k.ball('#6b5563', 0, 1.95, .95, .5, .46, .52); k.ball('tan', 0, 1.82, 1.4, .27, .2, .2); k.ball('ink', 0, 1.93, 1.57, .1, .07, .07); for (const s of [-1, 1]) { k.ball('ink', s * .24, 2.08, 1.34, .085, .11, .06); k.ball('#6b5563', s * .8, .3, .6, .55, .12, .3); k.ball('#6b5563', s * .35, .35, -1.75, .3, .1, .4); } }),
+  snack0: kit(k => { for (const y of [0, .2]) k.put(0, 'tan', T(0, y, 0), [.3, .07, .24], .05); k.put(0, 'jade', T(0, .1, 0), [.33, .04, .27], .03); }), snack1: kit(k => { k.put(0, 'jade', T(0, 0, 0), [.36, .07, .14], .05); k.put(0, 'coral', T(0, .19, 0), [.3, .15, .11], .05, { tp: .5 }); }), snack2: kit(k => { k.put(0, 'pink', T(0, .08, 0), [.24, .2, .3], .06); k.put(0, 'milk', T(0, .3, 0), [.25, .05, .31], .04); k.ball('ox', 0, .42, 0, .09); }),
   lantern: kit(k => { k.ball('orange', 0, -.7, 0, .52, .6, .52, { m: GLOW }); k.cyl('gold', 0, -.22, 0, .26, .16, .06, { m: GOLD }); k.cyl('gold', 0, -1.36, 0, .24, .16, .06, { m: GOLD }); k.rod('gold', [0, -1.4, 0], [0, -1.85, 0], .05, { m: GOLD }); }),
   hand: kit(k => k.rod('ink', [0, 0, 0], [0, .72, 0], .06)), hand2: kit(k => k.rod('ink', [0, 0, 0], [0, .46, 0], .075))
 };
@@ -137,8 +156,8 @@ const arc = (x, y, rx, ry, a, b, n = 9) => { const o = []; for (let i = 0; i <= 
 const GL = { O: [1.14, [arc(.57, .74, .57, .74, 0, 2, 18)]], u: [.78, [[...ST([0, .98]), ...arc(.36, .4, .36, .4, 1, 2, 9), ...ST([.72, .98])], ST([.72, .5], [.76, 0])]], t: [.6, [[...ST([.24, 1.42]), ...arc(.52, .3, .28, .3, 1, 1.62, 6)], ST([0, .98], [.58, .98])]], e: [.82, [[...ST([.05, .52], [.78, .52]), ...arc(.41, .5, .4, .5, 0, 1.75, 14)]]], r: [.5, [ST([0, .98], [0, 0]), arc(.36, .58, .36, .4, 1, .38, 6)]], l: [.16, [ST([.06, 1.5], [.06, 0])]], a: [.82, [arc(.39, .49, .39, .49, 0, 2, 14), ST([.78, .98], [.8, 0])]], n: [.76, [ST([0, .98], [0, 0]), [...arc(.36, .6, .36, .38, 1, 0, 8), ...ST([.72, 0])]]] };
 const LC = ['ox', 'cobalt', 'jade', 'orange', 'cobalt', 'ox', 'jade', 'cobalt', 'orange'];
 // folded card strip between two points in the letter's plane
-const strip = (k, c, p) => { for (let i = 0; i < p.length - 1; i++) { const [a, b] = [p[i], p[i + 1]], x = b[0] - a[0], y = b[1] - a[1], L = Math.hypot(x, y); k.put(0, c, mul(T((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (i % 2) * .035), RZ(Math.atan2(-x, y))), [.18, L / 2 + .085, .1], .03, { m: SIGN }); } };
-export const WORD = []; { let x = 0; [...'Outerlane'].forEach((c, i) => { const [w, s] = GL[c]; WORD.push({ x: x + w / 2, l: kit(k => k.at(T(-w / 2, 0, 0), () => s.forEach(p => strip(k, LC[i], p)))) }); x += w + .47; }); WORD.width = x - .47; }
+const strip = (k, c, p, z = 0) => { for (let i = 0; i < p.length - 1; i++) { const [a, b] = [p[i], p[i + 1]], x = b[0] - a[0], y = b[1] - a[1], L = Math.hypot(x, y); k.put(0, c, mul(T((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (i % 2) * .035 + z), RZ(Math.atan2(-x, y))), [.18, L / 2 + .085, .1], .03, { m: SIGN }); } };
+export const WORD = []; { let x = 0; [...'Outerlane'].forEach((c, i) => { const [w, s] = GL[c]; WORD.push({ x: x + w / 2, l: kit(k => k.at(T(-w / 2, 0, 0), () => s.forEach((p, n) => strip(k, LC[i], p, n * .017)))) }); x += w + .47; }); WORD.width = x - .47; }
 
 // Still lifes for the project cards
 export const ART = [

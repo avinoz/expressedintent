@@ -1,5 +1,5 @@
-import { createScene, createTurntable } from './scene.js';
-import { createSound } from './sound.js';
+import { createScene, createTurntable } from './scene.js?v=2';
+import { createSound } from './sound.js?v=2';
 const $ = s => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Sample projects. Replace the text and art with real work.
@@ -18,8 +18,9 @@ $('#menuBtn').onclick = () => $('#menu').showModal();
 const stops = [['gate', 'Golden Gate'], ['alamo', 'Alamo Square'], ['services', 'Lombard St'], ['work', 'Cable cars'], ['method', 'Dolores Park'], ['ferry', 'Ferry']];
 const links = stops.map(([id, n]) => { const a = document.createElement('a'); a.href = '#' + id; a.textContent = n; a.setAttribute('aria-label', n); $('.route').append(a); return a; });
 let max = 1, at = [];
-const centre = id => { const e = document.getElementById(id); return e.classList.contains('stop') ? e.offsetTop + (e.offsetHeight - innerHeight) / 2 : e.offsetTop; };
-function measure() { max = Math.max(1, root.scrollHeight - innerHeight); at = stops.map(([id], i) => i === stops.length - 1 ? 1 : Math.min(1, centre(id) / max)); }
+const centre = id => { const e = document.getElementById(id); return e.classList.contains('stop') ? e.offsetTop + (e.offsetHeight - cover()) / 2 : e.offsetTop; };
+const cover = () => $('#world').clientHeight || innerHeight; // full screen height, the same whether or not a phone's address bar is showing
+function measure() { max = Math.max(1, root.scrollHeight - cover()); at = stops.map(([id], i) => i === stops.length - 1 ? 1 : Math.min(1, centre(id) / max)); }
 // stops are evenly spaced on the bar, so map scroll progress between them
 const PLACE = [0, 2, 3, 4, 6, 7]; // which illustrated place each stop lands on
 const placeAt = v => { const b = onBar(v) * 5, i = Math.min(4, Math.floor(b)); return PLACE[i] + (PLACE[i + 1] - PLACE[i]) * (b - i); };
@@ -55,9 +56,10 @@ if (!world) root.classList.add('nogl');
 let p = scrollY / max, tod = 0, mx = 0, my = 0, tx = 0, ty = 0, last = 0, clock = 0, light = null;
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } });
 // If frames are slow, try a lower resolution once. Keep it only if it really helps.
+const calmScreen = matchMedia('(pointer: coarse)').matches; // phones keep one resolution, since switching it shows as a flash
 let sum = 0, seen = 0, before = 0, settled = false;
 function tune(gap) {
-  if (settled || !world || gap > 200 || document.visibilityState !== 'visible') return;
+  if (settled || !world || calmScreen || gap > 200 || document.visibilityState !== 'visible') return;
   if (++seen > 40) sum += gap; if (seen < 130) return;
   const avg = sum / 90; sum = seen = 0;
   if (!before) { if (avg > 24) { before = avg; world.quality(.7); } else settled = true; }
@@ -69,7 +71,7 @@ function frame(now) {
   const goal = Math.min(1, Math.max(0, scrollY / max)), e = calm.matches ? 1 : 1 - Math.exp(-dt * 5);
   p += (goal - p) * e; const want = todPick === 'auto' ? Math.min(1, Math.max(0, (placeAt(p) - 5) / 2)) : +todPick; tod += (want - tod) * (calm.matches ? 1 : 1 - Math.exp(-dt * 3.5));
   if (!calm.matches) { clock += dt; mx += (tx - mx) * e * .5; my += (ty - my) * e * .5; }
-  const lt = tod > .62; if (lt !== light) { light = lt; root.style.setProperty('--ink', lt ? '#fbf4df' : '#2b2a20'); root.style.setProperty('--ink2', lt ? '#ff9a6b' : '#a92f1c'); }
+  const lt = tod > .62; if (lt !== light) { light = lt; root.style.setProperty('--ink', lt ? '#fbf4df' : '#40222e'); root.style.setProperty('--ink2', lt ? '#f7bd5a' : '#93303f'); }
   document.body.classList.toggle('past', scrollY > innerHeight * .6 || document.body.classList.contains('viewing'));
   const b = onBar(p); $('#fill').style.transform = `scaleY(${b})`; $('#dot').style.top = b * 100 + '%';
   let cur = 0; at.forEach((q, i) => { if (goal >= q - .03) cur = i; }); links.forEach((a, i) => i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
