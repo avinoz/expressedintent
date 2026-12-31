@@ -1,5 +1,5 @@
-import { createScene, createTurntable } from './scene.js?v=2';
-import { createSound } from './sound.js?v=2';
+import { createScene, createTurntable } from './scene.js?v=3';
+import { createSound } from './sound.js?v=3';
 const $ = s => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Sample projects. Replace the text and art with real work.
@@ -15,14 +15,18 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e =
 $('#menuBtn').onclick = () => $('#menu').showModal();
 
 // Route bar
-const stops = [['gate', 'Golden Gate'], ['alamo', 'Alamo Square'], ['services', 'Lombard St'], ['work', 'Cable cars'], ['method', 'Dolores Park'], ['ferry', 'Ferry']];
-const links = stops.map(([id, n]) => { const a = document.createElement('a'); a.href = '#' + id; a.textContent = n; a.setAttribute('aria-label', n); $('.route').append(a); return a; });
+const stops = [['gate', 'Golden Gate', 'Start here'], ['intro', 'Ferry Building', 'Who we are'], ['services', 'Alamo Square', 'What we take on'], ['work', 'Lombard St', 'Work from around town'], ['method', 'Cable cars', 'How a job runs'], ['contact', 'Dolores Park', 'Write to us']];
+const tip = $('.tip'); let tipOff = 0;
+const links = stops.map(([id, n, what]) => { const a = document.createElement('a'); a.href = '#' + id; a.textContent = n; a.setAttribute('aria-label', `${n}: ${what}`); $('.route').append(a);
+  const show = () => { const r = a.getBoundingClientRect(); tip.innerHTML = `<b>${n}</b>${what}`; tip.style.top = r.top + r.height / 2 + 'px'; tip.style.right = innerWidth - $('.route').getBoundingClientRect().left + 10 + 'px'; tip.classList.add('on'); clearTimeout(tipOff); }, hide = () => tip.classList.remove('on');
+  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); }); a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); }); a.addEventListener('focus', () => { if (a.matches(':focus-visible')) show(); }); a.addEventListener('blur', hide);
+  a.addEventListener('click', () => { show(); tipOff = setTimeout(hide, 1800); }); return a; }); // touch has no hover, so a tap names the place while you travel
 let max = 1, at = [];
 const centre = id => { const e = document.getElementById(id); return e.classList.contains('stop') ? e.offsetTop + (e.offsetHeight - cover()) / 2 : e.offsetTop; };
 const cover = () => $('#world').clientHeight || innerHeight; // full screen height, the same whether or not a phone's address bar is showing
 function measure() { max = Math.max(1, root.scrollHeight - cover()); at = stops.map(([id], i) => i === stops.length - 1 ? 1 : Math.min(1, centre(id) / max)); }
 // stops are evenly spaced on the bar, so map scroll progress between them
-const PLACE = [0, 2, 3, 4, 6, 7]; // which illustrated place each stop lands on
+const PLACE = [0, 1, 2, 3, 4, 6]; // where on the trip each stop lands
 const placeAt = v => { const b = onBar(v) * 5, i = Math.min(4, Math.floor(b)); return PLACE[i] + (PLACE[i + 1] - PLACE[i]) * (b - i); };
 const onBar = v => { let i = 0; while (i < at.length - 2 && v > at[i + 1]) i++; return (i + Math.min(1, Math.max(0, (v - at[i]) / (at[i + 1] - at[i] || 1)))) / (at.length - 1); };
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.hash.slice(1), i = stops.findIndex(s => s[0] === id); if (i < 0) return;
@@ -69,7 +73,7 @@ function frame(now) {
   tune(now - last);
   const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
   const goal = Math.min(1, Math.max(0, scrollY / max)), e = calm.matches ? 1 : 1 - Math.exp(-dt * 5);
-  p += (goal - p) * e; const want = todPick === 'auto' ? Math.min(1, Math.max(0, (placeAt(p) - 5) / 2)) : +todPick; tod += (want - tod) * (calm.matches ? 1 : 1 - Math.exp(-dt * 3.5));
+  p += (goal - p) * e; const want = todPick === 'auto' ? Math.min(1, Math.max(0, (placeAt(p) - 4.6) / 1.4)) * .4 : +todPick; tod += (want - tod) * (calm.matches ? 1 : 1 - Math.exp(-dt * 3.5));
   if (!calm.matches) { clock += dt; mx += (tx - mx) * e * .5; my += (ty - my) * e * .5; }
   const lt = tod > .62; if (lt !== light) { light = lt; root.style.setProperty('--ink', lt ? '#fbf4df' : '#40222e'); root.style.setProperty('--ink2', lt ? '#f7bd5a' : '#93303f'); }
   document.body.classList.toggle('past', scrollY > innerHeight * .6 || document.body.classList.contains('viewing'));

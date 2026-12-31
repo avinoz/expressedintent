@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Outerlane, a San Francisco design studio</title>
-<meta name="description" content="Outerlane designs identities, websites and moving pictures. Scroll across a handmade paper San Francisco, from the Golden Gate to the Ferry Building.">
+<meta name="description" content="Outerlane designs identities, websites and moving pictures. Scroll across a handmade paper San Francisco, from the Golden Gate to a picnic in Dolores Park.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6672'/%3E%3Cpath d='M9 27 14 5h4l5 22h-5l-2-12-2 12z' fill='%23f3aeb0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -16,7 +16,7 @@
 
 <header>
   <a class="mark" href="#gate">Outerlane</a>
-  <div class="bar"><nav aria-label="Main"><a href="#services">Services</a><a href="#work">Work</a><a href="#method">Method</a><a href="#ferry">Contact</a></nav>
+  <div class="bar"><nav aria-label="Main"><a href="#services">Services</a><a href="#work">Work</a><a href="#method">Method</a><a href="#contact">Contact</a></nav>
     <button id="setBtn" class="plain" aria-expanded="false" aria-controls="settings">Settings</button>
     <button id="menuBtn" class="plain" aria-haspopup="dialog">Menu</button></div>
   <div id="settings" class="ctl" role="group" aria-label="Settings" hidden>
@@ -38,7 +38,7 @@
     </div>
   </section>
 
-  <section id="alamo" class="stop">
+  <section id="intro" class="stop">
     <div class="sign wide">
       <h2>One city, seen from every side at once.</h2>
       <p>The fog, the hill, the neighbour on the steps, the tourist with the map. We look at a problem from all of those places before we draw anything, then fold the views into one clear picture.</p>
@@ -73,9 +73,9 @@
     </div>
   </section>
 
-  <section id="ferry" class="end">
+  <section id="contact" class="end">
     <div class="sign">
-      <h2>Meet us under the clock.</h2>
+      <h2>There’s room on the blanket.</h2>
       <p>Tell us what you’re making and when it needs to be ready.</p>
       <a class="btn" href="mailto:hello@example.com?subject=A%20new%20project">Write to us</a>
       <footer>© 2026 Outerlane</footer>
@@ -85,10 +85,12 @@
 
 <nav class="route" aria-label="Route"><div class="line" aria-hidden="true"><i id="fill"></i><i id="dot"></i></div></nav>
 
+<div class="tip" aria-hidden="true"></div>
+
 <dialog id="menu" aria-label="Menu"><button class="plain x" data-close>Close</button>
-  <a href="#services">Services</a><a href="#work">Work</a><a href="#method">Method</a><a href="#ferry">Contact</a></dialog>
+  <a href="#services">Services</a><a href="#work">Work</a><a href="#method">Method</a><a href="#contact">Contact</a></dialog>
 <dialog id="detail" aria-labelledby="dTitle"><button class="plain x" data-close>Close</button><canvas id="dArt" aria-hidden="true"></canvas>
   <div class="dBody"><h2 id="dTitle"></h2><p id="dText"></p><p class="note">Concept project, made as sample content for this site.</p></div></dialog>
-<script type="module" src="main.js?v=2"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>
