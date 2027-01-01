@@ -52,9 +52,9 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 
 /* card: hangs on the wall's own plane */
 /* a panel the shape of the frame slides out from behind it, then opens up into the card: see unfold() in room.js */
-.card{position:absolute;left:50%;top:50%;transform-origin:0 0;width:320px}
-.panel{position:relative;background:var(--paper);background-clip:padding-box;border:2px solid var(--line);border-radius:8px;overflow:hidden}
-.page{position:relative;width:316px}
+.card{position:absolute;left:50%;top:50%;transform-origin:0 0;width:264px}
+.panel{position:relative;background:#15181e;background-clip:padding-box;border:1px solid #3b3d42;border-radius:8px;overflow:hidden;box-shadow:0 8px 20px rgba(15,10,6,.32),0 28px 56px rgba(15,10,6,.4)}
+.page{position:relative;width:262px}
 /* the line that draws its border on the way */
 .trace{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;border-radius:inherit;fill:none;stroke:#8cc4ff;stroke-width:1.5}
 #card{visibility:hidden}
@@ -71,6 +71,29 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 .btn{border:1px solid var(--ink);transition:background .2s,color .2s}
 .btn:first-child,.btn:hover{background:var(--ink);color:var(--paper)}
 .btn:first-child:hover{background:var(--accent);border-color:var(--accent)}
+
+/* on the card: the picture edge to edge, then a dark caption in small type */
+.card .shot{height:148px;border-bottom:1px solid #34363b}
+.card .shot[src*=nugget]{object-position:0 69%}   /* the coloured tiles, not the empty top of the screen */
+.card .shot[src*=steptobase]{object-position:0 10%}
+.card .words{padding:14px 16px 16px;color:#fffdf7}
+.card h2{font-size:20px;line-height:1.15;letter-spacing:-.012em}
+.card .when{margin-top:3px;font-size:11.5px;color:#aaa79f}
+.card .txt{margin-top:9px;font-size:13px;line-height:1.5;color:#e6e3da}
+.card .tags{margin-top:7px;font-size:11.5px;line-height:1.45;color:#aaa79f}
+.card .links{flex-wrap:nowrap;align-items:center;gap:8px;margin-top:13px}
+.card .btn{min-height:28px;padding:0;border:0;border-radius:4px;background:none;font-size:11.5px;text-decoration:underline;text-decoration-color:rgba(255,253,247,.4);text-underline-offset:3px;transition:background .2s,text-decoration-color .2s}
+.card .btn:first-child{padding:0 8px;background:#fffdf7;color:#171a20;text-decoration:none}
+@media (hover:hover){.card .btn:hover{text-decoration-color:#fffdf7}.card .btn:first-child:hover{background:#e3ddcf}}
+@media (max-width:699px){
+  .card{width:288px}.page{width:286px}
+  .card .txt{font-size:13.5px}
+  .card .when,.card .tags,.card .btn{font-size:12px}
+  .card .btn{min-height:44px}
+  .card .btn:first-child{min-height:36px;position:relative}
+  .card .btn:first-child::after{content:'';position:absolute;inset:-4px 0}   /* as easy to tap as it was */
+}
+@media (max-height:700px){.card .shot{height:112px}}
 
 /* studio links and the hint */
 .plates{position:fixed;left:20px;right:20px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
