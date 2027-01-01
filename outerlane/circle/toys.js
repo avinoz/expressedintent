@@ -55,7 +55,7 @@ function ladies(k) {
     for (const y of [1.35, 3.75]) { k.cyl(c, -.75, y - .45, 2.2, .98, 2.15, .15); k.cyl('milk', -.75, y + 1.6, 2.2, 1.1, .24, .1); k.cyl('milk', -.75, y - .55, 2.2, 1.1, .24, .1); for (const [a, w] of [[-.8, .42], [0, .55], [.8, .42]]) k.at(mul(T(-.75, 0, 2.2), RY(a)), () => pane(k, 0, y, .96, w, 1.25)); pane(k, 1.2, y + (y > 2 ? 0 : 3), 2.3, .6, 1.2); }
     k.box(d, 1.2, 1.1, 2.3, .85, 2, .25, .15); k.ball('gold', 1.45, 2, 2.5, .09, .09, .09, { m: GOLD }); for (let s = 0; s < 4; s++) k.box('milk', 1.2, 0, 2.6 + s * .36, 1.3, 1.05 - s * .25, .5, .1);
   }); });
-  k.box('grey', 0, -.12, 1.9, 26, .22, 1.6, .1); k.put(0, 'coral', mul(T(5.6, .12, 7.6), RY(.25)), [2.6, .08, 1.7], .07); k.box('clay', 5.1, .2, 8.3, 1, .6, .7, .2, { m: CLAY }); k.ring('clay', 5.1, .8, 8.3, .42, .06, 8, { m: CLAY }); tree(k, -12, 0, 3, 1.5); tree(k, 12.2, 0, 2.6, 1.7); tree(k, -10.4, 0, 6.6, 1.05, 'moss');
+  k.box('grey', 0, -.12, 1.9, 26, .22, 1.6, .1); k.put(0, 'coral', mul(T(5.6, .12, 7.6), RY(.25)), [2.6, .08, 1.7], .07); k.box('clay', 5.1, .2, 8.3, 1, .6, .7, .2, { m: CLAY }); k.ring('clay', 5.1, .8, 8.3, .42, .06, 8, { m: CLAY }); tree(k, -12, 0, 3, 1.5); tree(k, 13, 0, -3.4, 1.7); tree(k, -10.4, 0, 6.6, 1.05, 'moss');
 }
 export const LOMB = []; for (let i = 0; i <= 8; i++) { const t = i / 8; LOMB.push([(i % 2 ? 1 : -1) * (i === 0 || i === 8 ? 1.2 : 2.9), t]); }
 const slope = (u, t) => [u - 2.6, 8.9 - t * 8.5, -6.6 + t * 12.6];
@@ -71,7 +71,7 @@ export const RAMP = .27, rail = x => 3.7 + x * Math.tan(RAMP);
 function hill(k) {
   base(k, 'butter', 'tan'); k.put(0, 'grey', mul(T(0, 1.2, 1.95), RZ(RAMP)), [13.2, 2.4, 3.25], .5, { m: GLAZE }); for (let i = 0; i < 10; i++) k.box(i % 2 ? 'tan' : 'milk', 4.3 + i * .58, -.2, 5.75, .62, 4.9 - i * .5, 1.35 + (i % 2) * .04, .08); k.box('clay', 6.6, -.4, 1.4, 12, 3.4, 5.2, .5, { m: CLAY }); for (const z of [.7, 2.1]) k.rod('gold', [-12, rail(-12) + .02, z], [12, rail(12) + .02, z], .09, { m: GOLD });
   ['pink', 'celadon', 'butter', 'sky', 'coral', 'lilac'].forEach((c, i) => { const x = -10 + i * 4, y = Math.max(0, rail(x) - 1.6); k.at(T(x, y, -4.2), () => { block(k, c, 0, 0, 3.5, 7 + (i % 2) * 1.5, 4); k.box(c, -.85, 1.7, 2.1, 1.3, 3.6, .8, .25); pane(k, -.85, 2, 2.5, .7, 1.1); pane(k, -.85, 3.7, 2.5, .7, 1.1); k.box('ox', 1, .2, 2, .8, 1.9, .3, .15); }); k.box('clay', x, -.4, -4.2, 3.6, y + .7, 4.2, .2, { m: CLAY }); });
-  tree(k, -12.5, 0, 6, 1.2); k.cyl('ink', -14.2, 0, 2.4, .14, 4.4, .1); k.ball('butter', -14.2, 4.7, 2.4, .5, .5, .5, { m: GLOW });
+  k.cyl('ink', -14.2, 0, 2.4, .14, 4.4, .1); k.ball('butter', -14.2, 4.7, 2.4, .5, .5, .5, { m: GLOW });
 }
 function downtown(k) {
   base(k, 'ox', 'grey'); block(k, 'sky', -9.6, -7.6, 3.6, 12, 3.4); block(k, 'lilac', -5, -9.6, 3.6, 15, 3.4); block(k, 'celadon', 11.4, -5.4, 3.2, 10, 3.4); block(k, 'butter', 8.8, -9.6, 3.4, 13.6, 3.2);
@@ -113,18 +113,24 @@ function ferry(k) {
 export const PLACES = [gate, ferry, palace, ladies, lombard, hill, dolores];
 // what stands between one landmark and the next, so the town never breaks. z runs outwards from the middle of the ring.
 const PALE = ['#f0cdc6', '#cbdde0', '#efdfb9', '#cbdccc', '#d9cedd', '#eec6b2']; // quieter than the landmarks
-export function between(k, i) {
-  const C = PALE, c = n => C[(n + i * 2) % 6];
-  if (i === 0) { k.cyl('sea', 0, -.47, -5, 10.5, .54, .2, { m: WATER, rz: 9 }); k.cyl('tan', 0, -.5, -5, 11.3, .52, .2, { m: CLAY, rz: 9.8 }); for (const x of [-4, 4]) k.ball('moss', x * 1.9, 0, -15, 3.4, 2.6, 2.6); }
-  else for (const [n, x, z, w, h] of [[0, -6.4, -12, 3.8, 5.6], [1, -2.2, -12.6, 3.6, 7.4], [2, 2, -12.4, 3.8, 6.2], [3, 6.2, -12, 3.6, 7.8]]) block(k, c(n), x, z, w, h + (i * 3 + n) % 3 * .5, 3.6);
-  for (const [n, x, z, w, h] of [[4, -5.6, -22.5, 3.4, 9], [5, -1.6, -23.4, 3.4, 11.6], [2, 2.5, -23, 3.6, 8.4], [0, 6.2, -22, 3.2, 10.4]]) block(k, c(n), x, z, w, h + (i * 5 + n) % 4 * .7, 3.2);
-  for (const [x, z, s] of [...(i < 3 ? [[-7.2, 7, 1.3], [7.4, 6.4, 1.15]] : []), [-8.6, -7.2, 1.2], [8.8, -7, 1.35], [0, -17.6, 1.5]]) tree(k, x, -.05, z, s, (i + (x > 0)) % 2 ? 'jade' : 'moss');
-  for (const x of [-4.2, 4.2]) { k.cyl('ink', x, -.05, i ? -4.4 : 7.5, .11, 3.6, .08); k.ball('butter', x, 3.8, i ? -4.4 : 7.5, .4, .4, .4, { m: GLOW }); }
+export function skyline(k, near) { // stands behind the landmarks that face into the ring
+  let n = 0; for (const [z, h, w] of near ? [[-20, 8.5, 17], [-26.5, 13, 20], [-34, 18, 20]] : [[-37, 12, 20], [-44, 19, 22]]) for (let x = -w; x <= w; x += 5, n++) block(k, PALE[(n * 5 + (n >> 2)) % 6], x + (n % 2) * .5, z - n % 3, 4 - n % 2 * .4, h + (n * 7 % 5) * 1.5, 3.6);
 }
-export function skyline(k) { // downtown, seen from every side
-  k.cyl('grey', 0, -.9, 0, 17, .9, .3); k.box('milk', 0, 0, 0, 7, 30, 7, .12, { tp: .035, m: DIP });
-  for (let q = 0; q < 4; q++) k.at(RY(q * 1.5708), () => { for (let y = 2; y < 23; y += 1.4) { const w = 3.5 * (1 - y / 30 * .965), n = Math.max(1, Math.round(w * 1.3)); for (let i = 0; i < n; i++) pane(k, (i - (n - 1) / 2) * (w * 1.75 / n), y, w - .02, w * 1.2 / n, .7); } });
-  for (let i = 0; i < 10; i++) k.at(mul(RY(i / 10 * 6.283 + .2), T(0, 0, 11.5)), () => block(k, PALE[(i * 5 + 1) % 6], 0, 0, 4, 12 + (i * 7 % 5) * 1.7, 3.6));
+export function street(k, n, free) { // homes either side of the road, wherever there is room, so one scene runs into the next
+  for (const s of [-1, 1]) for (let i = 0; i < 12; i++) { const c = i % 4, row = i >> 2, q = n * 5 + i + (s > 0 ? 3 : 0), x = s * (12.6 + row * 5.4), z = (c - 1.5) * 4.8 + row * .9, h = 4.4 + row * 1.5 + q * 7 % 4 * .7, m = mul(T(x, 0, z), RY(-s * 1.5708)), w = mul(k.m, m); if (!free(w[9], w[11])) continue; k.at(m, () => home(k, q, h, !row)); }
+}
+const home = (k, q, h, shop) => { block(k, PALE[q % 6], 0, 0, 4.1, h, 3.8); if (shop) { k.box('cobalt', 0, 0, 1.94, .9, 1.7, .14, .06); k.put(0, ['coral', 'butter', 'jade', 'ox'][q % 4], mul(T(0, 2.3, 2.3), RX(.5)), [1.5, .07, .6], .05); } };
+export function village(k, a, b) { // rows of homes out towards the hills
+  let q = 0; for (let R = 84; R < 110; R += 8.5) for (let t = a + (R % 3) * .012; t < b; t += 5.2 / R, q++) { const m = mul(RY(t), T(0, 0, R)); if (q % 7 === 3) { k.at(m, () => tree(k, 0, -.05, 0, 1.3, q % 2 ? 'jade' : 'moss')); continue; } k.at(mul(m, RY(Math.PI)), () => home(k, q, 3.6 + q * 7 % 5 * .6, false)); }
+}
+export function arch(k) { // you pass under one of these on the way from scene to scene
+  for (const s of [-1, 1]) { k.cyl('milk', s * 5.2, -.05, 0, .62, .7, .1); for (let i = 0; i < 6; i++) k.cyl(i % 2 ? 'milk' : 'pink', s * 5.2, .6 + i * 1.5, 0, .34, 1.5, .08); k.ball('gold', s * 5.2, 9.9, 0, .5, .5, .5, { m: GOLD }); tree(k, s * 8, -.05, 0, .95, s > 0 ? 'moss' : 'jade'); }
+  const P = []; for (let i = 0; i <= 12; i++) { const u = i / 12; P.push([-5.2 + u * 10.4, 9.3 + Math.sin(u * 3.1416) * 1.9, 0]); } k.line('pink', .2, P); k.line('milk', .1, P.map(p => [p[0], p[1] - .5, 0]));
+  P.slice(1, -1).forEach((p, i) => k.put(0, ['ox', 'butter', 'cobalt', 'coral', 'jade'][i % 5], T(p[0], p[1] - 1.05, 0), [.3, .42, .05], .03, { tp: 1.6 }));
+}
+export function park(k, pond) { // the open middle
+  k.cyl('tan', pond[0], -.5, pond[1], pond[2] + .8, .52, .2, { m: CLAY, rz: pond[3] + .8 }); k.cyl('sea', pond[0], -.47, pond[1], pond[2], .54, .2, { m: WATER, rz: pond[3] });
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 4 + i * 1.35; tree(k, Math.cos(a) * r, -.05, Math.sin(a) * r, .8 + i % 3 * .18, i % 2 ? 'jade' : 'moss'); }
 } // downtown is the skyline beyond the last stop
 
 const S = ['#8f5638', '#f0bd96', '#5e3829', '#cf9266', '#f7d3b4', '#ad6d48'], F = (p, x, z, s, walk, o) => ({ p, x, z, s, walk, o });
