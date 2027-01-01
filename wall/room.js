@@ -3,91 +3,157 @@ const $ = id => document.getElementById(id);
 const view = $('view'), card = $('card'), hint = $('hint');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-let room = $('walls');
 
 /* ---------- the room ---------- */
-// room space: the picture wall is z=0, the floor is y=2200, the corner is x=2950, z comes toward you
-const CX=1130,CY=885,FLOOR=2200,CORNER=2950;
-// Faces are drawn in the order they are added, back to front, and each carries the whole camera transform.
-// (Chrome loses surfaces when it has to sort this many in one shared 3D scene.)
-const faces=[];let turned='';
-const layer=(turn='')=>{turned=turn};
-const add=e=>{faces.push([e,turned+' '+e.style.transform]);room.append(e)};
-const put=(n,w,h,t)=>{const e=document.createElement('div');e.className='p';e.style.cssText=`width:${w}px;height:${h}px;background-image:url(room/${n}.webp);transform:${t}`;add(e);return e};
-const at=(x,y,z)=>`translate3d(${x}px,${y}px,${z}px)`;
-const flat=(c,w,h,t)=>{const e=put('x',w,h,t);e.style.background=c;return e};
-layer();put('wall',5200,3100,at(CORNER-5200,FLOOR-3100,0));
-layer();put('right',2400,3100,at(CORNER,FLOOR-3100,0)+' rotateY(-90deg)');
-layer();put('floor',5200,2400,at(CORNER-5200,FLOOR,0)+' rotateX(90deg)');
+// The room is a 3D render saved as eight pictures: the empty room, then each piece of furniture. depth.bin says how far
+// away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
+// Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
+const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
+const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 10 };   // the camera the pictures were rendered with
+// name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
+const LAYERS = [
+  ["shell", 0, 0, 325, 180, 8, 0],
+  ["sofa", 1452, 752, 194, 114, 4, 59006],
+  ["cushions", 1644, 736, 43, 42, 4, 81431],
+  ["chair", 924, 744, 101, 90, 4, 83323],
+  ["small", 1144, 984, 101, 62, 4, 92605],
+  ["big", 1288, 904, 131, 65, 4, 99031],
+  ["books", 1472, 908, 38, 27, 4, 107743],
+  ["lantern", 1624, 0, 103, 78, 4, 108835]
+];
+const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
+// rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
+const turn = (yaw, pitch) => {
+  const r = Math.PI / 180, c = Math.cos(yaw * r), s = Math.sin(yaw * r), C = Math.cos(pitch * r), S = Math.sin(pitch * r);
+  return [c, 0, s, -S * s, C, S * c, -C * s, -S, C * c];
+};
+const home = turn(SHOT.yaw, SHOT.pitch);
+const since = m => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => m[i * 3] * home[j * 3] + m[i * 3 + 1] * home[j * 3 + 1] + m[i * 3 + 2] * home[j * 3 + 2]));
 
-// the frames come from the list in the page, which is also what shows without scripting
-layer(); room = $('pics');
+const canvas = $('room'), gl = canvas.getContext('webgl2', { alpha: false, antialias: true });
+if (!gl) { document.documentElement.classList.remove('js'); return; }   // no 3D here: leave the plain list
+
+const VERT = `#version 300 es
+in vec3 p; uniform mat3 turn; uniform vec4 lens, box; uniform float flen; out vec2 uv, ray;
+const float D = ${DIST};
+void main(){
+  uv = (p.xy - box.xy) / box.zw;
+  ray = (p.xy - vec2(${SHOT.w / 2}, ${SHOT.h / 2})) / ${SHOT.f}.;
+  vec3 v = turn * vec3(ray * p.z, D - p.z);                          // from the render's camera to the one looking now
+  float d = D - v.z;
+  gl_Position = vec4((v.xy * flen + lens.zw * d) * lens.xy, 1.1429 * d - 1714.3, d);
+}`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 uv, ray; uniform sampler2D tex; uniform mat3 home; uniform vec4 open; uniform float dim, wall; uniform vec2 px; out vec4 col;
+void main(){
+  vec4 c = texture(tex, uv);
+  if (c.a < .01) discard;
+  float lit = 0.;
+  if (wall > .5 && dim > 0.) {                                       // the open frame keeps its light: find this spot on the picture wall
+    vec3 e = vec3(0., 0., ${DIST}) * home, r = vec3(ray, -1.) * home;
+    vec2 w = (e + r * (14. - e.z) / r.z).xy + vec2(${CX}, ${CY}), q = max(open.xy - w, w - open.zw);
+    lit = 1. - smoothstep(0., 7., max(q.x, q.y));
+  }
+  vec2 m = gl_FragCoord.xy / px - .5;
+  col = vec4(c.rgb * mix(1. - .58 * dim, 1., lit) * (1. - .2 * dot(m, m)), c.a);
+}`;
+const prog = gl.createProgram();
+for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh));
+}
+gl.linkProgram(prog); gl.useProgram(prog);
+const U = {};
+for (const n of ['turn', 'lens', 'box', 'flen', 'home', 'open', 'dim', 'wall', 'px']) U[n] = gl.getUniformLocation(prog, n);
+gl.uniformMatrix3fv(U.home, true, home);
+gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+gl.clearColor(.72, .64, .53, 1);
+
+let parts = null;                                                    // filled once everything has arrived
+function part([name, x, y, nx, ny, st, from], img, depth) {
+  const v = new Float32Array((nx + 1) * (ny + 1) * 3), t = new Uint32Array(nx * ny * 6);
+  let a = 0, b = 0;
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const k = j * (nx + 1) + i;
+    v[a++] = x + i * st; v[a++] = y + j * st; v[a++] = depth[from + k] / 6;
+    if (i < nx && j < ny) { t.set([k, k + 1, k + nx + 1, k + 1, k + nx + 2, k + nx + 1], b); b += 6; }
+  }
+  const vao = gl.createVertexArray(), tex = gl.createTexture(), slot = gl.getAttribLocation(prog, 'p');
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, t, gl.STATIC_DRAW);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
+  return { vao, tex, n: t.length, box: [x, y, nx * st, ny * st], wall: name === 'shell' ? 1 : 0 };
+}
+async function load() {
+  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp`; await i.decode(); return i; };
+  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)), ...LAYERS.map(get)]);
+  const d = new Uint16Array(depth);
+  parts = LAYERS.map((l, i) => part(l, imgs[i], d));
+  drawn = ''; document.documentElement.classList.add('ready');
+}
+function paint(t, x, y) {
+  if (!parts) return;
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix3fv(U.turn, true, since(t));
+  gl.uniform4f(U.lens, 2 / vw, -2 / vh, x, y); gl.uniform1f(U.flen, s * DIST);
+  gl.uniform2f(U.px, canvas.width, canvas.height); gl.uniform1f(U.dim, dim);
+  for (const p of parts) {
+    gl.uniform4fv(U.box, p.box); gl.uniform1f(U.wall, p.wall);
+    gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.bindVertexArray(p.vao);
+    gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0);
+  }
+}
+
+// the frames come from the list in the page, which is also what shows without scripting; here they are clear panes over the render
+const faces = [];
 const frames = [...document.querySelectorAll('#list .frame')].map(b => {
   const d = { details: $(b.getAttribute('aria-describedby')) };
   for (const k of 'xywh') d[k] = +b.dataset[k];
   b.className = 'f'; b.d = d;
-  b.style.cssText = `width:${d.w + 60}px;height:${d.h + 60}px;transform:${at(d.x - 40, d.y - 20, 10)}`;
-  add(b); return b;
+  b.style.cssText = `width:${d.w}px;height:${d.h}px`;
+  faces.push([b, ' ' + at(d.x, d.y, 14)]);
+  $('pics').append(b); return b;
 });
 
-// bookcase, a real box
-room=$('front');layer();put('case',1300,700,at(-420,1500,330));
-flat('#a06b42',1300,330,at(-420,1500,0)+' rotateX(90deg)').style.border='5px solid #3a2f28';
-flat('#6b4327',330,700,at(-420,1500,0)+' rotateY(-90deg)').style.border='5px solid #3a2f28';
-layer();put('books',420,158,at(330,1342,200));
-// solid furniture: a rounded outline pushed back into depth, every side its own face
-const shade=(c,k)=>'rgb('+c.map(v=>Math.round(v*k)).join()+')',INK='#3a2f28';
-function solid(x,y,w,h,z,d,r,col,extra=''){
- const pts=[];const arc=(cx,cy,r,a0)=>{for(let i=0;i<=4;i++){const a=(a0+i*22.5)*Math.PI/180;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}};
- arc(x+r,y+r,r,180);arc(x+w-r,y+r,r,270);pts.push([x+w,y+h],[x,y+h]);
- pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<1||i===pts.length-2)return;
-  const t=Math.atan2(q[1]-p[1],q[0]-p[0]),up=Math.cos(t),e=document.createElement('div');e.className='p side';
-  e.style.cssText=`width:${(L+2)/4}px;height:${d/4}px;background:${shade(col,.8+.3*Math.max(0,up)-.06*Math.abs(Math.sin(t)))};border-block:1.5px solid ${INK};transform:${at(p[0],p[1],z)} rotateZ(${t}rad) rotateX(90deg) scale(4)`;add(e)});
- const f=document.createElement('div');f.className='p';f.style.cssText=`width:${w}px;height:${h}px;transform:${at(x,y,z+d)}`;
- f.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;overflow:visible"><path d="M0 ${h}V${r}A${r} ${r} 0 0 1 ${r} 0H${w-r}A${r} ${r} 0 0 1 ${w} ${r}V${h}Z" fill="${shade(col,1)}" stroke="${INK}" stroke-width="6"/>${extra}</svg>`;add(f)}
-const BR=[106,70,51],line=d=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="6"/>`;
-// sofa: turned to run along the window, its back to the curtain, facing into the room
-const sofa=at(2850,0,230)+' rotateY(-90deg)',SW=1340,pipe=(w,h)=>`<path d="M16 ${h}V104A88 88 0 0 1 104 16H${w-104}A88 88 0 0 1 ${w-16} 104V${h}" fill="none" stroke="#3f2a1f" stroke-width="5"/>`;
-layer(sofa);solid(205,1600,SW-410,600,0,200,90,BR,line(`M${(SW-410)/2} 0V600`));
-layer(sofa);solid(0,1600,215,600,0,690,100,BR,pipe(215,600));
-layer(sofa);solid(215,1880,SW-430,320,200,480,46,[116,78,58],line(`M${(SW-430)/2} 0V320`));
-layer();put('cush',330,330,at(2440,1570,450));put('sun',300,308,at(2390,1600,640));
-layer(sofa);solid(SW-215,1600,215,600,0,690,100,BR);
-// the throw goes over the arm, then the front of the arm is drawn again on top of it
-layer(sofa);solid(SW-223,1590,231,430,250,270,106,[169,195,221],'<path d="M40 60V420M95 30V420M150 30V420M195 70V420" stroke="#86a5c6" stroke-width="5" fill="none"/>');
-layer(sofa);solid(SW-215,1600,215,600,520,170,100,BR,pipe(215,600));
-// armchair, across from the sofa, mirrored so it faces the coffee table and sofa
-layer();put('chair2',740,690,at(1010,1516,700)+' rotateY(12deg) scaleX(-1)');
-// coffee table, in front of the sofa
-const TX=1290,TY=1950,TZ=880;
-layer();put('tside',390,250,at(TX,TY,TZ)+' rotateY(-90deg)');
-put('tfront',740,250,at(TX,TY,TZ+390));
-put('ttop',740,390,at(TX,TY,TZ)+' rotateX(90deg)');
-layer();put('books',350,130,at(TX+40,TY-130,TZ+250));
-layer();put('vase',440,390,at(TX+330,TY-385,TZ+150));
-layer();put('lantern',760,760,at(2130,-760,700));flat('#3a2f28',6,900,at(2507,-1650,700));
-
-
 /* ---------- the camera ---------- */
-let vw, vh, s, half, drawn = '';
+let vw, vh, s, half, roam, drawn = '', dim = 0;           // s: screen pixels per room unit at the wall
 let mx = 0, my = 0;                                   // where the pointer (or a drag, or the keys) asks to look, -1 to 1
 let on = null, touch = false, pinned = false, drag = null, swallow = false, px = -1, py = -1;
 let want = null, wantAt = 0, last = 0;
 const cur = { x: 0, y: 0 }, from = { x: 0, y: 0, mx: 0, my: 0 }, focus = { x: 0, y: 0 }, shift = { x: 0, y: 0 };
 const spread = () => 370 + Math.max(0, (2700 * s - vw) / 2 / s);   // how far to walk sideways, more on narrow screens
-const eye = () => ({ x: CX + cur.x * half + shift.x, y: CY + cur.y * 170 + shift.y });
+const eye = () => ({ x: CX + clamp(cur.x * half + shift.x, -roam.x, roam.x), y: CY + clamp(cur.y * 170 + shift.y, -roam.y, roam.y) });
 
 function size() {
-  vw = innerWidth; vh = innerHeight; s = Math.max(vw / 3750, vh / 2420); half = spread();
+  vw = innerWidth; vh = innerHeight; s = Math.max(vh / 1010, vw / 2100) * SHOT.f / DIST; half = spread();
+  const edge = (n, v) => Math.max(0, (n / 2 - 125) * DIST / SHOT.f - v / 2 / s);      // how far the view can slide before the render runs out
+  roam = { x: edge(SHOT.w, vw), y: edge(SHOT.h, vh) };
+  const k = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(vw * k); canvas.height = Math.round(vh * k); drawn = '';
+  for (const e of [$('pics'), $('top')]) e.style.perspective = s * DIST + 'px';
   if (on) { const b = on, p = pinned; close(); open(b, p); }
 }
+// Looking around turns the camera a little and slides the picture, the way a shift lens does
 function pose() {
-  const e = eye();
-  const t = `translateZ(-60px) rotateX(${(-cur.y * 4).toFixed(3)}deg) rotateY(${(13 + cur.x * 11).toFixed(3)}deg) scale3d(${s},${s},${s}) translate3d(${(-e.x).toFixed(1)}px,${(-e.y).toFixed(1)}px,0)`;
-  if (t === drawn) return;
-  drawn = t;
-  for (const [e, own] of faces) e.style.transform = t + own;
+  const e = eye(), yaw = SHOT.yaw + cur.x * 6, pitch = SHOT.pitch + cur.y * 2.5, x = (CX - e.x) * s, y = (CY - e.y) * s;
+  const key = [yaw, pitch, x, y].map(n => n.toFixed(3)).join() + dim.toFixed(3);
+  if (key === drawn) return;
+  drawn = key;
+  const t = `rotateX(${-pitch}deg) rotateY(${yaw}deg) scale3d(${s},${s},${s}) translate3d(${-CX}px,${-CY}px,0)`;
+  for (const n of ['pics', 'top']) $(n).style.transform = `translate(${x}px,${y}px)`;
+  for (const [f, own] of faces) f.style.transform = t + own;
   if (on) card.style.transform = t + card.own;
+  paint(turn(yaw, pitch), x, y);
 }
 
 /* ---------- opening a project ---------- */
@@ -96,6 +162,7 @@ function open(b, pin = false) {
   if (on) on.classList.remove('on');
   const d = b.d, k = 1 / s;
   on = b; pinned = pin; want = null; b.classList.add('on');
+  gl.uniform4f(U.open, b.d.x, b.d.y, b.d.x + b.d.w, b.d.y + b.d.h);
   Object.assign(from, { x: cur.x, y: cur.y, mx, my });
   card.innerHTML = d.details.innerHTML;
   card.inert = false;
@@ -104,9 +171,9 @@ function open(b, pin = false) {
   let x, y;
   focus.x = focus.y = 0;
   if (vw < 700) {                                             // phones: card under the frame, and walk over to both
-    x = d.x + d.w / 2 - cw / 2; y = B + 30;
+    x = d.x + d.w / 2 - cw / 2; y = (B + 30 + ch + d.y) / 2 - CY > roam.y ? d.y - 30 - ch : B + 30;   // or over it, when it hangs low
     focus.x = d.x + d.w / 2 + 40 - CX - (touch ? mx : cur.x) * half;
-    focus.y = (d.y + y + ch) / 2 + 36 * k - CY - (touch ? my : cur.y) * 170;
+    focus.y = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 + 36 * k - CY - (touch ? my : cur.y) * 170;
   } else {
     const e = eye(), right = e.x + vw / 2 * k * .92, v = vh / 2 * k * .86;
     x = R + 34 + cw < right ? R + 34 : d.x - 34 - cw;
@@ -154,6 +221,8 @@ function tick(now) {
   const gx = slow ? clamp(from.x + mx - from.mx, -1, 1) : mx, gy = slow ? clamp(from.y + my - from.my, -1, 1) : my;
   cur.x += (gx - cur.x) * k; cur.y += (gy - cur.y) * k;
   shift.x += (focus.x - shift.x) * k; shift.y += (focus.y - shift.y) * k;
+  const to = on ? 1 : 0;
+  dim = Math.abs(to - dim) < .004 ? to : dim + (to - dim) * (1 - Math.exp(-dt / (calm ? 1 : 110)));
   pose(); look(now);
   requestAnimationFrame(tick);
 }
@@ -228,5 +297,8 @@ view.addEventListener('scroll', () => { view.scrollTop = view.scrollLeft = 0; })
 if (calm || matchMedia('(hover: none)').matches) hint.textContent = calm && !matchMedia('(hover: none)').matches ? 'Drag to look around. Stop at a frame.' : 'Drag to look around. Tap a frame.';
 addEventListener('resize', size);
 size();
+load().catch(e => { console.error(e); location.replace('?plain'); });   // the page then shows the plain list
+canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+canvas.addEventListener('webglcontextrestored', () => location.reload());
 requestAnimationFrame(tick);
 })();
