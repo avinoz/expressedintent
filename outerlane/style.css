@@ -45,6 +45,7 @@ footer{margin-top:30px;font-size:16px}
 .line{pointer-events:none;position:absolute;right:25px;top:36px;bottom:36px;width:4px;background:#8f6a78;border-radius:2px}
 #fill{position:absolute;inset:0;background:var(--signal);transform-origin:0 0;transform:scaleY(0)}
 #dot{position:absolute;top:0;left:-5px;width:14px;height:22px;margin-top:-11px;border-radius:4px 4px 7px 7px;background:var(--paper);z-index:2}
+.route{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.route.held{cursor:grabbing}
 .route a{position:relative;height:44px;padding-right:36px;display:flex;align-items:center;justify-content:flex-end;text-decoration:none;white-space:nowrap}
 .route a:before{content:"";position:absolute;right:3px;width:10px;height:10px;border-radius:50%;background:var(--coal);border:3px solid var(--paper)}
 .route a:hover,.route a[aria-current]{color:#f7bd5a}.route :focus-visible{outline-offset:-4px}
@@ -63,7 +64,10 @@ dialog::backdrop{background:#2e1721cc}.x{position:absolute;right:14px;top:14px;b
 .sign,.board,.hero-foot,.card,dialog{border-radius:0;clip-path:var(--cut)}.work>h2{padding:.55em .7em .5em}
 .btn,.ctl button,.x{border-radius:3px!important;clip-path:polygon(0 3px,45% 0,100% 2px,calc(100% - 3px) 55%,100% 100%,40% calc(100% - 2px),2px 100%)}:is(.btn,.ctl button,.x,.card):focus-visible{outline-offset:-5px;outline-color:var(--coal)}.ctl button:not([aria-pressed=true]):focus-visible{outline-color:var(--paper)}.btn{padding:15px 26px}.ctl button{padding:0 12px}
 .board h2,.wide h2,.end h2,.dBody h2{line-height:1.06}.card b{font-size:1.35em}.card canvas{aspect-ratio:8/5}
-@media(max-width:1000px){:root{--rail:58px}.route{right:8px;padding:8px 6px}.route a{font-size:0;width:32px;height:44px;padding:0}.route a:before{right:8px}.line{right:20px;top:30px;bottom:30px}}
+@media(max-width:1000px){:root{--rail:80px}.route{right:calc(12px + env(safe-area-inset-right));padding:8px 2px}.route a{font-size:0;width:52px;height:48px;padding:0}.route a:before{right:18px}.line{right:26px;top:32px;bottom:32px}}
+/* phones: sit in thumb reach, clear of the browser's bottom bar */
+@media(max-width:1000px) and (pointer:coarse){.route{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));transform:none}.route a:before{width:14px;height:14px;right:16px}#dot{width:20px;height:28px;left:-8px;margin-top:-14px}}
+@media(max-height:460px) and (max-width:1000px){.route{top:auto;bottom:8px;transform:none;padding-block:4px}.route a{height:40px}}
 @media(max-width:760px){header nav{display:none}#menuBtn{display:block}.hero-foot{flex-direction:column;align-items:flex-start;gap:18px}
  dl div,ol li{grid-template-columns:1fr}.card,.card:nth-child(n){grid-column:1/-1}.card span{flex-direction:column;gap:2px}
  .bar{gap:22px}.stop{min-height:250vh}}

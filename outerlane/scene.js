@@ -1,7 +1,7 @@
 // Camera, light and animation for the ceramic city.
-import { createGL } from './gl.js?v=3';
-import { Kit, PLACES, PICNIC, SPARE, THINGS, WORD, ART, emit, mul, T, SC, RX, RY, RZ, sRGB, lombPoint, rail, RAMP, GOLD, CLAY } from './toys.js?v=3';
-import { GAP, SHOTS, SEAT, cast, lookAt, shrink, cableX, trails, groundY } from './journey.js?v=3';
+import { createGL } from './gl.js?v=4';
+import { Kit, PLACES, PICNIC, SPARE, THINGS, WORD, ART, emit, mul, T, SC, RX, RY, RZ, sRGB, lombPoint, rail, RAMP, GOLD, CLAY } from './toys.js?v=4';
+import { GAP, SHOTS, SEAT, cast, lookAt, shrink, cableX, trails, groundY } from './journey.js?v=4';
 // who lives where: place, x, z, size, name, then walking pace, coat hue shift, and which way they face if they are sitting on the picnic blanket
 const PEOPLE = [[0, -4.2, 9.2, .96, 'ines'], [0, .7, 10, 1.05, 'sal'], [0, 6.3, 9, .96, 'cal'], [2, -7, 9.4, .96, 'otis', 1.4], [2, 5.6, 11, .96, 'mei'], [3, -7.4, 6.4, .96, 'dev'], [3, -2.4, 5.4, .96, 'ines', 0, 2.5], [3, 8.8, 5.4, .96, 'vera'], [4, -10.6, 6.4, .96, 'mei', 0, 3.5], [4, 12, 5.8, .96, 'otis', 0, 1.2], [7, -10.6, 4.6, .96, 'cal', 0, 2.2], [7, -4.4, 6.4, 1, 'june'], [7, 1.4, 5.6, .96, 'dev', 0, 2.6], [7, 10.4, 3.4, .96, 'ines', 0, 4.2], [6, 1.1, 7.5, .96, 'nico', 0, 0, -.75], [6, -4.6, 5.9, .96, 'mei', 0, 0, .22], [6, 7.1, 6.9, 1, 'remy', 0, 0, .28], [6, 9.4, 6.9, 1, 'june', 0, 0, -.3], [6, -1.7, 5.9, .96, 'dev', 0, 0, -.22], [1, -6, 7.2, 1, 'kit', 1.8], [1, .6, 8.8, .96, 'dev'], [1, 5.4, 8.2, .96, 'vera', 0, 3.6], [1, 9.8, 5.6, .96, 'cal', 0, 1]].map(([p, x, z, s, id, walk = 0, hue = 0, sit]) => ({ p, x, z, s, id, walk, hue, sit })), SIZE = .82, NAMES = [...new Set(PEOPLE.map(p => p.id)), 'mabel', 'rosadrive', 'olive', 'gus'];
 const FOV = .268, lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); }, lists = (n = 0) => Array.from({ length: 3 + n }, () => []);

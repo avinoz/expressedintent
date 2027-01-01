@@ -1,5 +1,5 @@
-import { createScene, createTurntable } from './scene.js?v=3';
-import { createSound } from './sound.js?v=3';
+import { createScene, createTurntable } from './scene.js?v=4';
+import { createSound } from './sound.js?v=4';
 const $ = s => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Sample projects. Replace the text and art with real work.
@@ -17,10 +17,19 @@ $('#menuBtn').onclick = () => $('#menu').showModal();
 // Route bar
 const stops = [['gate', 'Golden Gate', 'Start here'], ['intro', 'Ferry Building', 'Who we are'], ['services', 'Alamo Square', 'What we take on'], ['work', 'Lombard St', 'Work from around town'], ['method', 'Cable cars', 'How a job runs'], ['contact', 'Dolores Park', 'Write to us']];
 const tip = $('.tip'); let tipOff = 0;
+const label = (i, ms) => { links[i].show(); if (ms) tipOff = setTimeout(() => tip.classList.remove('on'), ms); };
 const links = stops.map(([id, n, what]) => { const a = document.createElement('a'); a.href = '#' + id; a.textContent = n; a.setAttribute('aria-label', `${n}: ${what}`); $('.route').append(a);
-  const show = () => { const r = a.getBoundingClientRect(); tip.innerHTML = `<b>${n}</b>${what}`; tip.style.top = r.top + r.height / 2 + 'px'; tip.style.right = innerWidth - $('.route').getBoundingClientRect().left + 10 + 'px'; tip.classList.add('on'); clearTimeout(tipOff); }, hide = () => tip.classList.remove('on');
+  const show = a.show = () => { const r = a.getBoundingClientRect(); tip.innerHTML = `<b>${n}</b>${what}`; tip.style.top = r.top + r.height / 2 + 'px'; tip.style.right = innerWidth - $('.route').getBoundingClientRect().left + 10 + 'px'; tip.classList.add('on'); clearTimeout(tipOff); }, hide = () => tip.classList.remove('on');
   a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); }); a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); }); a.addEventListener('focus', () => { if (a.matches(':focus-visible')) show(); }); a.addEventListener('blur', hide);
   a.addEventListener('click', () => { show(); tipOff = setTimeout(hide, 1800); }); return a; }); // touch has no hover, so a tap names the place while you travel
+// Slide along the bar to travel. The label names the nearest stop, and letting go settles on it.
+{ const bar = $('.route'); let hold = null, slid = false, near = 0;
+  const go = y => { const a = links[0].getBoundingClientRect(), z = links[links.length - 1].getBoundingClientRect(), b = Math.min(1, Math.max(0, (y - a.top - a.height / 2) / (z.top - a.top))) * (links.length - 1), i = Math.min(links.length - 2, Math.floor(b)); near = Math.round(b); scrollTo({ top: (at[i] + (at[i + 1] - at[i]) * (b - i)) * max, behavior: 'instant' }); label(near); };
+  bar.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary) return; hold = { id: e.pointerId, y: e.clientY }; slid = false; });
+  bar.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; if (!slid && Math.abs(e.clientY - hold.y) > 7) { slid = true; bar.setPointerCapture(e.pointerId); bar.classList.add('held'); setView(false); } if (slid) go(e.clientY); });
+  const drop = e => { if (hold?.id !== e.pointerId) return; hold = null; if (!slid) return; bar.classList.remove('held'); scrollTo({ top: at[near] * max }); history.replaceState(null, '', links[near].hash); label(near, 1600); setTimeout(() => slid = false); };
+  bar.addEventListener('pointerup', drop); bar.addEventListener('pointercancel', drop); bar.addEventListener('dragstart', e => e.preventDefault());
+  bar.addEventListener('click', e => { if (slid) { e.preventDefault(); e.stopPropagation(); } }, true); }
 let max = 1, at = [];
 const centre = id => { const e = document.getElementById(id); return e.classList.contains('stop') ? e.offsetTop + (e.offsetHeight - cover()) / 2 : e.offsetTop; };
 const cover = () => $('#world').clientHeight || innerHeight; // full screen height, the same whether or not a phone's address bar is showing

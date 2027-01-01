@@ -1,5 +1,5 @@
 // One continuous trip across town. Everything here is a function of scroll position u (0 to 6), so it plays forwards and backwards.
-import { lombPoint, rail } from './toys.js?v=3';
+import { lombPoint, rail } from './toys.js?v=4';
 export const GAP = 62; const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => { t = cl(t); return t * t * (3 - 2 * t); };
 export const groundY = (x, z) => { const r = Math.hypot(x - cl(Math.round(x / GAP), 0, 7) * GAP, z); return -.34 * sm((r - 14.1) / 1.5); };
 const G = (i, x, z) => [i * GAP + x, groundY(i * GAP + x, z), z];
