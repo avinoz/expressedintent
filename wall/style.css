@@ -40,11 +40,13 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 .go s{animation:roll 1.25s calc(var(--n)*55ms) cubic-bezier(.6,0,.1,1) both}
 @keyframes roll{from{transform:translateY(106%)}to{transform:translateY(-122%)}}
 @keyframes rise{from{transform:translateY(110%)}}
-.js:not(.in) #view{transform:translateY(100%) scale(.55);transform-origin:50% 0;pointer-events:none;will-change:transform}
+.js:not(.in) #view{transform:translateY(100%) scale(.55);border-radius:clamp(64px,7vw,120px);transform-origin:50% 0;pointer-events:none;will-change:transform}
 .js .plates,.js #hint{transition:opacity .5s}
 .js:not(.in) .plates,.js:not(.in) #hint{opacity:0;visibility:hidden}
 .out #view,.out .name,.out .bits i{transition:transform 1.15s cubic-bezier(.76,0,.2,1)}
-.js.out:not(.in) #view{transform:none}
+/* the room comes up as a card with round corners, which only straighten as it reaches the edges of the screen */
+.out #view{transition:transform 1.15s cubic-bezier(.76,0,.2,1),border-radius 1.15s cubic-bezier(.8,0,.75,.5)}
+.js.out:not(.in) #view{transform:none;border-radius:0}
 .out .name{transform:translateY(var(--up))}
 .out .bits i{transition-duration:.5s;transform:translateY(-110%)}
 
@@ -107,7 +109,9 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 @media (max-width:699px){
   .bits{grid-template-columns:1fr auto}
   .bits span:nth-child(2){display:none}
-  .name>span,.name>b{display:flex;width:max-content;margin-inline:auto}
+  .name>span,.name>b{display:flex;width:max-content;margin-left:19px}
+  .name b span{clip-path:inset(.185em 0 0)}           /* or its letters would roll up into the line above */
+  .name b{margin:-.222em 0 0 calc(19px + .014em)}      /* the I starts where the p ends */
   #tilt,.js #hint:not([hidden]){bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
   .btn{min-height:44px}
   .shot{height:120px}

@@ -15,16 +15,16 @@ const VX = 1448, VY = 625;                                          // what the 
 const SHOT = { w: 2600, h: 1704, f: 1500, cy: 984, yaw: 4, pitch: 2 };   // the camera the pictures were rendered with; cy: the row it points at, as they reach further up than down
 // name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
 const LAYERS = [
-  ["shell", 0, 0, 325, 180, 8, 0],
-  ["near", 560, 176, 400, 236, 4, 59006],
-  ["sofa", 1452, 764, 398, 180, 2, 154043],
-  ["lamp", 660, 552, 82, 250, 2, 226262],
-  ["chair", 812, 732, 202, 162, 2, 247095],
-  ["small", 1052, 920, 198, 104, 2, 280184],
-  ["big", 1208, 872, 256, 108, 2, 301079],
-  ["books", 1348, 872, 116, 40, 2, 329092],
-  ["lantern", 1700, 0, 192, 166, 2, 333889],
-  ["red", 1388, 868, 74, 26, 2, 366120],
+  ["shell", 0, 0, 325, 213, 8, 0],
+  ["near", 600, 288, 400, 236, 4, 69764],
+  ["sofa", 1460, 1036, 374, 190, 2, 164801],
+  ["lamp", 640, 824, 86, 234, 2, 236426],
+  ["chair", 796, 996, 188, 154, 2, 256871],
+  ["small", 924, 1184, 184, 100, 2, 286166],
+  ["big", 1144, 1144, 230, 108, 2, 304851],
+  ["books", 1268, 1140, 112, 40, 2, 330030],
+  ["lantern", 1712, 0, 200, 284, 2, 334663],
+  ["red", 1304, 1136, 74, 26, 2, 391948],
 ];
 const SWING = { x: 4, y: 2.5 };                                      // how many degrees the room turns as you look around
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
@@ -108,12 +108,14 @@ let got = 0;                                                         // files th
 const name = document.querySelector('.name');
 for (const w of name.querySelectorAll('span')) w.innerHTML = [...w.textContent].map(c => `<s data-c="${c}">${c}</s>`).join('');
 [...name.querySelectorAll('s')].forEach((l, i) => l.style.setProperty('--n', i));
-function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone, both as wide
+function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone
   const last = name.lastElementChild, phone = innerWidth < 700;
   name.style.fontSize = '100px'; last.style.fontSize = '';
-  const w = [...name.children].map(e => e.offsetWidth), wide = phone ? w[0] : w[0] + w[1] + 22;
-  if (phone) last.style.fontSize = .967 * w[0] / w[1] + 'em';            // .967: the space either side of the letters grows with them
-  name.style.fontSize = 100 * (innerWidth - 2 * Math.max(32, innerWidth * .07)) / wide + 'px';
+  const w = [...name.children].map(e => e.offsetWidth);
+  if (phone) {                                                       // the letters of both words start and end together; the dot hangs past them, as far from the edge as the E is
+    last.style.fontSize = w[0] / last.firstElementChild.offsetWidth * .98 + 'em';     // .98: less the space either side of bigger letters
+    name.style.fontSize = 100 * (innerWidth - 48) / (w[0] * 1.075) + 'px';
+  } else name.style.fontSize = 100 * (innerWidth - 2 * Math.max(32, innerWidth * .07)) / (w[0] + w[1] + 22) + 'px';
   name.style.marginTop = -name.offsetHeight / 2 + 'px';
   name.style.setProperty('--up', -(innerHeight + name.offsetHeight) / 2 + 'px');
 }
@@ -141,8 +143,8 @@ async function intro(loading) {
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=8`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=8').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=9`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=9').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
