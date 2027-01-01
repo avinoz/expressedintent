@@ -229,7 +229,7 @@ function pose(draw = true) {                                 // draw = false: on
 let unfolding = [], ghost = null;                             // ghost: a copy of the card that is leaving, so the next one can open meanwhile
 // The card starts as a see-through blue rectangle of its frame's shape, right behind the frame; it slides out while one line draws its border, then opens to full size, turning solid as its words fade in.
 // Everything is in the card's own pixels. Played backwards, it is also how a card leaves.
-const UNFOLD = 1100;                                          // ms, from behind the frame to a card you can read
+const UNFOLD = 450;                                           // ms, from behind the frame to a card you can read
 function unfold(el, { w, h, start, out, clip }) {
   const panel = el.firstChild, [page, trace] = panel.children, slide = 'cubic-bezier(.3,0,.15,1)', spread = 'cubic-bezier(.3,0,.1,1)', T = UNFOLD, mid = .52;
   const at = ([x, y, W, H], r) => ({ left: x + 'px', top: y + 'px', width: W + 'px', height: H + 'px', borderRadius: r + 'px' });
@@ -259,7 +259,7 @@ function leave() {
   g.removeAttribute('id'); g.className = 'card'; g.inert = true; g.ariaHidden = 'true'; g.own = card.own;
   card.before(g);
   const all = unfold(g, card.fold);
-  for (const a of all) { a.currentTime = t; a.updatePlaybackRate(-2.8); }
+  for (const a of all) { a.currentTime = t; a.updatePlaybackRate(-2); }
   all[0].onfinish = () => { g.remove(); if (ghost === g) ghost = null; };
 }
 function open(b, pin = false) {
