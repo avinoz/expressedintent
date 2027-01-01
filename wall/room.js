@@ -202,18 +202,21 @@ function pose(draw = true) {                                 // draw = false: on
 
 /* ---------- opening a project ---------- */
 let unfolding = [], ghost = null;                             // ghost: a copy of the card that is leaving, so the next one can open meanwhile
-// The card starts as a blank panel of its frame's shape, right behind the frame; it slides out, then opens to full size and its words fade in.
+// The card starts as a translucent sheet of its frame's shape, right behind the frame; it slides out, then opens to full size, turning solid as its words fade in.
 // Everything is in the card's own pixels. Played backwards, it is also how a card leaves.
 function unfold(el, { w, h, start, out, clip }) {
   const panel = el.firstChild, page = panel.firstChild, slide = 'cubic-bezier(.3,0,.15,1)', spread = 'cubic-bezier(.3,0,.1,1)', T = 820, mid = .46;
   const at = ([x, y, W, H], r) => ({ left: x + 'px', top: y + 'px', width: W + 'px', height: H + 'px', borderRadius: r + 'px' });
   const still = ([x, y]) => ({ left: -x + 'px', top: -y + 'px' });    // the words stay put while the panel opens around them
   const play = (e, frames) => e.animate(frames, { duration: T, fill: 'both' });
+  const glass = { backgroundColor: 'rgba(120,205,240,.16)', borderColor: 'rgba(200,244,255,.9)' }, solid = { backgroundColor: '#fffdf7', borderColor: '#3a2f28' };   // --paper and --line
   const hide = s => `inset(${s.map(n => n.toFixed(1) + 'px').join(' ')})`;
   return [
     play(panel, [{ ...at(start, 2), easing: slide }, { ...at(out, 2), offset: mid, easing: spread }, at([0, 0, w, h], 8)]),
     play(page, [{ ...still(start), easing: slide }, { ...still(out), offset: mid, easing: spread }, still([0, 0])]),
-    play(page, [{ opacity: 0 }, { opacity: 0, offset: mid + .1 }, { opacity: 1, offset: .9 }, { opacity: 1 }]),
+    play(panel, [{ ...glass }, { ...glass, offset: mid }, { ...solid, offset: .84 }, { ...solid }]),
+    play(panel.lastChild, [{ opacity: 1 }, { opacity: 1, offset: mid + .06 }, { opacity: 0, offset: .88 }, { opacity: 0 }]),
+    play(page, [{ opacity: 0 }, { opacity: 0, offset: mid + .14 }, { opacity: 1, offset: .92 }, { opacity: 1 }]),
     play(el, [{ clipPath: hide(clip) }, { clipPath: hide(clip), offset: mid }, { clipPath: hide([-9, -9, -9, -9]), offset: mid + .01 }, { clipPath: hide([-9, -9, -9, -9]) }]),   // what is still behind the frame doesn't show
   ];
 }
@@ -237,7 +240,7 @@ function open(b, pin = false) {
   on = b; pinned = pin; want = null; b.classList.add('on');
   gl.uniform4f(U.open, b.d.x, b.d.y, b.d.x + b.d.w, b.d.y + b.d.h);
   card.style.height = '';
-  card.innerHTML = `<div class="panel"><div class="page">${d.details.innerHTML}</div></div>`;
+  card.innerHTML = `<div class="panel"><div class="page">${d.details.innerHTML}</div><i class="holo"></i></div>`;
   card.inert = false;
   card.classList.toggle('hold', !!card.querySelector('a'));   // only a card with links needs to be reachable
   const cw = card.offsetWidth * k, ch = card.offsetHeight * k, R = d.x + d.w, B = d.y + d.h;
