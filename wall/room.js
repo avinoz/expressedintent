@@ -364,6 +364,51 @@ addEventListener('keydown', e => {
 view.addEventListener('focusout', e => { if (pinned && !touch && e.relatedTarget && !view.contains(e.relatedTarget)) close(); });
 view.addEventListener('scroll', () => { view.scrollTop = view.scrollLeft = 0; });
 
+/* ---------- tilting a phone ---------- */
+// The phone is a window onto the room: point it further right and you see further right. Each reading is compared with the one before, so there is
+// no "level" to hold it at, dragging still works alongside, and turning back at the edge of the room answers at once.
+const hand = matchMedia('(hover: none)').matches, tiltable = hand && !calm && 'DeviceOrientationEvent' in window;
+const TILT = { x: Math.sin(25 * Math.PI / 180), y: Math.sin(16 * Math.PI / 180) };   // how far to turn it to see from the middle to either end
+let was = null, tilted = 0, heldAt = null;
+function onTilt(e) {
+  if (e.beta === null || e.gamma === null) return;
+  const r = Math.PI / 180, a = (e.alpha || 0) * r, b = e.beta * r, g = e.gamma * r, o = (screen.orientation?.angle ?? window.orientation ?? 0) * r;
+  const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g), cO = Math.cos(o), sO = Math.sin(o);
+  const X = [cA * cG - sA * sB * sG, sA * cG + cA * sB * sG, -cB * sG], Y = [-cB * sA, cA * cB, sB];      // the phone's own right and top, in the world
+  const now = {
+    right: X.map((n, i) => cO * n - sO * Y[i]), up: X.map((n, i) => sO * n + cO * Y[i]),                 // the same for the screen, whichever way round it is
+    back: [-(cA * sG + cG * sA * sB), -(sA * sG - cA * cG * sB), -cB * cG], t: e.timeStamp, o,           // and where its back points
+  };
+  const p = was, dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  was = now;
+  if (!p || p.o !== o || now.t - p.t > 500 || drag || !root.classList.contains('in')) return;
+  const dx = dot(p.right, now.back), dy = -dot(p.up, now.back);
+  if (Math.hypot(dx, dy) > .4) return;                         // a jump in the reading, not a movement
+  let x = clamp(mx + dx / TILT.x, -1, 1), y = clamp(my + dy / TILT.y, -1, 1);
+  if (on) {                                                    // reading a card: the room still sways, but not so far that the card leaves the screen
+    if (heldAt?.b !== on) heldAt = { b: on, x: mx, y: my };
+    const far = clamp((vw - card.offsetWidth) / 2 - 8, 6, 60) / (half * s);
+    x = clamp(x, heldAt.x - far, heldAt.x + far); y = clamp(y, heldAt.y - .25, heldAt.y + .25);
+  } else heldAt = null;
+  mx = x; my = y; touch = true;
+  if (!tilted) hint.textContent = 'Tilt or drag to look around. Tap a frame.';
+  tilted += Math.hypot(dx, dy);
+  if (tilted > .6) hint.classList.add('gone');
+}
+if (tiltable) {
+  const listen = () => addEventListener('deviceorientation', onTilt), button = $('tilt'), ask = DeviceOrientationEvent.requestPermission?.bind(DeviceOrientationEvent);
+  if (!ask) listen();
+  else {                                                       // iPhones want a tap first, unless they have already said yes
+    const offer = () => { button.hidden = false; hint.hidden = true; };
+    ask().then(a => a === 'granted' ? listen() : offer(), offer);
+    button.addEventListener('click', async () => {
+      const a = await ask().catch(() => 'denied');
+      button.hidden = true; hint.hidden = false;
+      if (a === 'granted') { hint.textContent = 'Tilt or drag to look around. Tap a frame.'; listen(); }
+    });
+  }
+}
+
 if (calm || matchMedia('(hover: none)').matches) hint.textContent = calm && !matchMedia('(hover: none)').matches ? 'Drag to look around. Stop at a frame.' : 'Drag to look around. Tap a frame.';
 addEventListener('resize', size);
 size();
