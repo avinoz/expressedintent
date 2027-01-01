@@ -27,6 +27,8 @@ for n in ORD:
     zz=DIST*row[2]+d*k;wall=(d>0)&(zz<70);flat=(14-DIST*row[2])/k
     c_=(~wall&(d>0)).astype('f');soft=gf(d*c_,2.5)/np.maximum(gf(c_,2.5),1e-4)   # curtain folds: softened
     d=np.where(wall,flat,np.where(zz>70,soft,d)).astype('f');z=d==0
+  if n in('sofa','chair'):                               # seams between cushions are steps in depth, which show as saw teeth once the view tips: make them slopes
+    r={'sofa':4,'chair':2.5}[n];f=(d>0).astype('f');d=np.where(d>0,gf(d*f,r)/np.maximum(gf(f,r),1e-4),0).astype('f')
   for ring in range(6):                                  # a little past the outline, carry the surface on in a straight line
     p=np.pad(d,2);s=np.zeros_like(d);k=np.zeros_like(d);H,W=d.shape
     for v in(-1,0,1):

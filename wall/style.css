@@ -34,7 +34,7 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 .name s{position:relative;display:block;height:1.16em;line-height:1.12;text-decoration:none;white-space:pre}
 .name s::after{content:attr(data-c);position:absolute;left:0;top:122%}
 .name b{display:inline-flex;font-weight:400;vertical-align:top}
-.name i{width:.165em;height:.165em;margin:.762em 0 0 .1em;border-radius:50%;background:oklch(68% .172 50)}   /* the homepage's orange dot, sitting on the line */
+.name i{flex:none;width:.165em;height:.165em;margin:.762em 0 0 .1em;border-radius:50%;background:oklch(68% .172 50)}   /* the homepage's orange dot, sitting on the line */
 .go i{animation:dot .5s 1.5s cubic-bezier(.2,.7,.1,1) backwards}
 @keyframes dot{from{transform:scale(0)}}
 .go s{animation:roll 1.25s calc(var(--n)*55ms) cubic-bezier(.6,0,.1,1) both}
@@ -111,7 +111,7 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
   .bits span:nth-child(2){display:none}
   .name>span,.name>b{display:flex;width:max-content;margin-left:19px}
   .name b span{clip-path:inset(.185em 0 0)}           /* or its letters would roll up into the line above */
-  .name b{margin:-.222em 0 0 calc(19px + .014em)}      /* the I starts where the p ends */
+  .name b{margin:-.285em 0 0 calc(19px + .014em)}      /* close enough for the p to hang between the I and the n */
   #tilt,.js #hint:not([hidden]){bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
   .btn{min-height:44px}
   .shot{height:120px}
