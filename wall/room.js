@@ -176,6 +176,8 @@ function open(b, pin = false) {
   card.classList.toggle('hold', !!card.querySelector('a'));   // only a card with links needs to be reachable
   const cw = card.offsetWidth * k, ch = card.offsetHeight * k, R = d.x + d.w, B = d.y + d.h;
   let x, y;
+  let back = () => {};
+  held.x = px; held.y = py;
   focus.x = focus.y = 0;
   if (vw < 700) {                                             // phones: card under the frame, and walk over to both
     x = d.x + d.w / 2 - cw / 2; y = (B + 30 + ch + d.y) / 2 - CY > roam.y ? d.y - 30 - ch : B + 30;   // or over it, when it hangs low
@@ -184,9 +186,12 @@ function open(b, pin = false) {
     focus.x = CX + (r[0] * u + r[1] * v) * n - VX - px * half;
     focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - py * 150;
   } else {
+    const was = { ...cur };
+    back = () => { Object.assign(cur, was); drawn = ''; };   // measure where the room will come to rest, not mid-glide
+    cur.x = mx; cur.y = my;
     const e = eye(), right = e.x + vw / 2 * k * .92, v = vh / 2 * k * .86;
     const before = d.x - 34 - cw, after = R + 34;              // frames left of Map the Reel open to the left, where the card fits
-    x = (d.x + d.w / 2 < 1000 ? before > e.x - vw / 2 * k * .96 : after + cw >= right) ? before : after;
+    x = (d.x + d.w / 2 < 1000 ? before > e.x - (vw / 2 + 16) * k : after + cw >= right) ? before : after;
     y = clamp((d.y + B - ch) / 2, e.y - v, Math.max(e.y - v, e.y + v - ch));
   }
   const hang = () => { card.own = ` ${at(x, y, 12)} scale(${k})`; drawn = ''; pose(); };
@@ -197,6 +202,7 @@ function open(b, pin = false) {
     y += (Math.max(0, m - r.top) - Math.max(0, r.bottom - vh + m)) * k;
     hang();
   }
+  back();
   card.classList.add('show'); view.classList.add('lit'); hint.classList.add('gone');
 }
 function close() {
@@ -207,12 +213,17 @@ function close() {
 }
 
 let near = 0, wait = 0;
+const held = { x: 0, y: 0 };                                  // where the pointer was when the card opened
+const beside = (e, n) => { const r = e.getBoundingClientRect(); return px > r.left - n && px < r.right + n && py > r.top - n && py < r.bottom + n; };
 const toCard = () => { const r = card.getBoundingClientRect(); return Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top - py, 0, py - r.bottom)); };
 
 // what the mouse is resting on; short waits keep things calm while crossing frames
 function look(now) {
   if (touch || pinned || drag || px < 0) return;
-  const hit = document.elementFromPoint(px, py), over = hit?.closest('#card') ? on : hit?.closest('.f') || null;
+  if (on && px === held.x && py === held.y) { want = null; return; }   // the room may glide on under a resting pointer: that isn't leaving
+  const hit = document.elementFromPoint(px, py);
+  let over = hit?.closest('#card') ? on : hit?.closest('.f') || null;
+  if (!over && on && beside(on, 28)) over = on;
   if (over === on) { want = null; near = toCard(); return; }
   if (on && card.classList.contains('hold')) {                // heading for the card's links: don't switch on the way
     const gap = toCard();
