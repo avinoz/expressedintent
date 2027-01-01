@@ -57,7 +57,6 @@ b+=f'<circle cx="1080" cy="580" r="78" fill="#d98a2b" stroke="{IN}" stroke-width
 S['case']=(1300,700,b)
 # sofa: back and front
 S['cush']=(380,380,'<g transform="rotate(-10 190 190)">'+R(45,45,290,290,'#efb483',34)+''.join(f'<rect x="{70+k*54}" y="50" width="27" height="280" fill="#1f8a4f"/>' for k in range(5))+'</g>')
-S['lamp']=(900,1500,''.join(P('M560 1480C620 1250 860 1150 830 960C800 760 520 720 540 480C560 240 870 120 860 260C850 380 500 330 190 330','none',s,w) for s,w in ((IN,32),('#b4623f',22)))+f'<circle cx="130" cy="330" r="92" fill="#fffaf0" stroke="{IN}" stroke-width="6"/>')
 l=f'<circle cx="500" cy="500" r="490" fill="#f4ecdd" stroke="{IN}" stroke-width="6"/>'
 for k in range(1,16): y=500-490+k*61; w=math.sqrt(max(0,490**2-(y-500)**2)); l+=P(f'M{500-w:.0f} {y:.0f}Q500 {y+46:.0f} {500+w:.0f} {y:.0f}','none','#cdbfa6',4)
 for k in (-390,-210,0,210,390): l+=P(f'M500 10C{500+k*1.3:.0f} 180 {500+k*1.3:.0f} 820 500 990','none','#b3a387',10)

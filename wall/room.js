@@ -7,7 +7,7 @@ let room = $('walls');
 
 /* ---------- the room ---------- */
 // room space: the picture wall is z=0, the floor is y=2200, the corner is x=2950, z comes toward you
-const CX=1400,CY=1130,FLOOR=2200,CORNER=2950;
+const CX=1400,CY=885,FLOOR=2200,CORNER=2950;
 // Faces are drawn in the order they are added, back to front, and each carries the whole camera transform.
 // (Chrome loses surfaces when it has to sort this many in one shared 3D scene.)
 const faces=[];let turned='';
@@ -46,7 +46,6 @@ function solid(x,y,w,h,z,d,r,col,extra=''){
  const f=document.createElement('div');f.className='p';f.style.cssText=`width:${w}px;height:${h}px;transform:${at(x,y,z+d)}`;
  f.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;overflow:visible"><path d="M0 ${h}V${r}A${r} ${r} 0 0 1 ${r} 0H${w-r}A${r} ${r} 0 0 1 ${w} ${r}V${h}Z" fill="${shade(col,1)}" stroke="${INK}" stroke-width="6"/>${extra}</svg>`;add(f)}
 const BR=[106,70,51],line=d=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="6"/>`;
-layer();put('lamp',860,1433,at(2060,790,60));
 // sofa: turned to run along the window, its back to the curtain, facing into the room
 const sofa=at(2850,0,230)+' rotateY(-90deg)',SW=1340,pipe=(w,h)=>`<path d="M16 ${h}V104A88 88 0 0 1 104 16H${w-104}A88 88 0 0 1 ${w-16} 104V${h}" fill="none" stroke="#3f2a1f" stroke-width="5"/>`;
 layer(sofa);solid(205,1600,SW-410,600,0,200,90,BR,line(`M${(SW-410)/2} 0V600`));
@@ -66,7 +65,7 @@ put('tfront',740,250,at(TX,TY,TZ+390));
 put('ttop',740,390,at(TX,TY,TZ)+' rotateX(90deg)');
 layer();put('books',350,130,at(TX+40,TY-130,TZ+250));
 layer();put('vase',440,390,at(TX+330,TY-385,TZ+150));
-layer();put('lantern',760,760,at(1450,-560,800));flat('#3a2f28',6,900,at(1827,-1450,800));
+layer();put('lantern',760,760,at(2130,-760,700));flat('#3a2f28',6,900,at(2507,-1650,700));
 
 
 /* ---------- the camera ---------- */
