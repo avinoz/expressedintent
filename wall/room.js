@@ -185,7 +185,7 @@ function size() {
   const k = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(vw * k); canvas.height = Math.round(vh * k); drawn = '';
   for (const e of [$('pics'), $('top')]) e.style.perspective = s * DIST + 'px';
-  if (on) { const b = on, p = pinned; close(); open(b, p); }
+  if (on) { const b = on, p = pinned; close(); open(b, p); for (const a of $('top').getAnimations({ subtree: true })) a.finish(); }   // the same card, moved: no need to play it again
 }
 // Looking around turns the camera a little and slides the picture, the way a shift lens does
 function pose(draw = true) {                                 // draw = false: only lay out the card and frames, to measure them
@@ -196,13 +196,24 @@ function pose(draw = true) {                                 // draw = false: on
   const t = `rotateX(${-pitch}deg) rotateY(${yaw}deg) scale3d(${s},${s},${s}) translate3d(${-CX}px,${-CY}px,0)`;
   for (const n of ['pics', 'top']) $(n).style.transform = `translate(${x}px,${y}px)`;
   for (const [f, own] of faces) f.style.transform = t + own;
-  if (on) card.style.transform = t + card.own;
+  for (const c of [card, ghost]) if (c?.own) c.style.transform = t + c.own;
   if (draw) paint(turn(yaw, pitch), x, y);
 }
 
 /* ---------- opening a project ---------- */
+let roll = null, ghost = null;                                          // a copy of the card that is leaving, so the next one can open meanwhile
+function leave() {
+  ghost?.remove(); ghost = null;
+  if (calm) return;
+  const now = getComputedStyle(card).clipPath, g = ghost = card.cloneNode(true);
+  g.removeAttribute('id'); g.className = 'card'; g.inert = true; g.ariaHidden = 'true'; g.own = card.own;
+  card.before(g);
+  g.animate([{ clipPath: now === 'none' ? 'inset(0)' : now }, { clipPath: card.shut }], { duration: 260, easing: 'cubic-bezier(.5,0,.7,.2)', fill: 'forwards' })
+    .onfinish = () => { g.remove(); if (ghost === g) ghost = null; };
+}
 function open(b, pin = false) {
   if (on === b) { pinned = pinned || pin; return; }
+  if (on) leave();
   if (on) on.classList.remove('on');
   const d = b.d, k = 1 / s;
   on = b; pinned = pin; want = null; b.classList.add('on');
@@ -239,11 +250,15 @@ function open(b, pin = false) {
     hang();
   }
   back(); drawn = ''; pose();                                 // and straight back to where the room really is, before anything shows
+  card.shut = `inset(${y > B ? '0 0 100% 0' : y + ch < d.y ? '100% 0 0 0' : x > d.x ? '0 100% 0 0' : '0 0 0 100%'})`;   // rolled up against its frame
+  roll?.cancel();
+  roll = calm ? null : card.animate([{ clipPath: card.shut }, { clipPath: 'inset(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.1,1)' });
   card.classList.add('show'); view.classList.add('lit'); hint.classList.add('gone');
 }
 function close() {
   if (!on) return;
   if (card.contains(document.activeElement)) { quiet = true; on.focus({ preventScroll: true }); quiet = false; }
+  leave();
   on.classList.remove('on'); view.classList.remove('lit'); card.classList.remove('show', 'hold'); card.inert = true;
   on = want = null; pinned = false; focus.x = focus.y = 0;
 }
