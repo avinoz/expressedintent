@@ -10,7 +10,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
 // Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
 const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
-const VX = 1337, VY = 1110;                                         // what the middle of the screen looks at before you move
+const VX = 1380, VY = 990;                                          // what the middle of the screen looks at before you move
 const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 2 };   // the camera the pictures were rendered with
 // name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
 const LAYERS = [
@@ -22,7 +22,7 @@ const LAYERS = [
   ["small", 1052, 920, 198, 104, 2, 280184],
   ["big", 1208, 872, 256, 108, 2, 301079],
   ["books", 1364, 856, 98, 46, 2, 329092],
-  ["lantern", 1608, 0, 190, 162, 2, 333745],
+  ["lantern", 1700, 0, 192, 166, 2, 333745],
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
