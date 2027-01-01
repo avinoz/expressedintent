@@ -46,8 +46,9 @@ for g,obs in G.items():
   elif g=='near': x0,y0,x1,y1=560,176,2160,1120          # the part the page opens on, rendered closer up
   else:
     q=[px(o.matrix_world@V(k)) for o in ms for k in o.bound_box];x0=max(0,min(a for a,b in q)-14);x1=min(W,max(a for a,b in q)+14);y0=max(0,min(b for a,b in q)-14);y1=min(H,max(b for a,b in q)+14)
-  st=8 if g=='shell' else 4
-  x0,y0=int(x0//st*st),int(y0//st*st);nx,ny=math.ceil((x1-x0)/st),math.ceil((y1-y0)/st);nx=min(nx,(W-x0)//st);ny=min(ny,(H-y0)//st);x1,y1=x0+nx*st,y0+ny*st
+  st={'shell':8,'near':4}.get(g,2)
+  q=8 if g=='shell' else 4                                # the box stays on a 4 px grid whatever the depth spacing, so pictures and depths always match
+  x0,y0=int(x0//q*q),int(y0//q*q);x1,y1=min(W,x0+math.ceil((x1-x0)/q)*q),min(H,y0+math.ceil((y1-y0)/q)*q);nx,ny=(x1-x0)//st,(y1-y0)//st
   # depth, by casting a ray through every grid point at the fibre-free surfaces
   vs,fs=[],[]
   for o in ms:
@@ -58,6 +59,7 @@ for g,obs in G.items():
       d=R@V(((x0+i*st-W/2)/F,-(y0+j*st-H/2)/F,-1));h=bv.ray_cast(C,d.normalized())
       if h[0]: dep[j,i]=-(Ri@(h[0]-C)).z/U
   np.save(O+g+'.npy',dep)
+  if not SPP: json.dump(dict(x=x0,y=y0,nx=nx,ny=ny,st=st),open(O+g+'.json','w'));print('depth',g,(x0,y0,x1,y1),flush=True);continue   # 0 samples: depths only
   for k,os_ in G.items():
     for o in os_: o.visible_camera=False
   for o in obs: o.visible_camera=True

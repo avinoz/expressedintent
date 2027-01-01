@@ -15,13 +15,13 @@ const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 2 };   // the camera t
 const LAYERS = [
   ["shell", 0, 0, 325, 180, 8, 0],
   ["near", 560, 176, 400, 236, 4, 59006],
-  ["sofa", 1452, 764, 199, 90, 4, 154043],
-  ["cushions", 1648, 736, 43, 41, 4, 172243],
-  ["chair", 924, 732, 101, 81, 4, 174091],
-  ["small", 1144, 924, 103, 53, 4, 182455],
-  ["big", 1288, 876, 134, 54, 4, 188071],
-  ["books", 1476, 852, 39, 24, 4, 195496],
-  ["lantern", 1608, 0, 95, 81, 4, 196496]
+  ["sofa", 1452, 764, 398, 180, 2, 154043],
+  ["cushions", 1648, 736, 86, 82, 2, 226262],
+  ["chair", 924, 732, 202, 162, 2, 233483],
+  ["small", 1144, 924, 206, 106, 2, 266572],
+  ["big", 1288, 876, 268, 108, 2, 288721],
+  ["books", 1476, 852, 78, 48, 2, 318042],
+  ["lantern", 1608, 0, 190, 162, 2, 321913]
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
@@ -36,22 +36,23 @@ const canvas = $('room'), gl = canvas.getContext('webgl2', { alpha: false, antia
 if (!gl) { document.documentElement.classList.remove('js'); return; }   // no 3D here: leave the plain list
 
 const VERT = `#version 300 es
-in vec3 p; uniform mat3 turn; uniform vec4 lens, box; uniform float flen; out vec2 uv, ray;
+in vec3 p; uniform mat3 turn; uniform vec4 lens; uniform float flen; out vec3 spot;
 const float D = ${DIST};
 void main(){
-  uv = (p.xy - box.xy) / box.zw;
-  ray = (p.xy - vec2(${SHOT.w / 2}, ${SHOT.h / 2})) / ${SHOT.f}.;
+  vec2 ray = (p.xy - vec2(${SHOT.w / 2}, ${SHOT.h / 2})) / ${SHOT.f}.;
+  spot = vec3(ray, 1.) * p.z;                                        // divided again per pixel, so straight edges stay straight
   vec3 v = turn * vec3(ray * p.z, D - p.z);                          // from the render's camera to the one looking now
   float d = D - v.z;
   gl_Position = vec4((v.xy * flen + lens.zw * d) * lens.xy, 1.1429 * d - 1714.3, d);
 }`;
 const FRAG = `#version 300 es
 precision highp float;
-in vec2 uv, ray; uniform sampler2D tex; uniform mat3 home; uniform vec4 open; uniform float dim, wall; uniform vec2 px; out vec4 col;
+in vec3 spot; uniform sampler2D tex; uniform vec4 box; uniform mat3 home; uniform vec4 open; uniform float dim, wall, soft; uniform vec2 px; out vec4 col;
 void main(){
+  vec2 ray = spot.xy / spot.z, uv = (ray * ${SHOT.f}. + vec2(${SHOT.w / 2}, ${SHOT.h / 2}) - box.xy) / box.zw;
   vec4 c = texture(tex, uv);
   if (wall > 1.5) { vec2 k = min(uv, 1. - uv) * 40.; c *= clamp(min(k.x, k.y), 0., 1.); }   // the close-up fades into the room around it
-  if (c.a < .01) discard;
+  if (wall < .5 && (soft > .5) == (c.a > .5) || c.a < .01) discard;
   float lit = 0.;
   if (wall > .5 && dim > 0.) {                                       // the open frame keeps its light: find this spot on the picture wall
     vec3 e = vec3(0., 0., ${DIST}) * home, r = vec3(ray, -1.) * home;
@@ -69,7 +70,7 @@ for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]
 }
 gl.linkProgram(prog); gl.useProgram(prog);
 const U = {};
-for (const n of ['turn', 'lens', 'box', 'flen', 'home', 'open', 'dim', 'wall', 'px']) U[n] = gl.getUniformLocation(prog, n);
+for (const n of ['turn', 'lens', 'box', 'flen', 'home', 'open', 'dim', 'wall', 'soft', 'px']) U[n] = gl.getUniformLocation(prog, n);
 gl.uniformMatrix3fv(U.home, true, home);
 gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 gl.clearColor(.72, .64, .53, 1);
@@ -114,7 +115,10 @@ function paint(t, x, y) {
     if (p.wall > 1) gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniform4fv(U.box, p.box); gl.uniform1f(U.wall, p.wall);
     gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.bindVertexArray(p.vao);
-    gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0);
+    gl.uniform1f(U.soft, 0); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0);
+    if (p.wall) continue;
+    gl.depthMask(false); gl.uniform1f(U.soft, 1);                    // soft edges go on after, without hiding what is drawn next
+    gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0); gl.depthMask(true);
   }
 }
 
@@ -140,7 +144,7 @@ const eye = () => ({ x: clamp(VX + cur.x * half + shift.x, CX - roam.x, CX + roa
 
 function size() {
   vw = innerWidth; vh = innerHeight; s = Math.max(vh / 800, vw / 1900) * SHOT.f / DIST; half = spread();
-  const edge = (n, v) => Math.max(0, (n / 2 - 125) * DIST / SHOT.f - v / 2 / s);      // how far the view can slide before the render runs out
+  const edge = (n, v) => Math.max(0, (n / 2 - 155) * DIST / SHOT.f - v / 2 / s);      // how far the view can slide before the render runs out
   roam = { x: edge(SHOT.w, vw), y: edge(SHOT.h, vh) };
   const k = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(vw * k); canvas.height = Math.round(vh * k); drawn = '';
@@ -176,8 +180,10 @@ function open(b, pin = false) {
   focus.x = focus.y = 0;
   if (vw < 700) {                                             // phones: card under the frame, and walk over to both
     x = d.x + d.w / 2 - cw / 2; y = (B + 30 + ch + d.y) / 2 - CY > roam.y ? d.y - 30 - ch : B + 30;   // or over it, when it hangs low
-    focus.x = d.x + d.w / 2 + 40 - VX - (touch ? mx : cur.x) * half;
-    focus.y = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 + 36 * k - VY - (touch ? my : cur.y) * 150;
+    const px = touch ? mx : cur.x, py = touch ? my : cur.y, r = turn(SHOT.yaw + px * 6, SHOT.pitch + py * 2.5);
+    const u = d.x + d.w / 2 - CX, v = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 - CY, n = DIST / (DIST - r[6] * u - r[7] * v);   // where that middle lands once the room has turned
+    focus.x = CX + (r[0] * u + r[1] * v) * n - VX - px * half;
+    focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - py * 150;
   } else {
     const e = eye(), right = e.x + vw / 2 * k * .92, v = vh / 2 * k * .86;
     x = R + 34 + cw < right ? R + 34 : d.x - 34 - cw;

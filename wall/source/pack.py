@@ -2,6 +2,7 @@
 import sys,json,os,numpy as np
 from PIL import Image,ImageFilter
 I,O=sys.argv[1]+'/',sys.argv[2]+'/';os.makedirs(O,exist_ok=True)
+YAW,PITCH,DIST=14,2,5118.75                             # the camera in layers.py
 ORD=['shell','near','sofa','cushions','chair','small','big','books','lantern'];tab=[];blob=b''
 from scipy.ndimage import gaussian_filter as gf
 gb=lambda a,r:np.stack([gf(a[...,k].astype('f'),r,truncate=3) for k in range(a.shape[2])],-1)
@@ -19,6 +20,19 @@ for n in ORD:
   im=np.concatenate([x,al],-1)
   Image.fromarray((np.clip(im,0,1)*255+.5).astype('uint8')).convert('RGB' if n in('shell','near') else 'RGBA').save(f'{O}{n}.webp',quality=84 if n in('shell','near') else 88,method=6,exact=True)
   m=json.load(open(I+n+'.json'));d=np.load(I+n+'.npy');z=d==0                # where a ray missed, take the nearest depth
+  if n in('shell','near'):                               # the wall and its frames are as good as flat: one clean plane keeps every edge straight
+    c,s,C,S=[f(np.radians(a)) for a in(YAW,PITCH) for f in(np.cos,np.sin)];jj,ii=np.mgrid[0:d.shape[0],0:d.shape[1]]
+    X,Y=(m['x']+ii*m['st']-1300)/1500,(m['y']+jj*m['st']-720)/1500
+    row=np.array([s,S*c,C*c]);k=X*row[0]+Y*row[1]-row[2]                    # how fast z changes along each ray
+    zz=DIST*row[2]+d*k;wall=(d>0)&(zz<70);flat=(14-DIST*row[2])/k
+    c_=(~wall&(d>0)).astype('f');soft=gf(d*c_,2.5)/np.maximum(gf(c_,2.5),1e-4)   # curtain folds: softened
+    d=np.where(wall,flat,np.where(zz>70,soft,d)).astype('f');z=d==0
+  for ring in range(6):                                  # a little past the outline, carry the surface on in a straight line
+    p=np.pad(d,2);s=np.zeros_like(d);k=np.zeros_like(d);H,W=d.shape
+    for v in(-1,0,1):
+      for u in(-1,0,1):
+        a=p[2+v:2+v+H,2+u:2+u+W];b=p[2+2*v:2+2*v+H,2+2*u:2+2*u+W];ok=(a>0)&(b>0)&(abs(a-b)<60)&((u!=0)|(v!=0));s+=np.where(ok,2*a-b,0);k+=ok
+    d=np.where((d==0)&(k>0),s/np.maximum(k,1),d)
   while (z&(d==0)).any() and (d>0).any():
     p=np.pad(d,1);s=np.zeros_like(d);k=np.zeros_like(d)
     for j in(-1,0,1):
