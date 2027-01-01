@@ -91,7 +91,7 @@ ul{list-style:none;padding:0}
 }
 @media (max-height:700px){.shot{height:96px}}
 @media (prefers-reduced-motion:reduce){
-  *{transition-duration:.01s!important}
+  *{transition:none!important}
   .go s{animation:none;transform:translateY(-122%)}
   .bits i,.name i{animation:none!important}
 }
