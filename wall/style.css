@@ -96,6 +96,89 @@ ul{list-style:none;padding:0}
   .bits i,.show .shot,.show .words>*{animation:none}
 }
 
+/* ---------- the books on the table, and the article inside (book.js) ---------- */
+.stack{width:352px;height:150px}
+.stack span{position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);padding:28px 38px;border:6px solid var(--line);border-radius:9px;background:var(--paper);font:500 44px/1 var(--sans);white-space:nowrap;visibility:hidden}
+.stack.on span{visibility:visible}
+@media (hover:none){.stack.on span{visibility:hidden}}
+.pg h2,.pg h3,.pg dt,.say,.title{font-family:var(--serif);font-weight:400}
+.pg h2{font-size:78px;line-height:.94;letter-spacing:-.035em}
+.stand{margin-top:20px;font-size:20px;line-height:1.4;color:var(--ink-2);text-wrap:pretty}
+.cols{margin-top:26px;font-size:17px;line-height:1.5}
+.cols p+p{text-indent:1.2em}
+.cols p:first-child::first-letter{float:left;padding:7px 8px 0 0;font:400 77px/.78 var(--serif);color:#b3261e}
+.pg dl{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-top:12px;border-top:2px solid var(--ink)}
+.pg dt{font-size:44px;line-height:1.05}
+.pg dd{margin-top:2px;font-size:14px;line-height:1.35;color:var(--ink-2)}
+.pg ol{list-style:none;padding:0;margin-top:30px}
+.pg li{display:grid;grid-template-columns:112px 1fr;padding:18px 0;border-top:1px solid #cfc8ba}
+.pg h3{font-size:28px;line-height:1;letter-spacing:-.022em}
+.pg li p{font-size:17px;line-height:1.45;text-wrap:pretty}
+.end{background:#c93325;color:#fff8ea}
+.say{font-size:82px;line-height:.96;letter-spacing:-.035em}
+.end div{font-size:18px;line-height:1.45}
+.end .btn{margin-top:16px;min-height:46px;padding:0 17px;border-color:var(--paper);background:var(--paper);color:var(--ink);font-size:15px}
+.end .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+.js #about{display:none}
+.js.reading #about{display:block;position:fixed;inset:0;overflow:hidden;color:var(--ink)}
+.js.reading .plates,.js.reading #hint,.js.reading #tilt{opacity:0;visibility:hidden}
+.reading .stack span{visibility:hidden}
+#flight{position:absolute;inset:0}
+html:not(.js) #flight,html:not(.js) #shut{display:none}
+.book{position:absolute;left:50%;top:50%;width:0;height:0}
+.book,.block,.hinge{transform-style:preserve-3d}
+.block i{position:absolute;display:block}
+.back,.page{width:600px;height:790px}
+.block .back{left:0;top:-395px;background:#a82a1e;transform:translateZ(calc(var(--t)*-1))}
+.block .back::after{content:"";position:absolute;inset:0;box-shadow:0 0 90px 24px rgb(0 0 0/.62);opacity:var(--fall,0)}
+.head,.foot{left:0;width:592px;height:var(--t);transform-origin:0 0}
+.foot{top:392px;transform:rotateX(-90deg)}
+.head{top:-392px;transform:rotateX(-90deg)}
+.head,.foot,.fore{background:#c9b89c;border:solid #b02c20;border-width:0 0 10px}
+.fore{left:592px;top:-388px;width:var(--t);height:776px;border-width:0 10px 0 0;transform-origin:0 0;transform:rotateY(90deg)}
+.spine{left:0;top:-395px;width:var(--t);height:790px;background:#e03a2c;transform-origin:0 0;transform:rotateY(90deg)}
+.spine b{position:absolute;left:50%;top:50%;font:600 66px/1 "Arial Narrow","Roboto Condensed",var(--sans);letter-spacing:-.03em;white-space:nowrap;color:#fff3df;transform:translate(-50%,-50%) rotate(90deg) scale(.82,-1)}
+.page{position:absolute;left:0;top:-395px;overflow:hidden;background:var(--paper);backface-visibility:hidden}
+.hinge{position:absolute;left:0;top:0;width:0;height:0}
+.hinge .rear{left:-600px;transform:rotateY(180deg);transform-origin:100% 50%}
+.hinge .page::after,.under::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(40 25 10/.26),transparent 15%)}
+.hinge .rear::after{background:linear-gradient(270deg,rgb(40 25 10/.26),transparent 15%)}
+.hinge .page::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:#1a0d05;opacity:var(--shade,0)}
+.cover .front{background:#d2382a;color:#fff3df}
+.cover .front::after{background:linear-gradient(90deg,rgb(60 0 0/.3),transparent 7%)}
+.title{position:absolute;inset:46px;font-size:128px;line-height:.86;letter-spacing:-.035em}
+.title svg{position:absolute;right:0;bottom:0;width:84px}
+.page .photo{display:block;width:100%;height:100%;object-fit:cover}
+.page .pg{position:absolute;inset:0;padding:48px 50px 40px}
+.page .cols{columns:2;column-gap:26px;font-size:16px}
+.page dl{position:absolute;left:50px;right:50px;bottom:72px}
+.page .end{display:flex;flex-direction:column;justify-content:space-between}
+.settled .leaf .page{cursor:pointer}
+.folio{position:absolute;left:50px;right:50px;bottom:24px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink-2)}
+.folio button{margin:0 -10px;padding:10px;border:0;background:none;font:inherit;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.folio button:hover{color:var(--accent)}
+#shut{position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer}
+#shut:hover{background:var(--ink);color:var(--paper)}
+
+/* one scrolling page: small screens, and the plain page */
+.js .sheet{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;visibility:hidden;z-index:1}
+.js .sheeted .sheet{visibility:visible}
+.sheeted #flight{visibility:hidden}
+.sheet .pg{padding:28px max(22px,calc(50% - 300px)) 40px;background:var(--paper)}
+.sheeted .pg{animation:up .6s cubic-bezier(.2,.7,.1,1) backwards}
+@keyframes up{from{transform:translateY(60vh)}}
+.sheet .photo{display:block;width:100%;height:85vw;max-height:70vh;object-fit:cover;object-position:50% 78%}
+.sheet .pg h2{font-size:clamp(50px,15vw,78px)}
+.sheet .cols{font-size:17px;line-height:1.55}
+.sheet dl{margin-top:30px}
+.sheet .pg li{grid-template-columns:92px 1fr}
+.sheet .end{background:#c93325;padding-top:44px;padding-bottom:max(56px,env(safe-area-inset-bottom))}
+.sheet .say{font-size:clamp(50px,15vw,82px)}
+.sheet .end div{margin-top:56px}
+html:not(.js) .sheet{max-width:700px;margin:0 auto 110px}
+@media (prefers-reduced-motion:reduce){.sheeted .pg{animation:none}}
+
 /* without scripting */
 html:not(.js) #view{padding:32px 24px 96px}
 html:not(.js) #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:40px 32px}

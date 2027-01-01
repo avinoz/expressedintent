@@ -6,7 +6,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------- the room ---------- */
-// The room is a 3D render saved as nine pictures: the empty room, a sharper close-up of its middle, then each piece of furniture. depth.bin says how far
+// The room is a 3D render saved as ten pictures: the empty room, a sharper close-up of its middle, then each piece of furniture. depth.bin says how far
 // away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
 // Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
 const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
@@ -23,6 +23,7 @@ const LAYERS = [
   ["big", 1208, 872, 256, 108, 2, 301079],
   ["books", 1364, 856, 98, 46, 2, 329092],
   ["lantern", 1608, 0, 190, 162, 2, 333745],
+  ["red", 1364, 856, 98, 46, 2, 364878],                              // the book that opens (source/unstack.py)
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
@@ -96,7 +97,7 @@ function part([name, x, y, nx, ny, st, from], img, depth) {
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
-  return { vao, tex, n: t.length, box: [x, y, nx * st, ny * st], wall: { shell: 1, near: 2 }[name] || 0 };
+  return { vao, tex, n: t.length, name, box: [x, y, nx * st, ny * st], wall: { shell: 1, near: 2 }[name] || 0 };
 }
 
 /* ---------- the opening ---------- */
@@ -130,24 +131,27 @@ async function intro(loading) {
   root.classList.add('out');
   await pause(calm ? 30 : 1180);
   removeEventListener('resize', fit);
-  root.classList.add('in'); root.classList.remove('out'); view.inert = false;
+  root.classList.add('in'); root.classList.remove('out'); view.inert = about.open;
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp?v=2`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin?v=2').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
 }
-function paint(t, x, y) {
+function paint(t, x, y, zoom) {
   if (!parts) return;
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix3fv(U.turn, true, since(t));
-  gl.uniform4f(U.lens, 2 / vw, -2 / vh, x, y); gl.uniform1f(U.flen, s * DIST);
-  gl.uniform2f(U.px, canvas.width, canvas.height); gl.uniform1f(U.dim, dim);
+  gl.uniform4f(U.lens, 2 / vw, -2 / vh, x, y); gl.uniform1f(U.flen, s * DIST * zoom);
+  gl.uniform2f(U.px, canvas.width, canvas.height); 
   for (const p of parts) {
+    const book = p.name === 'books' || p.name === 'red';
+    if (p.name === 'red' && about.up) continue;                     // it has left the table
+    gl.uniform1f(U.dim, book ? dim * (1 - glow) : dim);
     if (p.wall > 1) gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniform4fv(U.box, p.box); gl.uniform1f(U.wall, p.wall);
     gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.bindVertexArray(p.vao);
@@ -169,8 +173,16 @@ const frames = [...document.querySelectorAll('#list .frame')].map(b => {
   $('pics').append(b); return b;
 });
 
+// the books on the table: a pane standing along their spines
+const stack = document.createElement('button');
+stack.type = 'button'; stack.className = 'f stack'; stack.ariaLabel = 'About us: open the book'; stack.ariaHasPopup = 'dialog';
+stack.innerHTML = '<span aria-hidden="true">Open “About us”</span>';
+stack.d = { x: 1640, y: 0, w: 300, h: 0 };                       // roughly where they sit against the wall, for turning to them
+faces.push([stack, ` ${at(1073, 1720, 1368)} rotateY(16deg)`]);
+$('pics').append(stack); frames.push(stack);
+
 /* ---------- the camera ---------- */
-let vw, vh, s, half, roam, drawn = '', dim = 0;           // s: screen pixels per room unit at the wall
+let vw, vh, s, half, roam, drawn = '', dim = 0, glow = 0;           // s: screen pixels per room unit at the wall
 let mx = 0, my = 0;                                   // where the pointer (or a drag, or the keys) asks to look, -1 to 1
 let on = null, touch = false, pinned = false, drag = null, swallow = false, px = -1, py = -1;
 let want = null, wantAt = 0, last = 0;
@@ -190,14 +202,16 @@ function size() {
 // Looking around turns the camera a little and slides the picture, the way a shift lens does
 function pose(draw = true) {                                 // draw = false: only lay out the card and frames, to measure them
   const e = eye(), yaw = SHOT.yaw + cur.x * 6, pitch = SHOT.pitch + cur.y * 2.5, x = (CX - e.x) * s, y = (CY - e.y) * s;
-  const key = [yaw, pitch, x, y].map(n => n.toFixed(3)).join() + dim.toFixed(3);
+  const key = [yaw, pitch, x, y, dim, glow, about.time].map(n => n.toFixed(3)).join();
   if (key === drawn) return;
   drawn = key;
   const t = `rotateX(${-pitch}deg) rotateY(${yaw}deg) scale3d(${s},${s},${s}) translate3d(${-CX}px,${-CY}px,0)`;
   for (const n of ['pics', 'top']) $(n).style.transform = `translate(${x}px,${y}px)`;
   for (const [f, own] of faces) f.style.transform = t + own;
   for (const c of [card, ghost]) if (c?.own) c.style.transform = t + c.own;
-  if (draw) paint(turn(yaw, pitch), x, y);
+  if (!draw) return;
+  const t3 = turn(yaw, pitch), c = about.pose({ turn: t3, x, y, s, vw, vh, CX, CY, DIST }), z = c.zoom;
+  paint(t3, (x - c.x) * z + c.x, (y - c.y) * z + c.y, z);          // closing in on the books
 }
 
 /* ---------- opening a project ---------- */
@@ -213,8 +227,14 @@ function leave() {
 }
 function open(b, pin = false) {
   if (on === b) { pinned = pinned || pin; return; }
-  if (on) leave();
-  if (on) on.classList.remove('on');
+  if (on) { if (on !== stack) leave(); on.classList.remove('on'); }
+  if (b === stack) {                                          // the books only light up; a click opens them
+    on = b; pinned = pin; want = null; b.classList.add('on');
+    card.classList.remove('show', 'hold'); card.inert = true; focus.x = focus.y = 0; held.x = px; held.y = py;
+    gl.uniform4f(U.open, 1e5, 1e5, 1e5, 1e5);
+    view.classList.add('lit'); hint.classList.add('gone'); about.warm();
+    return;
+  }
   const d = b.d, k = 1 / s;
   on = b; pinned = pin; want = null; b.classList.add('on');
   gl.uniform4f(U.open, b.d.x, b.d.y, b.d.x + b.d.w, b.d.y + b.d.h);
@@ -258,7 +278,7 @@ function open(b, pin = false) {
 function close() {
   if (!on) return;
   if (card.contains(document.activeElement)) { quiet = true; on.focus({ preventScroll: true }); quiet = false; }
-  leave();
+  if (on !== stack) leave();
   on.classList.remove('on'); view.classList.remove('lit'); card.classList.remove('show', 'hold'); card.inert = true;
   on = want = null; pinned = false; focus.x = focus.y = 0;
 }
@@ -270,11 +290,11 @@ const toCard = () => { const r = card.getBoundingClientRect(); return Math.hypot
 
 // what the mouse is resting on; short waits keep things calm while crossing frames
 function look(now) {
-  if (touch || pinned || drag || px < 0 || !root.classList.contains('in')) return;
+  if (about.open || touch || pinned || drag || px < 0 || !root.classList.contains('in')) return;
   if (on && px === held.x && py === held.y) { want = null; return; }   // the room may glide on under a resting pointer: that isn't leaving
   const hit = document.elementFromPoint(px, py);
   let over = hit?.closest('#card') ? on : hit?.closest('.f') || null;
-  if (!over && on && beside(on, 28)) over = on;
+  if (!over && on && beside(on, on === stack ? 8 : 28)) over = on;
   if (over === on) { want = null; near = toCard(); return; }
   if (on && card.classList.contains('hold')) {                // heading for the card's links: don't switch on the way
     const gap = toCard();
@@ -291,15 +311,29 @@ function tick(now) {
   last = now;
   cur.x += (mx - cur.x) * k; cur.y += (my - cur.y) * k;
   shift.x += (focus.x - shift.x) * k; shift.y += (focus.y - shift.y) * k;
-  const to = on ? 1 : 0;
+  about.tick(dt);
+  const to = on || about.open ? 1 : 0, lit = on === stack && !about.open ? 1 : 0;
+  glow = lit || (about.up ? 0 : glow * Math.exp(-dt / 110) * (dim > .004));
   dim = Math.abs(to - dim) < .004 ? to : dim + (to - dim) * (1 - Math.exp(-dt / (calm ? 1 : 110)));
   look(now); pose();
   requestAnimationFrame(tick);
 }
 
+/* ---------- the book on the table ---------- */
+const about = makeAbout(calm, () => {                          // called once it is back on the stack
+  view.inert = false; document.querySelector('.plates').inert = false;
+  quiet = true; stack.focus({ preventScroll: true }); quiet = false;
+});
+function read() {
+  close(); drag = null; mx = cur.x; my = cur.y;                // hold the room still from here
+  view.inert = true; document.querySelector('.plates').inert = true;
+  about.start();
+}
+
 /* ---------- pointer, touch, keys ---------- */
 const drags = e => e.pointerType !== 'mouse' || calm;         // with reduced motion the mouse drags instead of steering
 addEventListener('pointermove', e => {
+  if (about.open) return;
   if (e.pointerType === 'mouse') {
     px = e.clientX; py = e.clientY;
     touch = pinned = false;
@@ -323,7 +357,7 @@ addEventListener('pointerup', () => { swallow = !!drag?.moved; drag = null; });
 addEventListener('pointercancel', () => { drag = null; });
 document.documentElement.addEventListener('pointerleave', () => {
   px = -1;
-  if (touch || pinned) return;
+  if (touch || pinned || about.open) return;
   close(); if (!calm) mx = my = 0;
 });
 view.addEventListener('dragstart', e => e.preventDefault());
@@ -332,6 +366,7 @@ view.addEventListener('click', e => {
   if (e.target.closest('#card')) return;
   const b = e.target.closest('.f');
   if (!b) { close(); return; }
+  if (b === stack) { read(); return; }
   if (touch && e.detail && on !== b) { e.preventDefault(); open(b, true); return; }   // first tap opens the card, second follows the link
   if (!b.href) open(b);
 });
@@ -347,11 +382,12 @@ for (const b of frames) b.addEventListener('focus', () => {
   open(b, true);
 });
 addEventListener('keydown', e => {
+  if (about.open) return;                                     // book.js has the keys
   const step = { ArrowLeft: [-.3, 0], ArrowRight: [.3, 0], ArrowUp: [0, -.5], ArrowDown: [0, .5] }[e.key];
   if (step) { e.preventDefault(); close(); px = -1; hint.classList.add('gone'); mx = clamp(mx + step[0], -1, 1); my = clamp(my + step[1], -1, 1); }
   if (e.key === 'Escape') { close(); px = -1; }
   if (e.key !== 'Tab' || !on) return;
-  const links = [...card.querySelectorAll('a')], i = links.indexOf(document.activeElement);
+  const links = on === stack ? [] : [...card.querySelectorAll('a')], i = links.indexOf(document.activeElement);
   const go = t => { e.preventDefault(); t.focus({ preventScroll: true }); };
   if (document.activeElement === on && !e.shiftKey && links[0]) go(links[0]);
   else if (i === 0 && e.shiftKey) { quiet = true; go(on); quiet = false; }
@@ -371,7 +407,7 @@ const hand = matchMedia('(hover: none)').matches, tiltable = hand && !calm && 'D
 const TILT = { x: Math.sin(25 * Math.PI / 180), y: Math.sin(16 * Math.PI / 180) };   // how far to turn it to see from the middle to either end
 let was = null, tilted = 0, heldAt = null;
 function onTilt(e) {
-  if (e.beta === null || e.gamma === null) return;
+  if (about.open || e.beta === null || e.gamma === null) return;
   const r = Math.PI / 180, a = (e.alpha || 0) * r, b = e.beta * r, g = e.gamma * r, o = (screen.orientation?.angle ?? window.orientation ?? 0) * r;
   const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g), cO = Math.cos(o), sO = Math.sin(o);
   const X = [cA * cG - sA * sB * sG, sA * cG + cA * sB * sG, -cB * sG], Y = [-cB * sA, cA * cB, sB];      // the phone's own right and top, in the world
