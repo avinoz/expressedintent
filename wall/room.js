@@ -1,4 +1,5 @@
 (() => {
+const HERE = new URL('.', document.currentScript.src).href;         // the page is one folder up from the pictures
 if (location.search === '?plain') return;                           // the plain list, asked for when the room could not load
 const $ = id => document.getElementById(id);
 const view = $('view'), card = $('card'), hint = $('hint');
@@ -139,8 +140,8 @@ async function intro(loading) {
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp?v=7`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin?v=7').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=7`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=7').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
