@@ -1,101 +1,65 @@
-/* The wall. Frames are placed in wall units (see --x --y --w --h on each item); --u turns a unit into pixels. */
-:root{
-  --u:.9px;
-  --ink:#171a20; --ink-2:#4b4d52; --paper:#fbf8f1; --rule:#dcd5c6; --accent:#b5452f;
-  --serif:"Hedvig Letters Serif",ui-serif,Georgia,serif; --sans:"Geist",ui-sans-serif,system-ui,sans-serif;
-  --ease:cubic-bezier(.16,1,.3,1); --shade:rgba(18,15,13,.64);
-}
+/* The room. Every face is placed by room.js; this file covers the look, the card and the plain no-script list. */
+:root{--ink:#171a20;--ink-2:#4b4d52;--paper:#fffdf7;--line:#3a2f28;--accent:#a84232;
+  --serif:"Hedvig Letters Serif",ui-serif,Georgia,serif;--sans:"Geist",ui-sans-serif,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
-body{font-family:var(--sans);color:var(--ink);background:#e7e0d3;-webkit-font-smoothing:antialiased}
+body{font-family:var(--sans);color:var(--ink);background:#dcc7a5;-webkit-font-smoothing:antialiased}
 ul{list-style:none;padding:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.btn,.plates a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:3px;font-size:14px;font-weight:500;color:inherit;text-decoration:none;white-space:nowrap}
+:focus-visible{outline:3px solid #e8863c;outline-offset:3px}
+
+/* room */
+.js body{overflow:hidden;overscroll-behavior:none}
+.js #view{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.js #list{display:none}
+.set{display:none}
+.js .set{display:block;position:absolute;inset:0;perspective:1500px;pointer-events:none}
+.p,.f{position:absolute;left:50%;top:50%;transform-origin:0 0;will-change:transform}
+.p{background-size:100% 100%}
+.side{backface-visibility:hidden}
+.f{display:block;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.f img{display:block;width:100%;height:100%;pointer-events:none}
+.f:focus-visible{outline-width:10px;outline-offset:-8px}
+/* whatever the walls and floor don't reach */
+#walls{background:linear-gradient(#dcc7a5 50%,#a8713f 50%)}
+/* one project is open: everything but its frame goes darker */
+#walls,#front,.f{transition:filter .4s}
+.lit #walls,.lit #front,.lit .f:not(.on){filter:brightness(.42)}
+
+/* card: hangs on the wall's own plane */
+#card{position:absolute;left:50%;top:50%;transform-origin:0 0;width:320px;background:var(--paper);border:2px solid var(--line);border-radius:4px;overflow:hidden;opacity:0;visibility:hidden}
+#card.show{opacity:1;visibility:visible;transition:opacity .3s .08s}
+#card.hold{pointer-events:auto}
+.shot{display:block;width:100%;height:160px;object-fit:cover;object-position:top;border-bottom:2px solid var(--line)}
+.words{padding:18px 20px 20px}
+.words h2{font:400 34px/1 var(--serif);letter-spacing:-.022em}
+.when{margin-top:8px;font-size:14px;color:var(--ink-2)}
+.txt{margin-top:12px;font-size:16px;line-height:1.45;text-wrap:pretty}
+.tags{margin-top:10px;font-size:14px;line-height:1.4;color:var(--ink-2);text-wrap:pretty}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn,.plates a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:3px;font-size:14px;font-weight:500;color:inherit;text-decoration:none;white-space:nowrap}
 .btn{border:1px solid var(--ink);transition:background .2s,color .2s}
 .btn:first-child,.btn:hover{background:var(--ink);color:var(--paper)}
 .btn:first-child:hover{background:var(--accent);border-color:var(--accent)}
-:focus-visible{outline:3px solid #e8863c;outline-offset:3px}
 
-/* ---------- posters ---------- */
-.frame{display:block;position:relative;padding:calc(var(--m)*var(--u) + 9*var(--u));border:0;font:inherit;color:inherit;text-decoration:none;cursor:pointer;
-  background:#fdfbf6;border-radius:1px;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-/* the moulding: four walnut edges, lit from the upper left */
-.frame::before{content:"";position:absolute;inset:0;border:calc(9*var(--u)) solid;border-color:#7d6450 #55412f #49372a #6c5543;box-shadow:inset 0 0 0 1px rgba(30,20,12,.55);z-index:2;pointer-events:none;border-radius:1px}
-.art{display:block;position:relative;width:100%;height:100%;overflow:hidden;container-type:inline-size;background:#f2ecdf}
-.frame::after{content:"";position:absolute;inset:calc(9*var(--u));box-shadow:inset calc(3*var(--u)) calc(5*var(--u)) calc(9*var(--u)) rgba(25,18,10,.3);pointer-events:none}
-.art img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.glass{position:absolute;inset:calc(9*var(--u));overflow:hidden;pointer-events:none}
-.glass::before{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(112deg,transparent 41%,rgba(255,255,255,.13) 44%,rgba(255,255,255,.05) 53%,transparent 53.3%,transparent 55%,rgba(255,255,255,.09) 55.3%,transparent 60%);transform:translate3d(calc(var(--mx,0)*-38%),0,0)}
-.t{position:absolute;font-weight:700;letter-spacing:-.045em;line-height:.9;text-align:left}
-.t-kilo{left:7cqw;bottom:5cqw;font-size:28cqw;color:#1f3a30}
-.t-kin{left:0;bottom:0;padding:3.5cqw 5cqw 4cqw;background:#f2e9d8;color:#2b4a8c;font-size:13cqw}
-.t-reel{left:7cqw;bottom:8cqw;font-family:var(--serif);font-weight:400;font-size:15cqw;letter-spacing:-.03em;color:#efe5d0}
-.t-qadium{left:0;right:0;bottom:7.5cqw;text-align:center;font-size:20cqw;color:#1c2b4a}
-.t-nvidia{left:0;right:0;bottom:7cqw;text-align:center;font-size:17cqw;color:#10161a}
-.t-fruit{right:6cqw;bottom:6cqw;text-align:right;font-family:var(--serif);font-weight:400;font-size:16cqw;color:#1b1a1c}
-.t-studio{inset:0;padding:8cqw;background:#b5452f;color:#f7ecdc}
-.t-studio b{font-size:31cqw;font-weight:700;line-height:.84}
-.t-studio svg{position:absolute;right:8cqw;bottom:8cqw;width:34cqw}
-.t-studio i{position:absolute;left:8cqw;bottom:8cqw;width:min-content;font-size:8cqw;font-style:normal;font-weight:500;line-height:1;letter-spacing:-.03em}
-
-/* ---------- details, as written on the page and in the card ---------- */
-.shot{display:block;width:100%;height:190px;object-fit:cover;object-position:top;border-bottom:1px solid var(--rule)}
-.words{padding:20px 22px 22px}
-.words h2{font:400 36px/1 var(--serif);letter-spacing:-.022em}
-.when{margin-top:8px;color:var(--ink-2);font-size:14px}
-.txt{margin-top:14px;font-size:16px;line-height:1.5;text-wrap:pretty}
-.tags{margin-top:12px;font-size:14px;line-height:1.45;color:var(--ink-2);text-wrap:pretty}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-
-/* ---------- the wall itself (needs scripting; without it the page is a plain list) ---------- */
-.js body{overflow:hidden;overscroll-behavior:none}
-.js .room{position:fixed;inset:0;overflow:hidden;perspective:1700px;cursor:grab;touch-action:none}
-.js .room.drag,.js .room.drag .frame{cursor:grabbing}
-.js .wall{position:absolute;left:0;top:0;width:calc(2604*var(--u));height:calc(1250*var(--u));will-change:transform}
-.paint,.mask{display:none;position:absolute;inset:-60vh -60vw;pointer-events:none}
-.js .paint,.js .mask{display:block}
-.paint{background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-  radial-gradient(60% 75% at 30% 28%,#fbf7ee,rgba(251,247,238,0) 75%),
-  linear-gradient(100deg,#ece6da,#e4dccd 60%,#d6cdbd)}
-/* skirting board, then floor */
-.paint::after{content:"";position:absolute;left:0;right:0;bottom:0;top:calc(60vh + 1128*var(--u));
-  background:linear-gradient(#cfc5b4,#f4eee2 2px,#efe8da calc(13*var(--u)),#c6bba8 calc(14*var(--u)),#f1eadd calc(18*var(--u)),#ece4d5 calc(74*var(--u)),#9c8f7c calc(76*var(--u)),#6d5846 calc(78*var(--u)),#7d6651 100%)}
-.mask{background:var(--shade);opacity:0;transition:opacity .45s ease}
-.js .item{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u))}
-.js .frame{width:100%;height:100%;transition:transform .55s var(--ease),box-shadow .55s var(--ease);
-  box-shadow:calc(2*var(--u)) calc(3*var(--u)) calc(4*var(--u)) rgba(50,35,20,.32),calc(9*var(--u)) calc(16*var(--u)) calc(26*var(--u)) rgba(50,35,20,.3)}
-.dim{position:absolute;inset:0;z-index:3;background:var(--shade);opacity:0;transition:opacity .45s ease;pointer-events:none}
-.js .details{display:none}
-/* one frame is lit: the wall and every other frame go under the mask */
-.room.lit .mask,.room.lit .item:not(.on) .dim{opacity:1}
-.item.on{z-index:5}
-.item.on .frame{transform:scale(1.1);box-shadow:0 0 0 1px rgba(255,236,200,.35),0 0 calc(90*var(--u)) rgba(255,226,176,.26),calc(16*var(--u)) calc(34*var(--u)) calc(60*var(--u)) rgba(0,0,0,.5)}
-
-.card{display:none}
-.js .card{display:block;position:fixed;left:0;top:0;z-index:20;width:330px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--paper);border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.4);
-  opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
-.js .card.show{opacity:1;visibility:visible;transition:opacity .35s ease .08s}
-
-.plates{position:fixed;z-index:10;left:20px;right:20px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
-.plates a{pointer-events:auto;min-height:40px;background:var(--paper);box-shadow:0 1px 2px rgba(50,35,20,.3),0 6px 16px rgba(50,35,20,.18)}
+/* studio links and the hint */
+.plates{position:fixed;left:20px;right:20px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
+.plates a{pointer-events:auto;min-height:42px;background:var(--paper);border:2px solid var(--line)}
 .plates a:first-child{font:400 19px/1 var(--serif);letter-spacing:-.015em}
 .plates a:hover{background:var(--ink);color:var(--paper)}
-.hint{display:none}
-.js .hint{display:block;position:fixed;z-index:9;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;padding:11px 16px;border-radius:3px;background:var(--ink);color:var(--paper);font-size:14px;line-height:18px;white-space:nowrap;pointer-events:none;transition:opacity .5s}
-.js .hint.gone{opacity:0}
-
-/* phones and narrow windows: the card is a sheet at the foot of the screen */
-@media (max-width:959px){
-  .js .card{top:auto;bottom:0;width:100%;max-height:54dvh;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom);transform:none!important}
-  .js .card .shot{height:120px}
-  .btn,.plates a{min-height:44px}
-  .js .hint{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
+#hint{display:none}
+.js #hint{display:block;position:fixed;left:0;right:0;margin:auto;width:fit-content;bottom:max(20px,env(safe-area-inset-bottom));padding:12px 16px;border-radius:3px;background:var(--ink);color:var(--paper);font-size:14px;line-height:18px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+#hint.gone{opacity:0}
+@media (max-width:699px){
+  .js #hint{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
+  .btn{min-height:44px}
+  .shot{height:120px}
 }
-@media (max-height:640px){.js .card .shot{height:110px}}
-@media (prefers-reduced-motion:reduce){.js *{transition-duration:.01s!important;transition-delay:0s!important}}
+@media (max-height:700px){.shot{height:96px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 
 /* without scripting */
-html:not(.js) .room{padding:32px 24px 96px}
-html:not(.js) .hang{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:48px 32px}
-html:not(.js) .frame{width:100%;aspect-ratio:var(--w)/var(--h)}
-html:not(.js) .shot{display:none}
+html:not(.js) #view{padding:32px 24px 96px}
+html:not(.js) #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:40px 32px}
+html:not(.js) .frame{display:block;padding:0;border:0;background:none}
+html:not(.js) .frame img{display:block;height:320px;width:auto;max-width:100%;object-fit:contain}
+html:not(.js) .details .shot{display:none}
