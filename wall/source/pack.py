@@ -2,7 +2,7 @@
 import sys,json,os,numpy as np
 from PIL import Image,ImageFilter
 I,O=sys.argv[1]+'/',sys.argv[2]+'/';os.makedirs(O,exist_ok=True)
-YAW,PITCH,DIST=14,2,5118.75                             # the camera in layers.py
+YAW,PITCH,DIST,PY=4,2,5118.75,984                             # the camera in layers.py
 ORD=['shell','near','sofa','lamp','chair','small','big','books','lantern','red'];tab=[];blob=b''
 from scipy.ndimage import gaussian_filter as gf
 gb=lambda a,r:np.stack([gf(a[...,k].astype('f'),r,truncate=3) for k in range(a.shape[2])],-1)
@@ -22,7 +22,7 @@ for n in ORD:
   m=json.load(open(I+n+'.json'));d=np.load(I+n+'.npy');z=d==0                # where a ray missed, take the nearest depth
   if n in('shell','near'):                               # the wall and its frames are as good as flat: one clean plane keeps every edge straight
     c,s,C,S=[f(np.radians(a)) for a in(YAW,PITCH) for f in(np.cos,np.sin)];jj,ii=np.mgrid[0:d.shape[0],0:d.shape[1]]
-    X,Y=(m['x']+ii*m['st']-1300)/1500,(m['y']+jj*m['st']-720)/1500
+    X,Y=(m['x']+ii*m['st']-1300)/1500,(m['y']+jj*m['st']-PY)/1500
     row=np.array([s,S*c,C*c]);k=X*row[0]+Y*row[1]-row[2]                    # how fast z changes along each ray
     zz=DIST*row[2]+d*k;wall=(d>0)&(zz<70);flat=(14-DIST*row[2])/k
     c_=(~wall&(d>0)).astype('f');soft=gf(d*c_,2.5)/np.maximum(gf(c_,2.5),1e-4)   # curtain folds: softened
