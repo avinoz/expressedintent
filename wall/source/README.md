@@ -5,7 +5,7 @@ The page shows a 3D render as ten pictures, each laid over its own depth, so the
 1. `pip install bpy pillow scipy` (Blender as a Python module).
 2. Put these Poly Haven (CC0) textures in `scans/`, 2k JPG, named `<name>_d`, `<name>_n` and `<name>_r` for colour, GL normal and roughness: `wood_floor`, `clay_plaster`, `rough_linen`, `oak_veneer_01`, `walnut_veneer`, `natural_walnut_veneer`.
 3. `python room.py 1` builds the scene and saves `room.blend`.
-4. Render the pictures and depths: `python layers.py 2.4 32 sofa,lamp,chair,small,big,books,lantern lay`, then `python layers.py 1 20 shell lay` and `python layers.py 2.5 28 near lay` (the close-up the page opens on). Quick look: `python layers.py .5 8 - lay`.
+4. Render the pictures and depths: `python layers.py 2.4 32 sofa,lamp,chair,small,big,books,red,lantern lay`, then `python layers.py 1 20 shell lay` and `python layers.py 2.5 28 near lay` (the close-up the page opens on). Quick look: `python layers.py .5 8 - lay`.
 5. `python pack.py lay ../room` writes `room/*.webp` and `room/depth.bin`, and prints the table that goes in `LAYERS` in `room.js`.
 6. The black book and the magazine on it are separate layers (`books` and `red`), so the magazine can lift off. To redo only some layers, name them in step 4; the layers left out keep their old picture and depth, so put the new ones in by hand.
 
