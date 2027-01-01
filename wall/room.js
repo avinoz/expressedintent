@@ -11,21 +11,22 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
 // Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
 const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
-const VX = 1380, VY = 990;                                          // what the middle of the screen looks at before you move
-const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 2 };   // the camera the pictures were rendered with
+const VX = 1448, VY = 625;                                          // what the middle of the screen looks at before you move
+const SHOT = { w: 2600, h: 1704, f: 1500, cy: 984, yaw: 4, pitch: 2 };   // the camera the pictures were rendered with; cy: the row it points at, as they reach further up than down
 // name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
 const LAYERS = [
-  ["shell", 0, 0, 325, 180, 8, 0],
-  ["near", 560, 176, 400, 236, 4, 59006],
-  ["sofa", 1452, 764, 398, 180, 2, 154043],
-  ["lamp", 660, 552, 82, 250, 2, 226262],
-  ["chair", 812, 732, 202, 162, 2, 247095],
-  ["small", 1052, 920, 198, 104, 2, 280184],
-  ["big", 1208, 872, 256, 108, 2, 301079],
-  ["books", 1348, 872, 116, 40, 2, 329092],
-  ["lantern", 1700, 0, 192, 166, 2, 333889],
-  ["red", 1388, 868, 74, 26, 2, 366120],
+  ["shell", 0, 0, 325, 213, 8, 0],
+  ["near", 600, 288, 400, 236, 4, 69764],
+  ["sofa", 1460, 1036, 374, 190, 2, 164801],
+  ["lamp", 640, 824, 86, 234, 2, 236426],
+  ["chair", 796, 996, 188, 154, 2, 256871],
+  ["small", 924, 1184, 184, 100, 2, 286166],
+  ["big", 1144, 1144, 230, 108, 2, 304851],
+  ["books", 1268, 1140, 112, 40, 2, 330030],
+  ["lantern", 1712, 0, 200, 284, 2, 334663],
+  ["red", 1304, 1136, 74, 26, 2, 391948],
 ];
+const SWING = { x: 4, y: 2.5 };                                      // how many degrees the room turns as you look around
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
 const turn = (yaw, pitch) => {
@@ -42,7 +43,7 @@ const VERT = `#version 300 es
 in vec3 p; uniform mat3 turn; uniform vec4 lens; uniform float flen; out vec3 spot;
 const float D = ${DIST};
 void main(){
-  vec2 ray = (p.xy - vec2(${SHOT.w / 2}, ${SHOT.h / 2})) / ${SHOT.f}.;
+  vec2 ray = (p.xy - vec2(${SHOT.w / 2}, ${SHOT.cy})) / ${SHOT.f}.;
   spot = vec3(ray, 1.) * p.z;                                        // divided again per pixel, so straight edges stay straight
   vec3 v = turn * vec3(ray * p.z, D - p.z);                          // from the render's camera to the one looking now
   float d = D - v.z;
@@ -52,7 +53,7 @@ const FRAG = `#version 300 es
 precision highp float;
 in vec3 spot; uniform sampler2D tex; uniform vec4 box; uniform mat3 home; uniform vec4 open; uniform float dim, wall, soft; uniform vec2 px; out vec4 col;
 void main(){
-  vec2 ray = spot.xy / spot.z, uv = (ray * ${SHOT.f}. + vec2(${SHOT.w / 2}, ${SHOT.h / 2}) - box.xy) / box.zw;
+  vec2 ray = spot.xy / spot.z, uv = (ray * ${SHOT.f}. + vec2(${SHOT.w / 2}, ${SHOT.cy}) - box.xy) / box.zw;
   vec4 c = texture(tex, uv);
   if (wall > 1.5) { vec2 k = min(uv, 1. - uv) * 40.; c *= clamp(min(k.x, k.y), 0., 1.); }   // the close-up fades into the room around it
   if (wall < .5 && (soft > .5) == (c.a > .5) || c.a < .01) discard;
@@ -111,9 +112,9 @@ function fit() {                                                     // the name
   const last = name.lastElementChild, phone = innerWidth < 700;
   name.style.fontSize = '100px'; last.style.fontSize = '';
   const w = [...name.children].map(e => e.offsetWidth);
-  if (phone) {                                                       // the letters of both words start and end together; the dot hangs past them, as far from the edge as the E is
-    last.style.fontSize = w[0] / last.firstElementChild.offsetWidth * .98 + 'em';     // .98: less the space either side of bigger letters
-    name.style.fontSize = 100 * (innerWidth - 48) / (w[0] * 1.075) + 'px';
+  if (phone) {                                                       // both lines start and end together, the dot included, with the same margin either side
+    last.style.fontSize = .95 * w[0] / w[1] + 'em';                   // .95: less the space either side of bigger letters
+    name.style.fontSize = 100 * (innerWidth - 48) / (w[0] * .963) + 'px';
   } else name.style.fontSize = 100 * (innerWidth - 2 * Math.max(32, innerWidth * .07)) / (w[0] + w[1] + 22) + 'px';
   name.style.marginTop = -name.offsetHeight / 2 + 'px';
   name.style.setProperty('--up', -(innerHeight + name.offsetHeight) / 2 + 'px');
@@ -142,8 +143,8 @@ async function intro(loading) {
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=7`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=7').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=9`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=9').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
@@ -199,14 +200,15 @@ let on = null, touch = false, pinned = false, drag = null, swallow = false, px =
 let want = null, wantAt = 0, last = 0;
 const cur = { x: 0, y: 0 }, focus = { x: 0, y: 0 }, shift = { x: 0, y: 0 };
 const spread = () => 370 + Math.max(0, (3100 * s - vw) / 2 / s);   // how far to walk sideways, more on narrow screens
-const TALL = matchMedia('(hover: none)').matches ? 560 : 150;          // and how far up and down: a finger or a phone gets to see ceiling and floor
-const lookY = v => clamp(v, Math.max(-1, (CY - roam.y - VY) / TALL), Math.min(1, (CY + roam.y - VY) / TALL));   // no further than the picture goes, so turning back answers at once
-const eye = () => ({ x: clamp(VX + cur.x * half + shift.x, CX - roam.x, CX + roam.x), y: clamp(VY + cur.y * TALL + shift.y, CY - roam.y, CY + roam.y) });
+const FREE = matchMedia('(hover: none)').matches, TALL = FREE ? 560 : 420;   // and how far up and down: a finger or a phone gets to see ceiling and floor
+const rise = v => FREE ? v * TALL : v < 0 ? v * 150 : v * v * TALL;      // a mouse: a little way up, and down to the table without the lower frames running off on the way
+const lookY = v => clamp(v, Math.max(-1, (CY - roam.up - VY) / TALL), Math.min(1, (CY + roam.down - VY) / TALL));   // no further than the picture goes, so turning back answers at once
+const eye = () => ({ x: clamp(VX + cur.x * half + shift.x, CX - roam.x, CX + roam.x), y: clamp(VY + rise(cur.y) + shift.y, CY - roam.up, CY + roam.down) });
 
 function size() {
   vw = innerWidth; vh = innerHeight; s = Math.max(vh / 800, vw / 1900) * SHOT.f / DIST; half = spread();
-  const edge = (n, v) => Math.max(0, (n / 2 - 155) * DIST / SHOT.f - v / 2 / s);      // how far the view can slide before the render runs out
-  roam = { x: edge(SHOT.w, vw), y: edge(SHOT.h, vh) };
+  const edge = (n, v) => Math.max(0, (n - 155) * DIST / SHOT.f - v / 2 / s);      // how far the view can slide before the render runs out
+  roam = { x: edge(SHOT.w / 2, vw), up: edge(SHOT.cy, vh), down: edge(SHOT.h - SHOT.cy, vh) };
   const k = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(vw * k); canvas.height = Math.round(vh * k); drawn = '';
   for (const e of [$('pics'), $('top')]) e.style.perspective = s * DIST + 'px';
@@ -214,7 +216,7 @@ function size() {
 }
 // Looking around turns the camera a little and slides the picture, the way a shift lens does
 function pose(draw = true) {                                 // draw = false: only lay out the card and frames, to measure them
-  const e = eye(), yaw = SHOT.yaw + cur.x * 6, pitch = SHOT.pitch + cur.y * 2.5, x = (CX - e.x) * s, y = (CY - e.y) * s;
+  const e = eye(), yaw = SHOT.yaw + cur.x * SWING.x, pitch = SHOT.pitch + cur.y * SWING.y, x = (CX - e.x) * s, y = (CY - e.y) * s;
   const key = [yaw, pitch, x, y, dim, glow, about.time].map(n => n.toFixed(3)).join();
   if (key === drawn) return;
   drawn = key;
@@ -231,7 +233,7 @@ function pose(draw = true) {                                 // draw = false: on
 let unfolding = [], ghost = null;                             // ghost: a copy of the card that is leaving, so the next one can open meanwhile
 // The card starts as a see-through blue rectangle of its frame's shape, right behind the frame; it slides out while one line draws its border, then opens to full size, turning solid as its words fade in.
 // Everything is in the card's own pixels. Played backwards, it is also how a card leaves.
-const UNFOLD = 1100;                                          // ms, from behind the frame to a card you can read
+const UNFOLD = 450;                                           // ms, from behind the frame to a card you can read
 function unfold(el, { w, h, start, out, clip }) {
   const panel = el.firstChild, [page, trace] = panel.children, slide = 'cubic-bezier(.3,0,.15,1)', spread = 'cubic-bezier(.3,0,.1,1)', T = UNFOLD, mid = .52;
   const at = ([x, y, W, H], r) => ({ left: x + 'px', top: y + 'px', width: W + 'px', height: H + 'px', borderRadius: r + 'px' });
@@ -261,7 +263,7 @@ function leave() {
   g.removeAttribute('id'); g.className = 'card'; g.inert = true; g.ariaHidden = 'true'; g.own = card.own;
   card.before(g);
   const all = unfold(g, card.fold);
-  for (const a of all) { a.currentTime = t; a.updatePlaybackRate(-2.8); }
+  for (const a of all) { a.currentTime = t; a.updatePlaybackRate(-2); }
   all[0].onfinish = () => { g.remove(); if (ghost === g) ghost = null; };
 }
 function open(b, pin = false) {
@@ -289,11 +291,11 @@ function open(b, pin = false) {
   held.x = px; held.y = py;
   focus.x = focus.y = 0;
   if (vw < 700) {                                             // phones: card under the frame, and walk over to both
-    x = d.x + d.w / 2 - cw / 2; y = (B + 30 + ch + d.y) / 2 - CY > roam.y ? d.y - 30 - ch : B + 30;   // or over it, when it hangs low
-    const px = touch ? mx : cur.x, py = touch ? my : cur.y, r = turn(SHOT.yaw + px * 6, SHOT.pitch + py * 2.5);
+    x = d.x + d.w / 2 - cw / 2; y = (B + 30 + ch + d.y) / 2 - CY > roam.down ? d.y - 30 - ch : B + 30;   // or over it, when it hangs low
+    const px = touch ? mx : cur.x, py = touch ? my : cur.y, r = turn(SHOT.yaw + px * SWING.x, SHOT.pitch + py * SWING.y);
     const u = d.x + d.w / 2 - CX, v = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 - CY, n = DIST / (DIST - r[6] * u - r[7] * v);   // where that middle lands once the room has turned
     focus.x = CX + (r[0] * u + r[1] * v) * n - VX - px * half;
-    focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - py * TALL;
+    focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - rise(py);
   } else {
     const was = { ...cur };
     back = () => { Object.assign(cur, was); drawn = ''; };   // measure where the room will come to rest, not mid-glide

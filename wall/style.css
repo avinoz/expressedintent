@@ -34,7 +34,7 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 .name s{position:relative;display:block;height:1.16em;line-height:1.12;text-decoration:none;white-space:pre}
 .name s::after{content:attr(data-c);position:absolute;left:0;top:122%}
 .name b{display:inline-flex;font-weight:400;vertical-align:top}
-.name i{width:.165em;height:.165em;margin:.762em 0 0 .1em;border-radius:50%;background:oklch(68% .172 50)}   /* the homepage's orange dot, sitting on the line */
+.name i{flex:none;width:.165em;height:.165em;margin:.762em 0 0 .1em;border-radius:50%;background:oklch(68% .172 50)}   /* the homepage's orange dot, sitting on the line */
 .go i{animation:dot .5s 1.5s cubic-bezier(.2,.7,.1,1) backwards}
 @keyframes dot{from{transform:scale(0)}}
 .go s{animation:roll 1.25s calc(var(--n)*55ms) cubic-bezier(.6,0,.1,1) both}
@@ -83,22 +83,22 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 .card .tags{margin-top:7px;font-size:11.5px;line-height:1.45;color:#aaa79f}
 .card .links{flex-wrap:nowrap;align-items:center;gap:8px;margin-top:13px}
 .card .btn{min-height:28px;padding:0;border:0;border-radius:4px;background:none;font-size:11.5px;text-decoration:underline;text-decoration-color:rgba(255,253,247,.4);text-underline-offset:3px;transition:background .2s,text-decoration-color .2s}
-.card .btn:first-child{padding:0 8px;background:#fffdf7;color:#171a20;text-decoration:none}
-@media (hover:hover){.card .btn:hover{text-decoration-color:#fffdf7}.card .btn:first-child:hover{background:#e3ddcf}}
+.card .btn:first-child{position:relative;min-height:22px;padding:0 6px;background:oklch(68% .172 50);color:#171a20;text-decoration:none}   /* the orange of the dot */
+.card .btn:first-child::after{content:'';position:absolute;inset:-5px -4px}   /* small to look at, still easy to hit */
+@media (hover:hover){.card .btn:hover{text-decoration-color:#fffdf7}.card .btn:first-child:hover{background:oklch(76% .15 55)}}
 @media (max-width:699px){
   .card{width:288px}.page{width:286px}
   .card .txt{font-size:13.5px}
   .card .when,.card .tags,.card .btn{font-size:12px}
   .card .btn{min-height:44px}
-  .card .btn:first-child{min-height:36px;position:relative}
-  .card .btn:first-child::after{content:'';position:absolute;inset:-4px 0}   /* as easy to tap as it was */
+  .card .btn:first-child{min-height:26px;padding:0 7px}
+  .card .btn:first-child::after{inset:-9px -4px}
 }
 @media (max-height:700px){.card .shot{height:112px}}
 
 /* studio links and the hint */
 .plates{position:fixed;left:20px;right:20px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
 .plates a{pointer-events:auto;min-height:42px;background:#000;color:#fff;border:2px solid #000;transition:background .2s,color .2s}
-.plates a:first-child{font:400 19px/1 var(--serif);letter-spacing:-.015em}
 @media (hover:hover){.plates a:hover{background:#fff;color:#000}}
 #hint{display:none}
 .js #hint:not([hidden]){display:block;position:fixed;left:0;right:0;margin:auto;width:fit-content;bottom:max(20px,env(safe-area-inset-bottom));padding:12px 16px;border-radius:3px;background:var(--ink);color:var(--paper);font-size:14px;line-height:18px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
@@ -111,7 +111,7 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
   .bits span:nth-child(2){display:none}
   .name>span,.name>b{display:flex;width:max-content;margin-left:19px}
   .name b span{clip-path:inset(.185em 0 0)}           /* or its letters would roll up into the line above */
-  .name b{margin:-.222em 0 0 calc(19px + .014em)}      /* the I starts where the p ends */
+  .name b{margin:-.285em 0 0 calc(19px + .014em)}      /* close enough for the p to hang between the I and the n */
   #tilt,.js #hint:not([hidden]){bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
   .btn{min-height:44px}
   .shot{height:120px}
