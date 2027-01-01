@@ -227,10 +227,11 @@ function unfold(el, { w, h, start, out, clip }) {
   const hide = s => `inset(${s.map(n => n.toFixed(1) + 'px').join(' ')})`;
   return [
     play(panel, [{ ...at(start, 2), easing: slide }, { ...at(out, 2), offset: mid, easing: spread }, at([0, 0, w, h], 8)]),
-    play(page, [{ ...still(start), easing: slide }, { ...still(out), offset: mid, easing: spread }, still([0, 0])]),
+    // Each fade shares its animation with something the browser must lay out. Fades alone are handed to the graphics chip, and on a slow machine
+    // they would run ahead: words with no paper behind them.
+    play(page, [{ ...still(start), opacity: 0, easing: slide }, { ...still(out), offset: mid, easing: spread }, { opacity: 0, offset: mid + .14 }, { opacity: 1, offset: .92 }, { ...still([0, 0]), opacity: 1 }]),
     play(panel, [{ ...glass }, { ...glass, offset: mid + .14 }, { ...solid, offset: .86 }, { ...solid }]),
-    play(panel.lastChild, [{ opacity: 1 }, { opacity: 1, offset: mid + .06 }, { opacity: 0, offset: .88 }, { opacity: 0 }]),
-    play(page, [{ opacity: 0 }, { opacity: 0, offset: mid + .14 }, { opacity: 1, offset: .92 }, { opacity: 1 }]),
+    play(panel.lastChild, [{ opacity: 1, top: '-2px' }, { opacity: 1, offset: mid + .06 }, { opacity: 0, offset: .88 }, { opacity: 0, top: '-2.01px' }]),
     play(el, [{ clipPath: hide(clip) }, { clipPath: hide(clip), offset: mid }, { clipPath: hide([-9, -9, -9, -9]), offset: mid + .01 }, { clipPath: hide([-9, -9, -9, -9]) }]),   // what is still behind the frame doesn't show
   ];
 }
