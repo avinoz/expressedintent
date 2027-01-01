@@ -266,7 +266,7 @@ def quilt(x0,x1,y0,y1,z0,z1,rad,sx,sz=(),A=15,groove=17,nm='soft',bulge=6):
     gx,vx=ch(along,sx,x0,x1);gz,vz=ch(out,sz,z0,z1) if sz else (1,0)
     wy=min(1,abs(n.y)**2*1.0);top=max(0,n.z)**1.5
     o=(A*gx-groove*vx)*(1-wy)+(A*(gz-1)-groove*vz)*max(top,wy if sz else 0)
-    ss=[1-abs(t[i])**2.2 for i in range(3)];bl=bulge*sorted(ss)[1]
+    a_,b_,c_=[(1-min(1,abs(p[i])/h[i])**2.2)**2 for i in range(3)];bl=bulge*(a_*b_+b_*c_+c_*a_)      # swells towards the middle of each side, measured on the block itself or it bunches into a ridge
     wr=2.2*noise.noise(V((along*.018,out*.018,p.z*.018)))+1.1*noise.noise(V((along*.05,out*.05,p.z*.05)))
     w=q+n*(rad+o+bl+wr);v.co=P(SX-((z0+z1)/2-w.x),(y0+y1)/2-w.z,SZ+(x0+x1)/2+w.y)
   for v in bm.verts: pass
@@ -457,4 +457,5 @@ for o in sc.objects:
     ex=bpy.data.collections.new('ex');[ex.objects.link(q) for q in sc.objects if q.type in('MESH','CURVE') and not q.name.startswith('gobo')];o.light_linking.blocker_collection=ex
 glow.light_linking.blocker_collection=gc
 bpy.data.images and [im.pack() for im in bpy.data.images if im.filepath]
+for q in [q for q in sc.objects if q.type in('MESH','CURVE','CURVES') and q.data.materials and q.data.materials[0].name.split('.')[0] in('blue','ft')]: bpy.data.objects.remove(q)      # the throw has slipped out of sight
 bpy.ops.wm.save_as_mainfile(filepath=D+'room.blend',compress=False);print('built',round(time.time()-T0),flush=True)

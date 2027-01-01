@@ -366,6 +366,7 @@ const about = makeAbout(calm, () => {                          // called once it
 });
 function read() {
   close(); drag = null; mx = cur.x; my = cur.y;                // hold the room still from here
+  gl.uniform4f(U.open, 1e5, 1e5, 1e5, 1e5);                   // no frame stays lit
   view.inert = true; document.querySelector('.plates').inert = true;
   about.start();
 }
