@@ -7,7 +7,7 @@ let room = $('walls');
 
 /* ---------- the room ---------- */
 // room space: the picture wall is z=0, the floor is y=2200, the corner is x=2950, z comes toward you
-const CX=1400,CY=885,FLOOR=2200,CORNER=2950;
+const CX=1130,CY=885,FLOOR=2200,CORNER=2950;
 // Faces are drawn in the order they are added, back to front, and each carries the whole camera transform.
 // (Chrome loses surfaces when it has to sort this many in one shared 3D scene.)
 const faces=[];let turned='';
@@ -83,7 +83,7 @@ function size() {
 }
 function pose() {
   const e = eye();
-  const t = `translateZ(-60px) rotateX(${(-cur.y * 4).toFixed(3)}deg) rotateY(${(19 + cur.x * 12).toFixed(3)}deg) scale3d(${s},${s},${s}) translate3d(${(-e.x).toFixed(1)}px,${(-e.y).toFixed(1)}px,0)`;
+  const t = `translateZ(-60px) rotateX(${(-cur.y * 4).toFixed(3)}deg) rotateY(${(13 + cur.x * 11).toFixed(3)}deg) scale3d(${s},${s},${s}) translate3d(${(-e.x).toFixed(1)}px,${(-e.y).toFixed(1)}px,0)`;
   if (t === drawn) return;
   drawn = t;
   for (const [e, own] of faces) e.style.transform = t + own;
