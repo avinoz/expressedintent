@@ -24,7 +24,8 @@ for o in sc.objects:
     elif n in('wshell','wseat','wback','ball'): g='chair'
     elif n=='tube': g='sofa' if x>1650 else 'chair'
     elif n in('top','fin','tie'): g='big' if x>850 else 'small'
-    elif n in('box','sp') and z>500: g='books'
+    elif n=='book': g='books'
+    elif n=='mag': g='red'
     else: g='shell'
   G.setdefault(g,[]).append(o)
 print({k:len(v) for k,v in G.items()},flush=True)
@@ -63,6 +64,7 @@ for g,obs in G.items():
   for k,os_ in G.items():
     for o in os_: o.visible_camera=False
   for o in obs: o.visible_camera=True
+  for o in G.get('red',[]): o.hide_render=g=='books'         # it gets lifted off, so it must not leave its shadow on the book under it
   r.use_border=r.use_crop_to_border=True;r.border_min_x,r.border_max_x=x0/W,x1/W;r.border_min_y,r.border_max_y=1-y1/H,1-y0/H
   r.image_settings.file_format='OPEN_EXR';r.filepath=O+g+'.exr';td=time.time()-t;bpy.ops.render.render(write_still=True)
   im=bpy.data.images.load(O+g+'.exr');r.image_settings.file_format='PNG'

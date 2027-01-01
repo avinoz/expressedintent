@@ -1,7 +1,7 @@
 import bpy,bmesh,math,random,json,sys,time
 from mathutils import Vector as V,Matrix as M,noise,Quaternion
 import os;D=os.path.dirname(os.path.abspath(__file__))+'/';T=D+'tex/'
-U=.00125;FL=2200;CO=2950
+U=.00125;FL=2200;CO=3720
 P=lambda x,y,z:V((x*U,-z*U,(FL-y)*U))
 random.seed(7);QF=float(sys.argv[1]);T0=time.time()
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -70,7 +70,6 @@ RED=plain('redgloss','#b5121b',.1,Coat_Weight=1,Transmission_Weight=.25,Subsurfa
 m=N('leaf');m.set(Base_Color=m.ramp(m.noise(m.co(),14),(.3,lin('#33552a')),(.7,lin('#5f8a42'))),Roughness=.5,Transmission_Weight=0);LEAF=m.m
 STEM=plain('stem','#4d6b34',.6);PINK=plain('pink','#d98aa6',.7,Subsurface_Weight=.2);PALE=plain('pale','#f0cfd3',.7,Subsurface_Weight=.2)
 WHITE=plain('matwhite','#f6f3ea',.85);TRIM=plain('trim','#efe7d6',.45);PAGE=plain('page','#e9dfca',.9);IRON=plain('iron','#2b221c',.4)
-MOULD={'#fffdf7':plain('mw','#f2eee4',.35)}
 SCAN=D+'scans/'
 LUM={'rough_linen': [0.3644, 0.4332], 'natural_walnut_veneer': [0.1067, 0.2865], 'walnut_veneer': [0.1372, 0.1932], 'oak_veneer_01': [0.1733, 0.304], 'wood_floor': [0.0921, 0.1697]}
 def scan(name,src,size,axes='xyz',cols=None,nrm=1,rough=(0,1),base=None,**k):
@@ -218,28 +217,35 @@ def rg(u,v):
   p=P(RX+u*RW,FL,RZ+v*RD);e=.0005;s_=[mk(1,p.x*1.0,p.y)*1]
   ed=u in(0,1) or v in(0,1);p.z=-.004 if ed or not mk(1,p.x,p.y) else (.009 if mk(0,p.x,p.y) else .005);return p
 RUGO=grid(420,290,rg,'rug',plain('rug','#4a2016',1),False)
-GL=N('glass');fr=GL.n('Math',operation='MULTIPLY',_Value=GL.n('Fresnel',_IOR=1.38).outputs[0]);fr.inputs[1].default_value=.3;mx_=GL.n('MixShader',_Fac=fr.outputs[0]);GL.t.links.new(GL.n('BsdfTransparent').outputs[0],mx_.inputs[1]);GL.t.links.new(GL.n('BsdfGlossy',_Roughness=.03).outputs[0],mx_.inputs[2]);GL.t.links.new(mx_.outputs[0],GL.t.nodes['Material Output'].inputs[0])
+GL=N('glass');fr=GL.n('Math',operation='MULTIPLY',_Value=GL.n('Fresnel',_IOR=1.38).outputs[0]);fr.inputs[1].default_value=.1;mx_=GL.n('MixShader',_Fac=fr.outputs[0]);GL.t.links.new(GL.n('BsdfTransparent').outputs[0],mx_.inputs[1]);GL.t.links.new(GL.n('BsdfGlossy',_Roughness=.03).outputs[0],mx_.inputs[2]);GL.t.links.new(mx_.outputs[0],GL.t.nodes['Material Output'].inputs[0])
 # ---- frames
+# wood: past client work, black: websites and desktop apps, white: phone apps, none: the studio's own print on a board
+WOOD=scan('wdf','walnut_veneer',1.3,'yxx',('#5c3720','#94613a','#b98a5a'),.5,(.2,.8));FRAME={'wood':(WOOD,15,34),'black':(plain('frameblack','#191817',.42),10,34),'white':(plain('mw','#f2eee4',.35),15,34)}
 for f in json.load(open(T+'frames.json')):
-  x,y,w,h,mt=f['x'],f['y'],f['w'],f['h'],f['m'];c=f['c'];b=15;dp=34
-  mat=MOULD.get(c)
-  if mat is None:
-    r_,g_,b_=[int(c[i:i+2],16) for i in(1,3,5)]
-    mat=MOULD[c]=plain('m'+c,c,.35) if r_>1.9*g_ else MOULD['#fffdf7'] if b_>190 else (OAK if r_>150 else WAL)
+  x,y,w,h,mt,n=f['x'],f['y'],f['w'],f['h'],f['m'],f['n'];img=image('a-'+n,T+'p-'+n+'.png',.5,.06)
+  if f['k']=='none':
+    box(x,y,w,h,4,20,plain('board','#b8321f',.5),1.5);plane(n,P(x,y+h,24.8),P(x+w,y+h,24.8),P(x,y,24.8),img);continue
+  mat,b,dp=FRAME[f['k']]
   box(x,y,w,b,6,dp,mat,2.5);box(x,y+h-b,w,b,6,dp,mat,2.5);box(x,y+b,b,h-2*b,6,dp,mat,2.5);box(x+w-b,y+b,b,h-2*b,6,dp,mat,2.5)
-  if mt: box(x+b,y+b,w-2*b,h-2*b,8,10,WHITE,0)
-  a=14+mt;z=19 if mt else 15
+  box(x+b,y+b,w-2*b,h-2*b,8,10,WHITE,0);a=b+mt
   g_=plane('glass',P(x+b,y+h-b,27),P(x+w-b,y+h-b,27),P(x+b,y+b,27),GL.m);g_.visible_shadow=False
-  plane(f['n'],P(x+a,y+h-a,z),P(x+w-a,y+h-a,z),P(x+a,y+a,z),image('a-'+f['n'],T+'p-'+f['n']+'.png',.5,.06))
-SP=[image('sp1',T+'sp1.png',.6),image('sp2',T+'sp2.png',.55)]
-def stack(x,yb,z,ry,k=1):
-  o=[];R=M.Translation(P(x,yb,z))@M.Rotation(ry,4,'Z')
-  def bk(w,h,d,dx,z0,mat,sp):
-    for (ww,hh,dd,mm,cz) in ((w,5,d,mat,2.5),(w-8,h-10,d-8,PAGE,h/2),(w,5,d,mat,h-2.5)):
-      q=box(0,0,ww,hh,0,dd,mm,1.5);q.matrix_world=R@M.Translation(V((dx,0,z0+cz))*U)
-    q=plane('sp',V((-w/2,-d/2-.6,0))*U,V((w/2,-d/2-.6,0))*U,V((-w/2,-d/2-.6,h))*U,sp);q.matrix_world=R@M.Translation(V((dx,0,z0))*U)
-  a_,c_=1.35,1.18                                          # black book 35% larger, red one 18% larger, straight on top of it
-  bk(350*k*a_,42*a_,240*k*a_,0,0,plain('bk1','#23211f',.6),SP[0]);bk(270*k*c_,36*c_,205*k*c_,-12,42*a_,plain('bk3','#b3261e',.55),SP[1])
+  plane(n,P(x+a,y+h-a,19),P(x+w-a,y+h-a,19),P(x+a,y+a,19),img)
+SP=[image('sp1',T+'sp1.png',.6),image('cover',T+'cover.png',.42)]
+def stack(x,yb,z):                                         # a square book with five magazines face up on it, "About us" on top, all spines towards the viewer
+  def bk(w,h,d,ry,z0,mat,t,n,off=V((0,0,0))):                            # cover boards (or a soft cover) of thickness t around the pages
+    R=M.Translation(P(x,yb,z)+off)@M.Rotation(ry,4,'Z');e=4 if t>2 else .5
+    if t<2: q=box(0,0,2,h-.6,0,d-1,mat,.3);q.name=n;q.matrix_world=R@M.Translation(V((-w/2+1.02,0,z0+h/2))*U)      # a magazine's cover wraps round its fold
+    for ww,hh,dd,mm,cz in ((w,t,d,mat,t/2),(w-2*e,h-2*t,d-2*e,PAGE,h/2),(w,t,d,mat,h-t/2)):
+      q=box(0,0,ww,hh,0,dd,mm,min(1.5,t/3));q.name=n;q.matrix_world=R@M.Translation(V((0,0,z0+cz))*U)
+    return R
+  w,h=370,38;R=bk(w,h,w,.3,0,plain('bk1','#23211f',.6),4.5,'book')
+  q=plane('book',V((-w/2,-w/2-.6,0))*U,V((w/2,-w/2-.6,0))*U,V((-w/2,-w/2-.6,h))*U,SP[0]);q.matrix_world=R
+  # the magazines, bottom one first: cover, colour of the fold, thickness, then how far along and back from the middle. All their spines run along the book's
+  for k,(tx,c,t,a,b) in enumerate((('m-qadium','#efe6d3',5,10,-10),('m-nugget','#1b2560',4,-12,-5),('m-doorpost','#a8d3cb',6,7,-7),('m-kin','#e9b13c',4,-6,-2),('cover','#b3261e',4,0,0))):
+    w,d=181.4,238.9;n='mag' if tx=='cover' else 'book'
+    R=bk(w,t,d,.3+math.pi/2,h,plain('c-'+tx,c,.5),.6,n,M.Rotation(.3,4,'Z')@V((a*U,b*U,0)))
+    q=plane(n,V((-w/2,-d/2,h+t+.3))*U,V((w/2,-d/2,h+t+.3))*U,V((-w/2,d/2,h+t+.3))*U,SP[1] if tx=='cover' else image(tx,T+tx+'.png',.42));q.matrix_world=R
+    h+=t+.5
 # ---- channel-tufted modular sofa along the window: arm at the picture wall, open end towards the viewer
 SX,SZ,SL,SDp=2836,70,2020,872;CHD=1144;ar=SZ+SL
 def quilt(x0,x1,y0,y1,z0,z1,rad,sx,sz=(),A=15,groove=17,nm='soft',bulge=6):
@@ -260,7 +266,7 @@ def quilt(x0,x1,y0,y1,z0,z1,rad,sx,sz=(),A=15,groove=17,nm='soft',bulge=6):
     gx,vx=ch(along,sx,x0,x1);gz,vz=ch(out,sz,z0,z1) if sz else (1,0)
     wy=min(1,abs(n.y)**2*1.0);top=max(0,n.z)**1.5
     o=(A*gx-groove*vx)*(1-wy)+(A*(gz-1)-groove*vz)*max(top,wy if sz else 0)
-    ss=[1-abs(t[i])**2.2 for i in range(3)];bl=bulge*sorted(ss)[1]
+    a_,b_,c_=[(1-min(1,abs(p[i])/h[i])**2.2)**2 for i in range(3)];bl=bulge*(a_*b_+b_*c_+c_*a_)      # swells towards the middle of each side, measured on the block itself or it bunches into a ridge
     wr=2.2*noise.noise(V((along*.018,out*.018,p.z*.018)))+1.1*noise.noise(V((along*.05,out*.05,p.z*.05)))
     w=q+n*(rad+o+bl+wr);v.co=P(SX-((z0+z1)/2-w.x),(y0+y1)/2-w.z,SZ+(x0+x1)/2+w.y)
   for v in bm.verts: pass
@@ -388,7 +394,7 @@ def pinna(TC,TR,TH,rot):
   for z in(.075,ht-.03): slab([(-.03,z-.02),(.03,z-.02),(.03,z+.02),(-.03,z+.02)],.03,M.Translation(TC)@M.Rotation(math.radians(rot),4,'Z'),'tie')
 pinna(P(1142,FL-13,1340),.597,.406,30)        # 47in, 16in high
 pinna(P(560,FL-13,1560),.4445,.337,52)       # 35in, 13 1/4in high, its edge tucked under the larger one
-stack(1210,FL-13-.406/U-.5,1300,.28,.75)
+stack(1210,FL-13-.406/U-.5,1300)
 print('model',round(time.time()-T0),flush=True)
 # ---- fibres
 FR=fibre('fr','#b0440f','#d8601f','#ee8644');FT=fibre('ft','#7f9fc2','#a3bddb','#c9dbee');FG=fibre('fg','#b3a489','#cdc0a6','#e3d9c4')
@@ -415,7 +421,7 @@ disc(LH-.004,LH,.076,'lcap',NI);disc(LH-SH-.004,LH-SH+.002,.082,'lcap',NI);disc(
 disc(.016,LH-SH,.0065,'lpole',NI)
 for q in [q for q in sc.objects if q.name.split('.')[0] in('pillow','frill')]: bpy.data.objects.remove(q)      # no cushions on the sofa
 # ---- paper lantern
-lc=P(2510,-380,700);Rl=375*U
+lc=P(2840,-380,700);Rl=375*U
 o=ball(lc,Rl,PAPER,(1,1,.95),192,'lantern')
 for v in o.data.vertices:
   z=v.co.z/(Rl*.95);v.co*=1-.02*(1-abs(math.sin(z*26)))**2;v.co*=1+.006*noise.noise(v.co*9)
@@ -423,7 +429,7 @@ tube([lc+V((0,0,Rl*.9)),lc+V((0,0,2.5))],.004,IRON)
 # ---- light
 def area(loc,tgt,sx,sy,e,col,cam=False):
   l=bpy.data.lights.new('a','AREA');l.shape='RECTANGLE';l.size=sx;l.size_y=sy;l.energy=e;l.color=col;o=bpy.data.objects.new('a',l);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(V(tgt)-V(loc)).to_track_quat('-Z','Y').to_euler();o.visible_camera=cam;o.visible_glossy=True;return o
-win=[area(P(CO-150,700,1900),P(800,1100,1000),3.6,3.0,210,(1,.95,.88)),
+win=[area(P(CO-150,700,1900),P(800,1100,1000),3.6,3.0,265,(1,.95,.88)),
   area(P(CO-20,500,2100),P(0,500,2100),4.6,3.6,26,(1,.95,.86))]
 area(P(-1500,-900,3800),P(900,1300,300),3.5,3.0,34,(.93,.96,1))
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(1,.97,.93,1);w.node_tree.nodes['Background'].inputs[1].default_value=.33
@@ -451,4 +457,5 @@ for o in sc.objects:
     ex=bpy.data.collections.new('ex');[ex.objects.link(q) for q in sc.objects if q.type in('MESH','CURVE') and not q.name.startswith('gobo')];o.light_linking.blocker_collection=ex
 glow.light_linking.blocker_collection=gc
 bpy.data.images and [im.pack() for im in bpy.data.images if im.filepath]
+for q in [q for q in sc.objects if q.type in('MESH','CURVE','CURVES') and q.data.materials and q.data.materials[0].name.split('.')[0] in('blue','ft')]: bpy.data.objects.remove(q)      # the throw has slipped out of sight
 bpy.ops.wm.save_as_mainfile(filepath=D+'room.blend',compress=False);print('built',round(time.time()-T0),flush=True)
