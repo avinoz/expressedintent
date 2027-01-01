@@ -1,5 +1,5 @@
-import { createScene, createTurntable } from './scene.js?v=c11';
-import { createSound } from './sound.js?v=c11';
+import { createScene, createTurntable } from './scene.js?v=c12';
+import { createSound } from './sound.js?v=c12';
 const $ = s => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Sample projects. Replace the text and art with real work.

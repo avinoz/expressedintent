@@ -1,7 +1,7 @@
 // Camera, light and animation for the ceramic city.
-import { createGL } from './gl.js?v=c11';
-import { Kit, PLACES, PICNIC, skyline, arch, street, village, park, THINGS, WORD, ART, emit, mul, T, SC, RX, RY, RZ, sRGB, lombPoint, rail, RAMP, GOLD, CLAY } from './toys.js?v=c11';
-import { N, RING, STEP, SHOTS, glide, whereabouts, inward, facing, frame, plain, W, cast, lookAt, shrink, cableX, trails, ribbon } from './journey.js?v=c11';
+import { createGL } from './gl.js?v=c12';
+import { Kit, PLACES, PICNIC, skyline, arch, street, village, park, THINGS, WORD, ART, emit, mul, T, SC, RX, RY, RZ, sRGB, lombPoint, rail, RAMP, GOLD, CLAY } from './toys.js?v=c12';
+import { N, RING, STEP, SHOTS, glide, whereabouts, inward, facing, frame, plain, W, cast, lookAt, shrink, cableX, trails, ribbon } from './journey.js?v=c12';
 // who lives where: place, x, z, size, name, then walking pace, coat hue shift, and which way they face if they are sitting on the picnic blanket
 const PEOPLE = [[0, -4.2, 9.2, .96, 'ines'], [0, .7, 10, 1.05, 'sal'], [0, 6.3, 9, .96, 'cal'], [2, -7, 9.4, .96, 'otis', 1.4], [2, 5.6, 11, .96, 'mei'], [3, -7.4, 6.4, .96, 'kai'], [3, -2.4, 5.4, .96, 'remy'], [3, 9.8, .6, .96, 'vera'], [4, -10.6, 6.4, .96, 'mei'], [4, 12, 5.8, .96, 'june'], [6, 1.1, 7.5, .96, 'nico', 0, 0, -.75], [6, -4.6, 5.9, .96, 'mei', 0, 0, .22], [6, -1.7, 5.9, .96, 'kai', 0, 0, -.22], [1, -6, 7.2, 1, 'kit', 1.8], [1, .6, 8.8, .96, 'kai'], [1, 5.4, 8.2, .96, 'vera'], [1, 9.8, 5.6, .96, 'cal']].map(([p, x, z, s, id, walk = 0, hue = 0, sit]) => ({ p, x, z, s, id, walk, hue, sit })), SIZE = .82, NAMES = [...new Set(PEOPLE.map(p => p.id)), 'mabel', 'theo', 'olive', 'gus'];
 const FOV = .268, lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); }, lists = (n = 0) => Array.from({ length: 3 + n }, () => []);
@@ -29,7 +29,7 @@ function plant(i) { // one unbroken meadow in seven slices, with shorter turf in
 function poppies(k, i) { const r = rnd(333 + i * 17); for (let n = 0; n < 90; n++) { const a = (i - .5 + r()) * STEP, R = 16 + r() * 72, x = Math.sin(a) * R, z = Math.cos(a) * R, h = .9 + r() * .9; if (onSet(x, z) || ways.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 9) || wet(x, z) || built(x, z)) continue; k.rod('jade', [x, -.1, z], [x + .12, h, z], .035); for (let p = 0; p < 4; p++) k.put(0, n % 5 ? 'orange' : 'butter', mul(T(x + .12, h + .08, z), mul(RY(p * 1.571 + n), mul(T(0, .1, .14), RX(.55)))), [.17, .17, .025], .02); } }
 
 // figures travel gzipped; browsers that cannot unpack them get the plain file
-const load = async id => { const zip = 'DecompressionStream' in window, r = await fetch(new URL('cast/' + id + (zip ? '.bin.gz' : '.bin') + '?v=c11', import.meta.url)); if (!r.ok) throw Error(id + ' ' + r.status); return zip ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : r.arrayBuffer(); };
+const load = async id => { const zip = 'DecompressionStream' in window, r = await fetch(new URL('cast/' + id + (zip ? '.bin.gz' : '.bin') + '?v=c12', import.meta.url)); if (!r.ok) throw Error(id + ' ' + r.status); return zip ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : r.arrayBuffer(); };
 export function createScene(canvas) {
   const g = createGL(canvas); if (!g) return null;
   const build = f => { const k = new Kit(), l = lists(); f(k); emit(l, k.l); const b = g.batch(); b.set(l); return b; };
@@ -67,8 +67,6 @@ export function createScene(canvas) {
   function stage(out, i, now, mx) {
     const t = Math.floor(now * 12) / 12; // animated on twos, like a puppet film
     const O = FR[i], put = (n, m) => emit(out, THINGS[n], mul(O, m)), gull = (x, y, z, a, s = 1) => { const M = mul(T(x, y, z), mul(RY(a), SC(s))), f = Math.sin(t * 5 + x) * .5; put('gull', M); put('wing', mul(M, RZ(f))); put('wing', mul(M, mul(RY(Math.PI), RZ(f)))); };
-    const coyote = (x, y, z, a, trot, s = 1.15) => { const M = mul(T(x, y + (trot ? Math.abs(Math.sin(t * 7)) * .12 : 0), z), mul(RY(a), SC(s))); put('coyote', M); [[-.24, .75, 0], [.24, .75, 1], [-.24, -.95, 1], [.24, -.95, 0]].forEach(([u, v, h]) => put('coyoteLeg', mul(M, mul(T(u, 1.84, v), RX(trot * Math.sin(t * 7 + h * 3.14) * .5))))); put('brush', mul(M, mul(T(0, 2.1, -1.15), mul(RY(Math.sin(t * 2.2) * .28), RX(trot ? .1 : -.35))))); };
-    if (i === 0) coyote(8.7 + Math.sin(t * .22) * 1.3, -.5, 13.4, Math.cos(t * .22) > 0 ? 1.35 : -1.35, 1); if (i === 3) coyote(-5.2, 0, 11.4, 1.05, 0, 1.05);
     if (i === 0) {
       [[-3, 3.6, .5, .9], [3.4, 1.4, .8, .8], [-9.4, 2.6, .35, .75]].forEach(([x, z, v, s], j) => put('boat', mul(T(x + Math.sin(t * v * .4 + j) * 1.9, .12 + Math.sin(t * 1.3 + j) * .09, z), mul(RY(Math.cos(t * v * .4 + j) > 0 ? .15 : 2.95), mul(RZ(Math.sin(t * 1.1 + j) * .07), SC(s))))));
       for (let j = 0; j < 5; j++) { const u = ((t * .022 + j / 5) % 1), s = Math.min(1, Math.sin(u * Math.PI) * 2.2); if (s > .02) put('cloud', mul(T(-15 + u * 30, 4.6 + (j * 37 % 10) * .55, -5.6 + (j % 3) * 2.6), SC(s * (.75 + j % 2 * .4)))); }

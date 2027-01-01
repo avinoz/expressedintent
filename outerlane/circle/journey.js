@@ -1,6 +1,6 @@
 // One continuous trip across town. Everything here is a function of scroll position u (0 to 6), so it plays forwards and backwards.
-import { lombPoint, rail } from './toys.js?v=c11';
-import { mul, T, RY } from './toys.js?v=c11';
+import { lombPoint, rail } from './toys.js?v=c12';
+import { mul, T, RY } from './toys.js?v=c12';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => { t = cl(t); return t * t * (3 - 2 * t); };
 // Seven landmarks stand on one ring. They face out and in by turns. Each has its own frame: x runs on round the ring, z points to where we watch from.
 export const N = 7, RING = 54, STEP = 6.28319 / N, inward = i => i % 2 === 1, plain = i => mul(RY(i * STEP), T(0, 0, RING)), frame = i => { const m = plain(i); return inward(i) ? m.map((v, n) => n > 5 && n < 9 ? -v : v) : m; }, facing = (i, a) => i * STEP + (inward(i) ? Math.PI - a : a), W = (i, x, y, z) => mul(frame(i), T(x, y, z)).slice(9);
