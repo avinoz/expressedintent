@@ -1,7 +1,7 @@
 // Camera, light and animation for the ceramic city.
-import { createGL } from './gl.js?v=c9';
-import { Kit, PLACES, PICNIC, skyline, arch, street, village, park, THINGS, WORD, ART, emit, mul, T, SC, RX, RY, RZ, sRGB, lombPoint, rail, RAMP, GOLD, CLAY } from './toys.js?v=c9';
-import { N, RING, STEP, SHOTS, glide, whereabouts, inward, facing, frame, plain, W, cast, lookAt, shrink, cableX, trails, ribbon } from './journey.js?v=c9';
+import { createGL } from './gl.js?v=c10';
+import { Kit, PLACES, PICNIC, skyline, arch, street, village, park, THINGS, WORD, ART, emit, mul, T, SC, RX, RY, RZ, sRGB, lombPoint, rail, RAMP, GOLD, CLAY } from './toys.js?v=c10';
+import { N, RING, STEP, SHOTS, glide, whereabouts, inward, facing, frame, plain, W, cast, lookAt, shrink, cableX, trails, ribbon } from './journey.js?v=c10';
 // who lives where: place, x, z, size, name, then walking pace, coat hue shift, and which way they face if they are sitting on the picnic blanket
 const PEOPLE = [[0, -4.2, 9.2, .96, 'ines'], [0, .7, 10, 1.05, 'sal'], [0, 6.3, 9, .96, 'cal'], [2, -7, 9.4, .96, 'otis', 1.4], [2, 5.6, 11, .96, 'mei'], [3, -7.4, 6.4, .96, 'kai'], [3, -2.4, 5.4, .96, 'remy'], [3, 9.8, .6, .96, 'vera'], [4, -10.6, 6.4, .96, 'mei'], [4, 12, 5.8, .96, 'june'], [6, 1.1, 7.5, .96, 'nico', 0, 0, -.75], [6, -4.6, 5.9, .96, 'mei', 0, 0, .22], [6, -1.7, 5.9, .96, 'kai', 0, 0, -.22], [1, -6, 7.2, 1, 'kit', 1.8], [1, .6, 8.8, .96, 'kai'], [1, 5.4, 8.2, .96, 'vera'], [1, 9.8, 5.6, .96, 'cal']].map(([p, x, z, s, id, walk = 0, hue = 0, sit]) => ({ p, x, z, s, id, walk, hue, sit })), SIZE = .82, NAMES = [...new Set(PEOPLE.map(p => p.id)), 'mabel', 'theo', 'olive', 'gus'];
 const FOV = .268, lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); }, lists = (n = 0) => Array.from({ length: 3 + n }, () => []);
@@ -29,7 +29,7 @@ function plant(i) { // one unbroken meadow in seven slices, with shorter turf in
 function poppies(k, i) { const r = rnd(333 + i * 17); for (let n = 0; n < 90; n++) { const a = (i - .5 + r()) * STEP, R = 16 + r() * 72, x = Math.sin(a) * R, z = Math.cos(a) * R, h = .9 + r() * .9; if (onSet(x, z) || ways.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 9) || wet(x, z) || built(x, z)) continue; k.rod('jade', [x, -.1, z], [x + .12, h, z], .035); for (let p = 0; p < 4; p++) k.put(0, n % 5 ? 'orange' : 'butter', mul(T(x + .12, h + .08, z), mul(RY(p * 1.571 + n), mul(T(0, .1, .14), RX(.55)))), [.17, .17, .025], .02); } }
 
 // figures travel gzipped; browsers that cannot unpack them get the plain file
-const load = async id => { const zip = 'DecompressionStream' in window, r = await fetch(new URL('cast/' + id + (zip ? '.bin.gz' : '.bin') + '?v=c9', import.meta.url)); if (!r.ok) throw Error(id + ' ' + r.status); return zip ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : r.arrayBuffer(); };
+const load = async id => { const zip = 'DecompressionStream' in window, r = await fetch(new URL('cast/' + id + (zip ? '.bin.gz' : '.bin') + '?v=c10', import.meta.url)); if (!r.ok) throw Error(id + ' ' + r.status); return zip ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : r.arrayBuffer(); };
 export function createScene(canvas) {
   const g = createGL(canvas); if (!g) return null;
   const build = f => { const k = new Kit(), l = lists(); f(k); emit(l, k.l); const b = g.batch(); b.set(l); return b; };
