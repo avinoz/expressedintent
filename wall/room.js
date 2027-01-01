@@ -176,7 +176,9 @@ let on = null, touch = false, pinned = false, drag = null, swallow = false, px =
 let want = null, wantAt = 0, last = 0;
 const cur = { x: 0, y: 0 }, focus = { x: 0, y: 0 }, shift = { x: 0, y: 0 };
 const spread = () => 370 + Math.max(0, (3100 * s - vw) / 2 / s);   // how far to walk sideways, more on narrow screens
-const eye = () => ({ x: clamp(VX + cur.x * half + shift.x, CX - roam.x, CX + roam.x), y: clamp(VY + cur.y * 150 + shift.y, CY - roam.y, CY + roam.y) });
+const TALL = matchMedia('(hover: none)').matches ? 560 : 150;          // and how far up and down: a finger or a phone gets to see ceiling and floor
+const lookY = v => clamp(v, Math.max(-1, (CY - roam.y - VY) / TALL), Math.min(1, (CY + roam.y - VY) / TALL));   // no further than the picture goes, so turning back answers at once
+const eye = () => ({ x: clamp(VX + cur.x * half + shift.x, CX - roam.x, CX + roam.x), y: clamp(VY + cur.y * TALL + shift.y, CY - roam.y, CY + roam.y) });
 
 function size() {
   vw = innerWidth; vh = innerHeight; s = Math.max(vh / 800, vw / 1900) * SHOT.f / DIST; half = spread();
@@ -268,7 +270,7 @@ function open(b, pin = false) {
     const px = touch ? mx : cur.x, py = touch ? my : cur.y, r = turn(SHOT.yaw + px * 6, SHOT.pitch + py * 2.5);
     const u = d.x + d.w / 2 - CX, v = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 - CY, n = DIST / (DIST - r[6] * u - r[7] * v);   // where that middle lands once the room has turned
     focus.x = CX + (r[0] * u + r[1] * v) * n - VX - px * half;
-    focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - py * 150;
+    focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - py * TALL;
   } else {
     const was = { ...cur };
     back = () => { Object.assign(cur, was); drawn = ''; };   // measure where the room will come to rest, not mid-glide
@@ -330,7 +332,8 @@ function look(now) {
 function tick(now) {
   const dt = Math.min(50, now - last), k = 1 - Math.exp(-dt / (calm ? 1 : 240));
   last = now;
-  cur.x += (mx - cur.x) * k; cur.y += (my - cur.y) * k;
+  const q = drag?.moved ? 1 - Math.exp(-dt / 70) : k;          // stay close under a finger, glide otherwise
+  cur.x += (mx - cur.x) * q; cur.y += (my - cur.y) * q;
   shift.x += (focus.x - shift.x) * k; shift.y += (focus.y - shift.y) * k;
   const to = on ? 1 : 0;
   dim = Math.abs(to - dim) < .004 ? to : dim + (to - dim) * (1 - Math.exp(-dt / (calm ? 1 : 110)));
@@ -339,6 +342,7 @@ function tick(now) {
 }
 
 /* ---------- pointer, touch, keys ---------- */
+const PULL = 2, FLICK = 260;                                 // the room moves twice as far as the finger; and how long a swipe carries on, in ms
 const drags = e => e.pointerType !== 'mouse' || calm;         // with reduced motion the mouse drags instead of steering
 addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') {
@@ -352,15 +356,22 @@ addEventListener('pointermove', e => {
     if (Math.hypot(dx, dy) < 8) return;
     drag.moved = true; close(); hint.classList.add('gone');
   }
-  mx = clamp(drag.mx - dx / (half * s), -1, 1); my = clamp(drag.my - dy / vh * 1.6, -1, 1);
+  mx = clamp(drag.mx - dx * PULL / (half * s), -1, 1); my = lookY(drag.my - dy * PULL / (TALL * s));
+  const t = e.timeStamp, d = Math.max(1, t - drag.t), f = Math.min(1, d / 40);   // how fast the finger is going, in pixels a millisecond
+  drag.vx += ((e.clientX - drag.lx) / d - drag.vx) * f; drag.vy += ((e.clientY - drag.ly) / d - drag.vy) * f;
+  drag.lx = e.clientX; drag.ly = e.clientY; drag.t = t;
 });
 view.addEventListener('pointerdown', e => {
   swallow = false;
   if (e.pointerType !== 'mouse') touch = true;
   if (!drags(e) || e.target.closest('#card')) return;
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, mx, my, moved: false };
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, mx, my, moved: false, lx: e.clientX, ly: e.clientY, t: e.timeStamp, vx: 0, vy: 0 };
 });
-addEventListener('pointerup', () => { swallow = !!drag?.moved; drag = null; });
+addEventListener('pointerup', e => {
+  if (drag?.moved && !calm && e.timeStamp - drag.t < 80) {     // let go mid-swipe and the room carries on a little
+    mx = clamp(mx - drag.vx * FLICK / (half * s), -1, 1); my = lookY(my - drag.vy * FLICK / (TALL * s));
+  }
+  swallow = !!drag?.moved; drag = null; });
 addEventListener('pointercancel', () => { drag = null; });
 document.documentElement.addEventListener('pointerleave', () => {
   px = -1;
@@ -425,11 +436,11 @@ function onTilt(e) {
   if (!p || p.o !== o || now.t - p.t > 500 || drag || !root.classList.contains('in')) return;
   const dx = dot(p.right, now.back), dy = -dot(p.up, now.back);
   if (Math.hypot(dx, dy) > .4) return;                         // a jump in the reading, not a movement
-  let x = clamp(mx + dx / TILT.x, -1, 1), y = clamp(my + dy / TILT.y, -1, 1);
+  let x = clamp(mx + dx / TILT.x, -1, 1), y = lookY(my + dy / TILT.y);
   if (on) {                                                    // reading a card: the room still sways, but not so far that the card leaves the screen
     if (heldAt?.b !== on) heldAt = { b: on, x: mx, y: my };
     const far = clamp((vw - card.offsetWidth) / 2 - 8, 6, 60) / (half * s);
-    x = clamp(x, heldAt.x - far, heldAt.x + far); y = clamp(y, heldAt.y - .25, heldAt.y + .25);
+    x = clamp(x, heldAt.x - far, heldAt.x + far); y = clamp(y, heldAt.y - 38 / TALL, heldAt.y + 38 / TALL);
   } else heldAt = null;
   mx = x; my = y; touch = true;
   if (!tilted) hint.textContent = 'Tilt or drag to look around. Tap a frame.';
