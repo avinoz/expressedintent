@@ -71,7 +71,7 @@ export const RAMP = .27, rail = x => 3.7 + x * Math.tan(RAMP);
 function hill(k) {
   base(k, 'butter', 'tan'); k.put(0, 'grey', mul(T(0, 1.2, 1.95), RZ(RAMP)), [13.2, 2.4, 3.25], .5, { m: GLAZE }); for (let i = 0; i < 10; i++) k.box(i % 2 ? 'tan' : 'milk', 4.3 + i * .58, -.2, 5.75, .62, 4.9 - i * .5, 1.35 + (i % 2) * .04, .08); k.box('clay', 6.6, -.4, 1.4, 12, 3.4, 5.2, .5, { m: CLAY }); for (const z of [.7, 2.1]) k.rod('gold', [-12, rail(-12) + .02, z], [12, rail(12) + .02, z], .09, { m: GOLD });
   ['pink', 'celadon', 'butter', 'sky', 'coral', 'lilac'].forEach((c, i) => { const x = -10 + i * 4, y = Math.max(0, rail(x) - 1.6); k.at(T(x, y, -4.2), () => { block(k, c, 0, 0, 3.5, 7 + (i % 2) * 1.5, 4); k.box(c, -.85, 1.7, 2.1, 1.3, 3.6, .8, .25); pane(k, -.85, 2, 2.5, .7, 1.1); pane(k, -.85, 3.7, 2.5, .7, 1.1); k.box('ox', 1, .2, 2, .8, 1.9, .3, .15); }); k.box('clay', x, -.4, -4.2, 3.6, y + .7, 4.2, .2, { m: CLAY }); });
-  k.cyl('ink', -14.2, 0, 2.4, .14, 4.4, .1); k.ball('butter', -14.2, 4.7, 2.4, .5, .5, .5, { m: GLOW });
+ 
 }
 function downtown(k) {
   base(k, 'ox', 'grey'); block(k, 'sky', -9.6, -7.6, 3.6, 12, 3.4); block(k, 'lilac', -5, -9.6, 3.6, 15, 3.4); block(k, 'celadon', 11.4, -5.4, 3.2, 10, 3.4); block(k, 'butter', 8.8, -9.6, 3.4, 13.6, 3.2);
@@ -123,9 +123,9 @@ const home = (k, q, h, shop) => { block(k, PALE[q % 6], 0, 0, 4.1, h, 3.8); if (
 export function village(k, a, b) { // rows of homes out towards the hills
   let q = 0; for (let R = 84; R < 110; R += 8.5) for (let t = a + (R % 3) * .012; t < b; t += 5.2 / R, q++) { const m = mul(RY(t), T(0, 0, R)); if (q % 7 === 3) { k.at(m, () => tree(k, 0, -.05, 0, 1.3, q % 2 ? 'jade' : 'moss')); continue; } k.at(mul(m, RY(Math.PI)), () => home(k, q, 3.6 + q * 7 % 5 * .6, false)); }
 }
-export function arch(k) { // you pass under one of these on the way from scene to scene
-  for (const s of [-1, 1]) { k.cyl('milk', s * 5.2, -.05, 0, .62, .7, .1); for (let i = 0; i < 6; i++) k.cyl(i % 2 ? 'milk' : 'pink', s * 5.2, .6 + i * 1.5, 0, .34, 1.5, .08); k.ball('gold', s * 5.2, 9.9, 0, .5, .5, .5, { m: GOLD }); tree(k, s * 8, -.05, 0, .95, s > 0 ? 'moss' : 'jade'); }
-  const P = []; for (let i = 0; i <= 12; i++) { const u = i / 12; P.push([-5.2 + u * 10.4, 9.3 + Math.sin(u * 3.1416) * 1.9, 0]); } k.line('pink', .2, P); k.line('milk', .1, P.map(p => [p[0], p[1] - .5, 0]));
+export function arch(k, w = 5.2) { // you pass under one of these on the way from scene to scene
+  for (const s of [-1, 1]) { k.cyl('milk', s * w, -.05, 0, .62, .7, .1); for (let i = 0; i < 6; i++) k.cyl(i % 2 ? 'milk' : 'pink', s * w, .6 + i * 1.5, 0, .34, 1.5, .08); k.ball('gold', s * w, 9.9, 0, .5, .5, .5, { m: GOLD }); tree(k, s * (w + 2.8), -.05, 0, .95, s > 0 ? 'moss' : 'jade'); }
+  const P = []; for (let i = 0; i <= 12; i++) { const u = i / 12; P.push([(u * 2 - 1) * w, 9.3 + Math.sin(u * 3.1416) * 1.9, 0]); } k.line('pink', .2, P); k.line('milk', .1, P.map(p => [p[0], p[1] - .5, 0]));
   P.slice(1, -1).forEach((p, i) => k.put(0, ['ox', 'butter', 'cobalt', 'coral', 'jade'][i % 5], T(p[0], p[1] - 1.05, 0), [.3, .42, .05], .03, { tp: 1.6 }));
 }
 export function park(k, pond) { // the open middle

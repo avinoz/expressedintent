@@ -1,5 +1,5 @@
-import { createScene, createTurntable } from './scene.js?v=c2';
-import { createSound } from './sound.js?v=c2';
+import { createScene, createTurntable } from './scene.js?v=c3';
+import { createSound } from './sound.js?v=c3';
 const $ = s => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Sample projects. Replace the text and art with real work.
@@ -36,7 +36,8 @@ const cover = () => $('#world').clientHeight || innerHeight; // full screen heig
 function measure() { max = Math.max(1, root.scrollHeight - cover()); at = stops.map(([id], i) => i === stops.length - 1 ? 1 : Math.min(1, centre(id) / max)); }
 // stops are evenly spaced on the bar, so map scroll progress between them
 const PLACE = [0, 1, 2, 3, 4, 6]; // where on the trip each stop lands
-const placeAt = v => { const b = onBar(v) * 5, i = Math.min(4, Math.floor(b)); return PLACE[i] + (PLACE[i + 1] - PLACE[i]) * (b - i); };
+// one smooth curve through the stops, so the trip never changes pace suddenly where a short section meets a long one
+const placeAt = v => { let i = 0; while (i < 4 && v > at[i + 1]) i++; const gap = j => at[j + 1] - at[j] || 1, rise = j => (PLACE[j + 1] - PLACE[j]) / gap(j), m = j => j < 1 ? rise(0) : j > 4 ? rise(4) : 2 * rise(j - 1) * rise(j) / (rise(j - 1) + rise(j)), h = gap(i), t = Math.min(1, Math.max(0, (v - at[i]) / h)), q = t * t, c = q * t; return PLACE[i] * (2 * c - 3 * q + 1) + m(i) * h * (c - 2 * q + t) + PLACE[i + 1] * (3 * q - 2 * c) + m(i + 1) * h * (c - q); };
 const onBar = v => { let i = 0; while (i < at.length - 2 && v > at[i + 1]) i++; return (i + Math.min(1, Math.max(0, (v - at[i]) / (at[i + 1] - at[i] || 1)))) / (at.length - 1); };
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.hash.slice(1), i = stops.findIndex(s => s[0] === id); if (i < 0) return;
   e.preventDefault(); setView(false); scrollTo({ top: at[i] * max }); history.replaceState(null, '', a.hash);
@@ -66,7 +67,7 @@ document.addEventListener('visibilitychange', () => { if (au?.on) document.hidde
 // Frame loop
 var world = null; try { world = createScene($('#world')); } catch (e) { console.error(e); }
 if (!world) root.classList.add('nogl');
-let p = scrollY / max, tod = 0, mx = 0, my = 0, tx = 0, ty = 0, last = 0, clock = 0, light = null;
+let p = scrollY / max, speed = 0, tod = 0, mx = 0, my = 0, tx = 0, ty = 0, last = 0, clock = 0, light = null;
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } });
 // If frames are slow, try a lower resolution once. Keep it only if it really helps.
 const calmScreen = matchMedia('(pointer: coarse)').matches; // phones keep one resolution, since switching it shows as a flash
@@ -82,7 +83,9 @@ function frame(now) {
   tune(now - last);
   const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
   const goal = Math.min(1, Math.max(0, scrollY / max)), e = calm.matches ? 1 : 1 - Math.exp(-dt * 5);
-  p += (goal - p) * e; const want = todPick === 'auto' ? Math.min(1, Math.max(0, (placeAt(p) - 4.6) / 1.4)) * .4 : +todPick; tod += (want - tod) * (calm.matches ? 1 : 1 - Math.exp(-dt * 3.5));
+  // follow the scroll like something with weight: it gathers speed and slows down, and never races
+  if (calm.matches) p = goal; else { const W = 5.5, x = Math.max(-.16, Math.min(.16, p - goal)), k = (speed + W * x) * dt, f = Math.exp(-W * dt), to = p - x; p = to + (x + k) * f; speed = (speed - W * k) * f; }
+  const want = todPick === 'auto' ? Math.min(1, Math.max(0, (placeAt(p) - 4.6) / 1.4)) * .4 : +todPick; tod += (want - tod) * (calm.matches ? 1 : 1 - Math.exp(-dt * 3.5));
   if (!calm.matches) { clock += dt; mx += (tx - mx) * e * .5; my += (ty - my) * e * .5; }
   const lt = tod > .62; if (lt !== light) { light = lt; root.style.setProperty('--ink', lt ? '#fbf4df' : '#40222e'); root.style.setProperty('--ink2', lt ? '#f7bd5a' : '#93303f'); }
   document.body.classList.toggle('past', scrollY > innerHeight * .6 || document.body.classList.contains('viewing'));
