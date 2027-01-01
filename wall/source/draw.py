@@ -14,7 +14,7 @@ T=lambda x,y,t,s,c,f='Geist',an='start',wt=700:f'<text x="{x}" y="{y}" font-size
 OAK,PINK,WH='#c99a5f','#efc4d0','#fffdf8'
 # id,x,y,w,h,mat,moulding,file
 def frame(f):
-  i,x,y,w,h,m,c,a=f; b=14; X,Y,W,H=x+b+m,y+b+m,w-2*(b+m),h-2*(b+m)
+  i,x,y,w,h,m,c,a=f; c,b=INK[c]; X,Y,W,H=x+b+m,y+b+m,w-2*(b+m),h-2*(b+m)
   o=f'<rect x="{x-22}" y="{y+22}" width="{w}" height="{h}" fill="#7d5f3f" opacity=".32"/>'+R(x,y,w,h,c,2,sw=5)+(R(x+b,y+b,w-2*b,h-2*b,'#fffdf7',0,sw=3) if m else '')
   o+=f'<image href="{A}{a}" x="{X}" y="{Y}" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice"/>' if a else f'<rect x="{X}" y="{Y}" width="{W}" height="{H}" fill="#b5452f"/>'
   S='Hedvig Letters Serif'
@@ -24,9 +24,9 @@ def frame(f):
   return o+f'<rect x="{X}" y="{Y}" width="{W}" height="{H}" fill="none" stroke="{IN}" stroke-width="3"/>'
 def leaf(x,y,l,a,f): return f'<g transform="translate({x:.0f} {y:.0f}) rotate({a:.0f})">'+P(f'M0 0Q{l*.5} {-l*.38} {l} 0Q{l*.5} {l*.38} 0 0Z',f,w=4)+'</g>'
 random.seed(5)
-WAL,RED='#7a5236','#c8402f'
-F=[('kilo',-350,330,340,450,0,WAL,'kilo.svg'),('nugget',110,130,470,710,0,RED,'nugget.jpg'),('sequitur',140,985,230,310,18,WAL,'sequitur.svg'),('kin',480,945,360,470,30,WH,'kin.svg'),('studio',690,560,215,290,0,WAL,None),('sidetable',690,40,770,400,24,WH,'sidetable.jpg'),
-('reel',1000,550,590,810,40,WH,'reel.svg'),('fruithood',1080,1460,400,545,0,WAL,'fruithood.svg'),('step',1570,-60,500,520,0,OAK,'steptobase.jpg'),('doorpost',1700,560,370,490,0,RED,'doorpost.svg'),('nvidia',1715,1145,225,295,0,WH,'nvidia.svg'),('qadium',2190,170,430,550,0,OAK,'qadium.svg'),('nebulon',2120,830,480,480,40,WAL,'nebulon.svg')]
+INK={'wood':('#7a5236',14),'black':('#1d1b1a',9),'white':(WH,14),'none':('#b5452f',0)}   # frame colours, from the same table room.py hangs the wall with
+FILE={'nugget':'nugget.jpg','sidetable':'sidetable.jpg','step':'steptobase.jpg','studio':None,'outerlane':'../tex/p-outerlane.png'}
+F=[(f['n'],f['x'],f['y'],f['w'],f['h'],f['m'],f['k'],FILE.get(f['n'],f['n']+'.svg')) for f in json.load(open('tex/frames.json'))]
 S={}
 for f in F:
   i,x,y,w,h,m,c,a=f; S['f-'+i]=(w+60,h+60,frame((i,40,20,w,h,m,c,a)).replace('x="18" y="42"','x="14" y="46"'))
@@ -106,6 +106,7 @@ S['chair2']=(740,690,f'<g transform="scale(1.68) translate(-1056 -36)">{c}</g>')
 S['sun']=(360,370,'<g transform="translate(-1228 -1738)"><g>'+P('M1260 1760Q1290 1738 1320 1758T1380 1758T1440 1758T1500 1758T1555 1762Q1578 1790 1557 1820T1557 1880T1557 1940T1557 2000T1555 2070Q1525 2092 1495 2070T1435 2070T1375 2070T1315 2070T1260 2068Q1238 2040 1258 2010T1258 1950T1258 1890T1258 1830T1260 1760Z','#f3c08d')+''.join(P([(1300+i*70+(j%2)*18,1805+j*72),(1300+i*70+(j%2)*18+24*math.cos(t*.785),1805+j*72+24*math.sin(t*.785))],s='#d97a1f',w=6) for i in range(4) for j in range(4) for t in range(8))+'</g></g>')
 js=[]
 for n,(w,h,b) in S.items():
+  if n[:2]!='f-': continue                                  # the furniture is rendered in 3D now
   k=.5 if n in('wall','right','floor') else 1.15 if n[:2]=='f-' else .75
   js.append([n,round(w*k),round(h*k)])
   open(f'_build/{n}.html','w').write(f'''<link href="file:///tmp/fonts.css" rel="stylesheet"><body style="margin:0"><svg width="{round(w*k)}" height="{round(h*k)}" viewBox="0 0 {w} {h}"><defs><filter id="r" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#r)">{b}</g></svg>'''.replace('file:///tmp/fonts.css','https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif&family=Geist:wght@700&display=swap'))
