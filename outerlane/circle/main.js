@@ -1,5 +1,5 @@
-import { createScene, createTurntable } from './scene.js?v=c3';
-import { createSound } from './sound.js?v=c3';
+import { createScene, createTurntable } from './scene.js?v=c4';
+import { createSound } from './sound.js?v=c4';
 const $ = s => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Sample projects. Replace the text and art with real work.
@@ -37,7 +37,7 @@ function measure() { max = Math.max(1, root.scrollHeight - cover()); at = stops.
 // stops are evenly spaced on the bar, so map scroll progress between them
 const PLACE = [0, 1, 2, 3, 4, 6]; // where on the trip each stop lands
 // one smooth curve through the stops, so the trip never changes pace suddenly where a short section meets a long one
-const placeAt = v => { let i = 0; while (i < 4 && v > at[i + 1]) i++; const gap = j => at[j + 1] - at[j] || 1, rise = j => (PLACE[j + 1] - PLACE[j]) / gap(j), m = j => j < 1 ? rise(0) : j > 4 ? rise(4) : 2 * rise(j - 1) * rise(j) / (rise(j - 1) + rise(j)), h = gap(i), t = Math.min(1, Math.max(0, (v - at[i]) / h)), q = t * t, c = q * t; return PLACE[i] * (2 * c - 3 * q + 1) + m(i) * h * (c - 2 * q + t) + PLACE[i + 1] * (3 * q - 2 * c) + m(i + 1) * h * (c - q); };
+const placeAt = v => { let i = 0; while (i < 4 && v > at[i + 1]) i++; const gap = j => at[j + 1] - at[j] || 1, rise = j => (PLACE[j + 1] - PLACE[j]) / gap(j), m = j => j < 1 ? rise(0) * .3 : j > 4 ? rise(4) : 2 * rise(j - 1) * rise(j) / (rise(j - 1) + rise(j)), h = gap(i), t = Math.min(1, Math.max(0, (v - at[i]) / h)), q = t * t, c = q * t; return PLACE[i] * (2 * c - 3 * q + 1) + m(i) * h * (c - 2 * q + t) + PLACE[i + 1] * (3 * q - 2 * c) + m(i + 1) * h * (c - q); };
 const onBar = v => { let i = 0; while (i < at.length - 2 && v > at[i + 1]) i++; return (i + Math.min(1, Math.max(0, (v - at[i]) / (at[i + 1] - at[i] || 1)))) / (at.length - 1); };
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.hash.slice(1), i = stops.findIndex(s => s[0] === id); if (i < 0) return;
   e.preventDefault(); setView(false); scrollTo({ top: at[i] * max }); history.replaceState(null, '', a.hash);

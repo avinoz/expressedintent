@@ -1,6 +1,6 @@
 // One continuous trip across town. Everything here is a function of scroll position u (0 to 6), so it plays forwards and backwards.
-import { lombPoint, rail } from './toys.js?v=c3';
-import { mul, T, RY } from './toys.js?v=c3';
+import { lombPoint, rail } from './toys.js?v=c4';
+import { mul, T, RY } from './toys.js?v=c4';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => { t = cl(t); return t * t * (3 - 2 * t); };
 // Seven landmarks stand on one ring. They face out and in by turns. Each has its own frame: x runs on round the ring, z points to where we watch from.
 export const N = 7, RING = 54, STEP = 6.28319 / N, inward = i => i % 2 === 1, plain = i => mul(RY(i * STEP), T(0, 0, RING)), frame = i => { const m = plain(i); return inward(i) ? m.map((v, n) => n > 5 && n < 9 ? -v : v) : m; }, facing = (i, a) => i * STEP + (inward(i) ? Math.PI - a : a), W = (i, x, y, z) => mul(frame(i), T(x, y, z)).slice(9);
@@ -37,7 +37,7 @@ export const whereabouts = track([[0, 0], [.3, 0], [.95, 1], [1.1, 1], [1.5, 2],
 // It is one long slalom: face a landmark, fall in behind someone as they go through to the other side, and come out facing the next.
 const Y = (i, a = 0) => i * STEP + (inward(i) ? a - Math.PI : a);
 export const SHOTS = [
-  [0, W(0, 0, 5.4, 0), 55, Y(0), .17, .16, -.24], [.08, W(0, 0, 5.4, 0), 55, Y(0), .17, .16, -.24], [.44, 'gull', 24, -.06, .17, .03, 0], [.6, 'gull', 20, -.45, .36, .05, 0], [.78, 'gull', 20, -1.3, .17, .12, 0],
+  [0, W(0, 0, 5.4, 0), 55, Y(0), .17, .16, -.24], [.47, 'gull', 26, -.05, .17, .03, 0], [.6, 'gull', 20, -.45, .36, .05, 0], [.78, 'gull', 20, -1.3, .17, .12, 0],
   [.95, W(1, 0, 8, 0), 47, Y(1, -.03), .13, .28, 0, 74], [1.08, W(1, 0, 8, 0), 44, Y(1, .03), .13, .28, 0, 74], [1.24, 'gull', 21.6, -1.58, 0.33, .1, 0], [1.38, 'gull', 18, -0.9, 0.24, 0, 0], [1.52, 'gull', 14.8, -0.34, 0.17, 0, 0], [1.66, 'gull', 14.4, -0.15, 0.18, 0, 0], [1.8, 'gull', 27.9, -0.24, 0.08, -.12, 0],
   [1.98, W(3, 0, 5, 0), 43, Y(3, -.02), .15, -.34, 0, 74], [2.1, W(3, 0, 5, 0), 40, Y(3, .04), .15, -.34, 0, 74], [2.3, 'walker', 19.6, 0.22, 0.1, -.1, 0], [2.48, 'walker', 16.1, 1.05, 0.31, 0, 0, 18], [2.64, 'walker', 16.7, 1.9, 0.44, 0, 0, 19], [2.8, 'walker', 18.3, 2.72, 0.24, .08, 0],
   [2.97, W(4, -.6, 5, 0), 44, Y(4, -.03), .24, .2, 0], [3.08, W(4, -.6, 5, 0), 40, Y(4), .25, .2, 0], [3.26, 'car', 17, 3.41, 0.36, .08, 0], [3.44, 'car', 11.7, 3.13, 0.32, 0, 0], [3.6, 'car', 10, 2.84, 0.33, 0, 0], [3.74, 'car', 13.5, 2.4, .52, 0, 0, 14], [3.86, 'car', 14.6, 1.82, 0.4, .17, 0],
