@@ -231,15 +231,18 @@ for f in json.load(open(T+'frames.json')):
   a=14+mt;z=19 if mt else 15
   g_=plane('glass',P(x+b,y+h-b,27),P(x+w-b,y+h-b,27),P(x+b,y+b,27),GL.m);g_.visible_shadow=False
   plane(f['n'],P(x+a,y+h-a,z),P(x+w-a,y+h-a,z),P(x+a,y+a,z),image('a-'+f['n'],T+'p-'+f['n']+'.png',.5,.06))
-SP=[image('sp1',T+'sp1.png',.6),image('sp2',T+'sp2.png',.55)]
-def stack(x,yb,z,ry,k=1):
-  o=[];R=M.Translation(P(x,yb,z))@M.Rotation(ry,4,'Z')
-  def bk(w,h,d,dx,z0,mat,sp):
-    for (ww,hh,dd,mm,cz) in ((w,5,d,mat,2.5),(w-8,h-10,d-8,PAGE,h/2),(w,5,d,mat,h-2.5)):
-      q=box(0,0,ww,hh,0,dd,mm,1.5);q.matrix_world=R@M.Translation(V((dx,0,z0+cz))*U)
-    q=plane('sp',V((-w/2,-d/2-.6,0))*U,V((w/2,-d/2-.6,0))*U,V((-w/2,-d/2-.6,h))*U,sp);q.matrix_world=R@M.Translation(V((dx,0,z0))*U)
-  a_,c_=1.35,1.18                                          # black book 35% larger, red one 18% larger, straight on top of it
-  bk(350*k*a_,42*a_,240*k*a_,0,0,plain('bk1','#23211f',.6),SP[0]);bk(270*k*c_,36*c_,205*k*c_,-12,42*a_,plain('bk3','#b3261e',.55),SP[1])
+SP=[image('sp1',T+'sp1.png',.6),image('cover',T+'cover.png',.42)]
+def stack(x,yb,z):                                         # a thin square book, and the "About us" magazine face up on top of it, its foot towards the viewer
+  def bk(w,h,d,ry,z0,mat,t,n):                            # cover boards (or a soft cover) of thickness t around the pages
+    R=M.Translation(P(x,yb,z))@M.Rotation(ry,4,'Z');e=4 if t>2 else .5
+    if n=='mag': q=box(0,0,2,h-.6,0,d-1,mat,.3);q.name=n;q.matrix_world=R@M.Translation(V((-w/2+1.02,0,z0+h/2))*U)      # a magazine's cover wraps round its fold
+    for ww,hh,dd,mm,cz in ((w,t,d,mat,t/2),(w-2*e,h-2*t,d-2*e,PAGE,h/2),(w,t,d,mat,h-t/2)):
+      q=box(0,0,ww,hh,0,dd,mm,min(1.5,t/3));q.name=n;q.matrix_world=R@M.Translation(V((0,0,z0+cz))*U)
+    return R
+  w,h=264,38;R=bk(w,h,w,.3,0,plain('bk1','#23211f',.6),4.5,'book')
+  q=plane('book',V((-w/2,-w/2-.6,0))*U,V((w/2,-w/2-.6,0))*U,V((-w/2,-w/2-.6,h))*U,SP[0]);q.matrix_world=R
+  w,d,t=181.4,238.9,13;R=bk(w,t,d,.16,h,plain('bk3','#b3261e',.5),1,'mag')
+  q=plane('mag',V((-w/2,-d/2,h+t+.3))*U,V((w/2,-d/2,h+t+.3))*U,V((-w/2,d/2,h+t+.3))*U,SP[1]);q.matrix_world=R
 # ---- channel-tufted modular sofa along the window: arm at the picture wall, open end towards the viewer
 SX,SZ,SL,SDp=2836,70,2020,872;CHD=1144;ar=SZ+SL
 def quilt(x0,x1,y0,y1,z0,z1,rad,sx,sz=(),A=15,groove=17,nm='soft',bulge=6):
@@ -388,7 +391,7 @@ def pinna(TC,TR,TH,rot):
   for z in(.075,ht-.03): slab([(-.03,z-.02),(.03,z-.02),(.03,z+.02),(-.03,z+.02)],.03,M.Translation(TC)@M.Rotation(math.radians(rot),4,'Z'),'tie')
 pinna(P(1142,FL-13,1340),.597,.406,30)        # 47in, 16in high
 pinna(P(560,FL-13,1560),.4445,.337,52)       # 35in, 13 1/4in high, its edge tucked under the larger one
-stack(1210,FL-13-.406/U-.5,1300,.28,.75)
+stack(1210,FL-13-.406/U-.5,1300)
 print('model',round(time.time()-T0),flush=True)
 # ---- fibres
 FR=fibre('fr','#b0440f','#d8601f','#ee8644');FT=fibre('ft','#7f9fc2','#a3bddb','#c9dbee');FG=fibre('fg','#b3a489','#cdc0a6','#e3d9c4')

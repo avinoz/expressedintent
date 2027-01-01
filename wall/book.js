@@ -1,47 +1,79 @@
-// The "About us" book. At rest it lies exactly where the red book is in the picture; opened, it flies up, its cover swings open and it stays at a slight
-// angle. room.js calls pose() with its camera on every frame, and gets back how far to close in on the table.
+// The "About us" book. At rest it lies exactly where the magazine is in the picture; opened, it flies up and opens facing you, with
+// pages that bend like paper. room.js calls pose() with its camera on every frame, and gets back how far to close in on the table.
 function makeAbout(calm, done) {
 const $ = id => document.getElementById(id), root = document.documentElement;
 const box = $('about'), flight = $('flight'), sheet = box.querySelector('.sheet'), shut = $('shut'), canvas = $('room');
 const W = 600, H = 790;                                              // a page, in its own pixels
-// the red book on the stack, in room units (stack() in source/room.py): the middle of its spine edge, on top, and how it is turned
+// the magazine on the stack, in room units (stack() in source/room.py): the middle of its spine edge, on top, and how it is turned
 const STACK = (() => {
-  const c = Math.cos(.28), s = Math.sin(.28), dx = -12, half = 205 * .75 * 1.18 / 2;
-  return { x: 1210 + c * dx + s * half, y: 2200 - 13 - .406 / .00125 - .5 - 42 * 1.35 - 36 * 1.18, z: 1300 - s * dx + c * half,
-    size: 2 * half / W, thick: 36 * 1.18 / (2 * half / W), turn: [-s, c, 0, 0, 0, -1, -c, -s, 0] };   // columns: away from you, along the spine, up
+  const c = Math.cos(.16), s = Math.sin(.16), half = 181.4 / 2;
+  return { x: 1210 - c * half, y: 2200 - 13 - .406 / .00125 - .5 - 38 - 13.3, z: 1300 + s * half,
+    size: 2 * half / W, thick: 13 / (2 * half / W), turn: [c, s, 0, 0, 0, -1, -s, c, 0] };            // columns: across the page, down the page, up
 })();
-const rx = a => [1, 0, 0, 0, Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a)], rz = a => [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1];
+const rx = a => [1, 0, 0, 0, Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a)];
 const mul = (a, b) => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => a[i * 3] * b[j] + a[i * 3 + 1] * b[j + 3] + a[i * 3 + 2] * b[j + 6]));
-const DEG = Math.PI / 180, TILT = mul(rx(17 * DEG), rz(-5 * DEG)), LIFT = 18, EYE = 2200;    // the angle it is read at, how far the left page stays up
+const DEG = Math.PI / 180, TILT = rx(3 * DEG), EYE = 3600;          // the angle it is read at, and from how far
 const clamp = v => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
-let time = 0, want = 0, leaf = 0, leafTo = 0, small = false, cam = null;
+let wasAjar = false, time = 0, want = 0, leaf = 0, leafTo = 0, small = false, cam = null;
 const at = (a, b) => ease(clamp((time - a) / (b - a)));
 const END = () => small ? 2.7 : 2.1;
 
-/* the book itself: a cover with the photo inside, one leaf that turns, and the last page */
+/* ---------- paper ---------- */
+// A sheet is cut into upright strips, narrow by the fold where it bends most. Each strip has an angle: 0 lies to the right, 180 to the left.
+const CUTS = [0, 7, 15, 25, 37, 52, 70, 92, 120, 160, 210, 270, 335, 400, 465, 532, W], N = CUTS.length - 1;
+const MID = CUTS.slice(1).map((c, i) => (c + CUTS[i]) / 2 / W), WIDE = CUTS.slice(1).map((c, i) => c - CUTS[i]);
+const REST = MID.map(s => 66 * Math.exp(-s / .07) - 7 * Math.sin(Math.PI * Math.min(1, s * 1.05)) - 3 * s);      // an open page: up out of the fold, then over
 const el = (cls, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; return e; };
-const copy = c => sheet.querySelector(c).outerHTML;
-const mark = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="7" width="10" height="10" fill="currentColor"/></svg>';
-const book = el('book', `<div class="block"><i class="back"></i><i class="foot"></i><i class="head"></i><i class="fore"></i><i class="spine"><b>About us</b></i></div>
-  <div class="page under">${copy('.end')}</div>
-  <div class="hinge leaf"><div class="page front">${copy('.opener')}<p class="folio"><span>Expressed Intent</span><button type="button" class="next">Turn the page</button></p></div>
-    <div class="page rear">${copy('.how')}<p class="folio"><button type="button" class="prev">Back a page</button><span>Expressed Intent</span></p></div></div>
-  <div class="hinge cover"><div class="page front"><p class="title" aria-hidden="true"><span>About<br>us</span>${mark}</p></div><div class="page rear">${copy('.photo')}</div></div>`);
-const q = c => book.querySelector(c), cover = q('.cover'), sheetLeaf = q('.leaf'), block = q('.block'), title = q('.title'), back = q('.back');
+// front and back are what is printed on it; plain sheets, only there for thickness, get half the strips
+function paper(name, front, back, plain) {
+  const e = el('paper ' + name), step = plain ? 2 : 1, strips = [];
+  for (let i = 0; i < N; i += step) {
+    const a = CUTS[i], b = CUTS[i + step], w = b - a, s = el('strip');
+    s.style.width = w + 'px';
+    if (front) s.innerHTML += `<div class="face"><div class="print" style="left:${2 - a}px">${front}</div></div>`;
+    if (back) s.innerHTML += `<div class="face rear"><div class="print" style="left:${b - W + 2}px">${back}</div></div>`;
+    e.append(s); strips.push(s);
+  }
+  return { e, strips, step };
+}
+// lay a sheet along its angles, d above the middle of the book, its edge pushed out by fan
+function lay({ strips, step }, angles, d, fan) {
+  const at = [];
+  let x = fan * Math.cos(angles[N >> 1] * DEG), z = 0;
+  for (let i = 0; i <= N; i++) {
+    const a = angles[Math.min(i, N - 1)] * DEG;
+    at.push([x - Math.sin(a) * d, z + Math.cos(a) * d, a]);
+    if (i < N) { x += WIDE[i] * Math.cos(a); z += WIDE[i] * Math.sin(a); }
+  }
+  strips.forEach((s, n) => {
+    const p = at[n * step], q = at[(n + 1) * step], a = step === 1 ? p[2] : Math.atan2(q[1] - p[1], q[0] - p[0]);
+    s.style.transform = `translate3d(${p[0].toFixed(2)}px,0,${p[1].toFixed(2)}px) rotateY(${(-a / DEG).toFixed(2)}deg)`;
+  });
+}
+const page = (c, more = '') => { const p = sheet.querySelector(c).cloneNode(true); p.innerHTML += more; for (const a of p.querySelectorAll('a,button')) a.tabIndex = -1; return p.outerHTML; };
+const mark = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="7" width="10" height="10" fill="currentColor"/></svg>';
+const blank = '<div class="blank"></div>', red = '<div class="blank red"></div>';
+const book = el('book', '<div class="ground"></div><div class="block"><i class="back"></i><i class="foot"></i><i class="head"></i><i class="fore"></i><i class="spine"></i></div>');
+const cover = paper('cover', `<div class="title"><span>About<br>us</span>${mark}</div>`, red), first = paper('first', '', page('.one'));
+const leafs = paper('leaf', page('.two', '<button type="button" class="go">Turn the page</button>'), page('.three', '<button type="button" class="go">Back a page</button>'));
+const last = paper('last', page('.four')), under = [1, 2, 3].map(() => paper('fill', blank, '', true)), over = [1, 2, 3].map(() => paper('fill', '', blank)), rearCover = paper('fill', red, '', true);
+const inside = [first, leafs, last, ...under, ...over, rearCover];                 // everything that only shows once the cover lifts
+book.append(...[cover, ...inside].map(p => p.e));
+const q = c => book.querySelector(c), block = q('.block'), ground = q('.ground'), turn = $('turn');
 flight.append(book);
 block.style.setProperty('--t', STACK.thick + 'px');
 box.setAttribute('role', 'dialog'); box.ariaModal = 'true'; box.ariaLabel = 'About us';
 
 /* ---------- where it goes ---------- */
-// every position below is for a 2200 px eye distance; scaling that distance with the book keeps its shape the same on any screen
-const spots = (m, left) => {                                          // where the corners land on screen
-  const a = left * DEG, pts = [[0, -H / 2, 0], [0, H / 2, 0], [W, -H / 2, 0], [W, H / 2, 0], [-W * Math.cos(a), -H / 2, W * Math.sin(a)], [-W * Math.cos(a), H / 2, W * Math.sin(a)]];
-  return pts.map(p => { const v = [0, 1, 2].map(i => m[i * 3] * p[0] + m[i * 3 + 1] * p[1] + m[i * 3 + 2] * p[2]), n = EYE / (EYE - v[2]); return [v[0] * n, v[1] * n]; });
-};
+// every position below is for that one eye distance; scaling that distance with the book keeps its shape the same on any screen
+const spots = m => [[0, -H / 2], [0, H / 2], [W, -H / 2], [W, H / 2], [-W, -H / 2], [-W, H / 2]].map(p => {       // where the corners land on screen
+  const v = [0, 1, 2].map(i => m[i * 3] * p[0] + m[i * 3 + 1] * p[1]), n = EYE / (EYE - v[2]);
+  return [v[0] * n, v[1] * n];
+});
 const bounds = p => { const x = p.map(a => a[0]), y = p.map(a => a[1]); return { l: Math.min(...x), r: Math.max(...x), t: Math.min(...y), b: Math.max(...y) }; };
 function rest(vw, vh) {                                               // the reading pose: as large as fits
-  const p = spots(TILT, LIFT), b = bounds(small ? p.slice(0, 4) : p), mx = small ? 28 : 36, my = small ? 90 : 26;
+  const p = spots(TILT), b = bounds(small ? p.slice(0, 4) : p), mx = small ? 28 : 40, my = small ? 90 : 42;
   const k = Math.min((vw - 2 * mx) / (b.r - b.l), (vh - 2 * my) / (b.b - b.t), 1.5);
   return { k, x: -(b.l + b.r) / 2 * k, y: -(b.t + b.b) / 2 * k };
 }
@@ -74,33 +106,47 @@ function pose(c) {
   let k = mix(s * STACK.size, r.k, fly), x = mix(c.x, r.x, fly), y = mix(c.y, r.y, fly), eye = mix(s * c.DIST, EYE * r.k, fly);
   const p = from.map(v => v * (1 - fly)), rise = Math.sin(Math.PI * fly) * vh * .05;
   let turned = slerp(quat(mul(t, STACK.turn)), quat(TILT), spin);
-  if (flat) {                                                         // small screens: the photo page grows into the top of the sheet
-    const full = vw / W, top = sheet.querySelector('.photo').offsetHeight, over = (top - H * full) * .78;
-    turned = slerp(turned, FLAT, flat); k = mix(k, full, flat); x = mix(x, vw / 2, flat); y = mix(y, over + H * full / 2 - vh / 2, flat); eye = mix(eye, EYE * full, flat);
+  if (flat) {                                                         // small screens: the left page grows into the top of the sheet
+    const full = vw / W;
+    turned = slerp(turned, FLAT, flat); k = mix(k, full, flat); x = mix(x, vw / 2, flat); y = mix(y, H * full / 2 - vh / 2, flat); eye = mix(eye, EYE * full, flat);
   }
+  k *= 1 - .11 * Math.sin(Math.PI * clamp((time - .85) / 1.25)) * (1 - flat) - .11 * Math.sin(Math.PI * leaf);   // step back while a page swings towards you: browsers draw it wrong past the edge of the screen
   flight.style.perspective = eye + 'px';
   flight.style.transform = `translate(${x}px,${y - rise}px)`;
   book.style.transform = matrix(turned, k, p);
-  const left = mix(180 - LIFT, 180, flat), wing = open * left, over = Math.min(ease(leaf) * (left - .6), wing);
-  cover.style.transform = `translateZ(${mix(3, 0, open)}px) rotateY(${-wing}deg)`;
-  sheetLeaf.style.transform = `translateZ(${mix(1.5, 3, clamp(over / left))}px) rotateY(${-over}deg)`;
-  sheetLeaf.style.setProperty('--shade', Math.sin(Math.PI * clamp(over / left)) * .3);
-  cover.style.setProperty('--shade', Math.sin(Math.PI * open) * .25);
-  block.style.transform = `scaleZ(${mix(1, .55, spin)})`;             // a thinner book once it is the size of the screen
-  title.style.opacity = at(0, .6); back.style.setProperty('--fall', at(.1, 1));
+  // the cover, then the leaf: each strip swings over in its own time, the free edge a little ahead of the fold
+  const bend = open * (1 - flat), swing = (t, i) => ease(clamp(t * 1.25 - .25 * (1 - MID[i]))), lift = clamp((time - .85) / 1.25);
+  const right = REST.map(a => a * bend), left = REST.map(a => 180 - a * (1 - flat));
+  const wing = right.map((a, i) => mix(a, left[i], swing(lift, i))), turning = right.map((a, i) => Math.min(mix(a, left[i], swing(leaf, i)), wing[i]));
+  const thick = mix(1, .26, spin), ajar = lift > 0;
+  if (ajar !== wasAjar) { wasAjar = ajar; book.classList.toggle('ajar', ajar); }
+  lay(cover, wing, mix(.5, 11, spin), 5 * open);
+  if (ajar) {
+    lay(first, wing, 2, 0); over.forEach((p, i) => lay(p, wing, 4 + i * 2, (i + 1) * 1.5 * open));
+    lay(leafs, turning, 0, 0); lay(last, right, -2, 0);
+    under.forEach((p, i) => lay(p, right, -4 - i * 2, (i + 1) * 1.5 * open)); lay(rearCover, right, -11, 5 * open);
+    const loose = bend * (1 - ease(leaf));                               // the page you read lies a touch askew, so the next one shows behind it
+    leafs.e.style.transform = `translateZ(${loose * 7}px) rotateZ(${loose}deg)`;
+  }
+  book.style.setProperty('--bend', bend.toFixed(3));
+  block.style.transform = `scaleZ(${thick})`;
+  const spread = at(1.55, 2.1);
+  ground.style.cssText = `left:${14 - 600 * spread}px;width:${572 + 600 * spread}px;opacity:${at(.1, 1) * (1 - flat)}`;
   canvas.style.filter = near > .01 ? `blur(${(near * 7).toFixed(1)}px)` : '';
   canvas.style.transform = near > .01 ? `scale(${1 + near * .04})` : '';
   return { ...spot, zoom: 1 + near * 1.3 };
 }
 
 /* ---------- opening, turning, closing ---------- */
-function reach() {                                                    // what can be reached and read right now
-  const settled = time >= END() && want === 1, turned = leafTo === 1;
-  q('.under').inert = !settled || !turned || small; q('.leaf .rear').inert = !settled || !turned || small;
-  q('.leaf .front').inert = !settled || turned || small; q('.cover .rear').inert = turned || small; q('.cover .front').inert = true;
-  sheet.inert = !small || !settled;
+function reach() {                                                    // what can be reached right now
+  const settled = time >= END() && want === 1;
   box.classList.toggle('sheeted', small && settled); box.classList.toggle('settled', settled);
+  sheet.inert = turn.inert = !settled; turn.hidden = small;              // on a big screen the sheet is still what a screen reader reads
+  turn.textContent = leafTo ? 'Back a page' : 'Turn the page';
 }
+// keyboard focus lands on the real link and button; show it on their printed twins
+for (const [real, twin] of [[turn, '.go'], [sheet.querySelector('.btn'), '.btn']]) for (const on of ['focus', 'blur'])
+  real.addEventListener(on, () => { for (const t of book.querySelectorAll(twin)) t.classList.toggle('lit', on === 'focus' && real.matches(':focus-visible')); });
 function size() {
   const was = small;
   small = innerWidth < 900 || innerHeight < 520;
@@ -124,10 +170,8 @@ function stop() {
 }
 function turnTo(n) {
   if (small || !want || time < END() || leafTo === n) return;
-  const held = q('.leaf').contains(document.activeElement);
   leafTo = n; if (calm) leaf = n;
   reach();
-  if (held) q(n ? '.prev' : '.next').focus({ preventScroll: true });
 }
 function tick(dt) {
   dt /= 1000;
@@ -142,17 +186,17 @@ let warmed = false;
 function warm() {                                                     // fetch the photo before it is needed
   if (warmed) return;
   warmed = true;
-  for (const i of box.querySelectorAll('.photo')) i.loading = 'eager';
+  for (const i of box.querySelectorAll('img')) i.loading = 'eager';
 }
 
 shut.addEventListener('click', stop);
+turn.addEventListener('click', () => turnTo(1 - leafTo));
+sheet.querySelector('.btn').addEventListener('focus', () => turnTo(1));           // it is printed on the second spread
 box.addEventListener('click', e => {
   if (e.target.closest('a,#shut')) return;
-  if (e.target.closest('.sheet')) return;
+  if (e.target.closest('.sheet,#turn')) return;
   if (!e.target.closest('.book')) { stop(); return; }
-  if (String(getSelection())) return;                                 // selecting words isn't turning the page
-  if (e.target.closest('.leaf .front,.next')) turnTo(1);
-  else if (e.target.closest('.leaf .rear,.prev')) turnTo(0);
+  if (e.target.closest('.leaf')) turnTo(e.target.closest('.rear') ? 0 : 1);
 });
 addEventListener('keydown', e => {
   if (!want) return;
@@ -160,7 +204,7 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'PageDown') turnTo(1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') turnTo(0);
   if (e.key !== 'Tab') return;                                        // keep Tab inside the book
-  const all = [...box.querySelectorAll('a,button')].filter(b => !b.closest('[inert]')), i = all.indexOf(document.activeElement);
+  const all = [...box.querySelectorAll('a,button')].filter(b => !b.closest('[inert],#flight') && !b.hidden), i = all.indexOf(document.activeElement);
   e.preventDefault(); all[(i + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus({ preventScroll: !small });
 });
 addEventListener('resize', size);

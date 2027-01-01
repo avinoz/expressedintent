@@ -8,9 +8,9 @@
 <link rel="icon" href="../images/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&family=Sofia+Sans+Extra+Condensed:wght@900&display=swap" rel="stylesheet">
 <script>if(location.search!=="?plain")document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <h1 class="sr">Expressed Intent: our projects in one room</h1>
@@ -78,38 +78,40 @@
   </ul>
 </main>
 <div id="about">
+  <button id="turn" class="sr" type="button">Turn the page</button>
   <article class="sheet">
-    <img class="photo" src="shots/room.jpg" alt="Our projects, framed on the wall above an orange chair" loading="lazy" width="1104" height="1454">
-    <section class="pg opener">
-      <h2>Small team. <br>On purpose.</h2>
-      <p class="stand">A design and build studio in the Bay Area, where the people you talk to are the people doing the work.</p>
-      <div class="cols">
-        <p>Expressed Intent is a small group of designers and engineers. Between us: architecture, enterprise SaaS, data-center software, clinical devices, cybersecurity, and a lot of neighborhood businesses.</p>
-        <p>We stay small so the people you talk to are the people doing the work. AI makes us fast; taste and judgment keep it good.</p>
-        <p>Every great build starts by listening. We tune into your challenges and user needs, finding the right solution before bringing designers, engineers, and AI together to make it real.</p>
-      </div>
+    <section class="pg one">
+      <h2><span>Small</span> <span>team.</span> <span>On</span> <span>purpose.</span></h2>
+      <p class="s a">A design and<br>build studio</p>
+      <img class="a" src="shots/reel.jpg" alt="Map the Reel’s map of saved places" loading="lazy"><p class="s b">Map the Reel, 2026</p>
+      <img class="b" src="shots/room.jpg" alt="Our projects, framed on the wall above an orange chair" loading="lazy">
+      <p class="s c">Bay Area, California</p>
+    </section>
+    <section class="pg two">
+      <p class="s top"><span>Expressed Intent</span><span>About us</span></p>
+      <h3>Every great <br>build starts <br>by listening.</h3>
+      <div class="row"><p class="s">Outerlane, <br>2026</p><img src="shots/outerlane.jpg" alt="Outerlane’s paper Golden Gate, with a fisherman and his crab" loading="lazy"></div>
+      <div class="row"><p class="s">Who we are</p><p>Expressed Intent is a small group of designers and engineers. We stay small so the people you talk to are the people doing the work. AI makes us fast; taste and judgment keep it good.</p></div>
+    </section>
+    <section class="pg three">
+      <p class="s top"><span>How we work</span><span>Expressed Intent</span></p>
+      <h3>Clarity first. <br>Then speed.</h3>
+      <div class="row"><h4 class="s">Listen</h4><p>We dig until we reach the one sentence that defines success: who it’s for and what it has to do.</p></div>
+      <div class="row"><h4 class="s">Shape</h4><p>Architecture before ornament. Flows, content, systems, and the brand that holds them together.</p></div>
+      <div class="row"><h4 class="s">Build</h4><p>We direct AI and write real code from day one. You click through working software, not static mockups.</p></div>
+      <div class="row"><h4 class="s">Ship</h4><p>Launch, measure, refine. Domains, analytics and App Store review, handled.</p></div>
       <dl>
         <div><dt>10+</dt><dd>years designing complex products</dd></div>
         <div><dt>0</dt><dd>account managers between you and the work</dd></div>
         <div><dt>1</dt><dd>team, from first idea to launch</dd></div>
       </dl>
     </section>
-    <section class="pg how">
-      <h2>Clarity first. <br>Then speed.</h2>
-      <p class="stand">AI makes building fast. It can’t decide what’s worth building. That’s where we start.</p>
-      <ol>
-        <li><h3>Listen</h3><p>We dig until we reach the one sentence that defines success: who it’s for and what it has to do.</p></li>
-        <li><h3>Shape</h3><p>Architecture before ornament. Flows, content, systems, and the brand that holds them together.</p></li>
-        <li><h3>Build</h3><p>We direct AI and write real code from day one. You click through working software, not static mockups.</p></li>
-        <li><h3>Ship</h3><p>Launch, measure, refine. Domains, analytics and App Store review, handled.</p></li>
-      </ol>
-    </section>
-    <section class="pg end">
-      <p class="say">Mimicry is easy. It takes craft to invoke beauty.</p>
-      <div><p>Have something to build? Tell us about it.</p><a class="btn" href="mailto:hello@expressedintent.com">Start a project</a></div>
+    <section class="pg four">
+      <p class="say">Mimicry <br>is easy. <br>It takes <br>craft to <br>invoke <br>beauty.</p>
+      <div class="ask"><p>Have something to build? <br>Tell us about it.</p><a class="btn" href="mailto:hello@expressedintent.com">Start a project</a></div>
     </section>
   </article>
-  <div id="flight"></div>
+  <div id="flight" aria-hidden="true"></div>
   <button id="shut" type="button">Close</button>
 </div>
 <button id="tilt" type="button" hidden>Turn on tilt to look around</button>
@@ -118,7 +120,7 @@
   <a href="../index.html">Expressed Intent</a>
   <a href="mailto:hello@expressedintent.com">Let’s talk</a>
 </nav>
-<script src="book.js?v=1"></script>
-<script src="room.js?v=2"></script>
+<script src="book.js?v=2"></script>
+<script src="room.js?v=3"></script>
 </body>
 </html>

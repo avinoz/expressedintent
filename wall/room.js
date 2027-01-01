@@ -21,9 +21,9 @@ const LAYERS = [
   ["chair", 812, 732, 202, 162, 2, 247095],
   ["small", 1052, 920, 198, 104, 2, 280184],
   ["big", 1208, 872, 256, 108, 2, 301079],
-  ["books", 1364, 856, 98, 46, 2, 329092],
-  ["lantern", 1608, 0, 190, 162, 2, 333745],
-  ["red", 1364, 856, 98, 46, 2, 364878],                              // the book that opens (source/unstack.py)
+  ["books", 1376, 876, 88, 36, 2, 329092],
+  ["lantern", 1608, 0, 190, 162, 2, 332385],
+  ["red", 1392, 872, 70, 28, 2, 363518],
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
@@ -135,8 +135,8 @@ async function intro(loading) {
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp?v=2`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin?v=2').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp?v=3`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin?v=3').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
@@ -144,6 +144,7 @@ async function load() {
 function paint(t, x, y, zoom) {
   if (!parts) return;
   gl.viewport(0, 0, canvas.width, canvas.height);
+  const q = 1 - .58 * dim; gl.clearColor(.72 * q, .64 * q, .53 * q, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix3fv(U.turn, true, since(t));
   gl.uniform4f(U.lens, 2 / vw, -2 / vh, x, y); gl.uniform1f(U.flen, s * DIST * zoom);
@@ -173,12 +174,12 @@ const frames = [...document.querySelectorAll('#list .frame')].map(b => {
   $('pics').append(b); return b;
 });
 
-// the books on the table: a pane standing along their spines
+// the books on the table: a pane standing along the black one’s spine
 const stack = document.createElement('button');
 stack.type = 'button'; stack.className = 'f stack'; stack.ariaLabel = 'About us: open the book'; stack.ariaHasPopup = 'dialog';
 stack.innerHTML = '<span aria-hidden="true">Open “About us”</span>';
 stack.d = { x: 1640, y: 0, w: 300, h: 0 };                       // roughly where they sit against the wall, for turning to them
-faces.push([stack, ` ${at(1073, 1720, 1368)} rotateY(16deg)`]);
+faces.push([stack, ` ${at(1123, 1742, 1466)} rotateY(17.2deg)`]);
 $('pics').append(stack); frames.push(stack);
 
 /* ---------- the camera ---------- */
