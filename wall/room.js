@@ -188,7 +188,7 @@ function size() {
   if (on) { const b = on, p = pinned; close(); open(b, p); }
 }
 // Looking around turns the camera a little and slides the picture, the way a shift lens does
-function pose() {
+function pose(draw = true) {                                 // draw = false: only lay out the card and frames, to measure them
   const e = eye(), yaw = SHOT.yaw + cur.x * 6, pitch = SHOT.pitch + cur.y * 2.5, x = (CX - e.x) * s, y = (CY - e.y) * s;
   const key = [yaw, pitch, x, y].map(n => n.toFixed(3)).join() + dim.toFixed(3);
   if (key === drawn) return;
@@ -197,7 +197,7 @@ function pose() {
   for (const n of ['pics', 'top']) $(n).style.transform = `translate(${x}px,${y}px)`;
   for (const [f, own] of faces) f.style.transform = t + own;
   if (on) card.style.transform = t + card.own;
-  paint(turn(yaw, pitch), x, y);
+  if (draw) paint(turn(yaw, pitch), x, y);
 }
 
 /* ---------- opening a project ---------- */
@@ -230,7 +230,7 @@ function open(b, pin = false) {
     x = (d.x + d.w / 2 < 1000 ? before > e.x - (vw / 2 + 16) * k : after + cw >= right) ? before : after;
     y = clamp((d.y + B - ch) / 2, e.y - v, Math.max(e.y - v, e.y + v - ch));
   }
-  const hang = () => { card.own = ` ${at(x, y, 12)} scale(${k})`; drawn = ''; pose(); };
+  const hang = () => { card.own = ` ${at(x, y, 12)} scale(${k})`; drawn = ''; pose(false); };
   hang();
   if (vw >= 700) for (let i = 0; i < 2; i++) {                // perspective can push a corner off screen: bring it back
     const r = card.getBoundingClientRect(), m = 14;
@@ -238,7 +238,7 @@ function open(b, pin = false) {
     y += (Math.max(0, m - r.top) - Math.max(0, r.bottom - vh + m)) * k;
     hang();
   }
-  back();
+  back(); drawn = ''; pose();                                 // and straight back to where the room really is, before anything shows
   card.classList.add('show'); view.classList.add('lit'); hint.classList.add('gone');
 }
 function close() {
@@ -278,7 +278,7 @@ function tick(now) {
   shift.x += (focus.x - shift.x) * k; shift.y += (focus.y - shift.y) * k;
   const to = on ? 1 : 0;
   dim = Math.abs(to - dim) < .004 ? to : dim + (to - dim) * (1 - Math.exp(-dt / (calm ? 1 : 110)));
-  pose(); look(now);
+  look(now); pose();
   requestAnimationFrame(tick);
 }
 
