@@ -21,9 +21,9 @@ const LAYERS = [
   ["chair", 812, 732, 202, 162, 2, 247095],
   ["small", 1052, 920, 198, 104, 2, 280184],
   ["big", 1208, 872, 256, 108, 2, 301079],
-  ["books", 1348, 880, 116, 36, 2, 329092],
-  ["lantern", 1608, 0, 190, 162, 2, 333421],
-  ["red", 1388, 876, 74, 26, 2, 364554],
+  ["books", 1348, 872, 116, 40, 2, 329092],
+  ["lantern", 1608, 0, 190, 162, 2, 333889],
+  ["red", 1388, 868, 74, 26, 2, 365022],
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
@@ -135,8 +135,8 @@ async function intro(loading) {
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp?v=5`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin?v=5').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp?v=6`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin?v=6').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
@@ -182,7 +182,7 @@ const stack = document.createElement('button');
 stack.type = 'button'; stack.className = 'f stack'; stack.ariaLabel = 'About us: open the book'; stack.ariaHasPopup = 'dialog';
 stack.innerHTML = '<span aria-hidden="true">Open “About us”</span>';
 stack.d = { x: 1640, y: 0, w: 300, h: 0 };                       // roughly where they sit against the wall, for turning to them
-faces.push([stack, ` ${at(1088, 1742, 1531)} rotateY(17.2deg)`]);
+faces.push([stack, ` ${at(1088, 1723, 1531)} rotateY(17.2deg)`]);
 $('pics').append(stack); frames.push(stack);
 
 /* ---------- the camera ---------- */
