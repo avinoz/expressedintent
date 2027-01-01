@@ -1,5 +1,5 @@
 // One continuous trip across town. Everything here is a function of scroll position u (0 to 6), so it plays forwards and backwards.
-import { lombPoint, rail } from './toys.js?v=4';
+import { lombPoint, rail } from './toys.js?v=5';
 export const GAP = 62; const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => { t = cl(t); return t * t * (3 - 2 * t); };
 export const groundY = (x, z) => { const r = Math.hypot(x - cl(Math.round(x / GAP), 0, 7) * GAP, z); return -.34 * sm((r - 14.1) / 1.5); };
 const G = (i, x, z) => [i * GAP + x, groundY(i * GAP + x, z), z];
@@ -33,6 +33,6 @@ export const SHOTS = [
   [1.95, [A, 5, 0], 44, .04, .15, -.34, 0], [2.1, [A, 5, 0], 43, 0, .15, -.34, 0], [2.32, 'walker', 15, .5, .09, -.1, 0], [2.58, 'walker', 14.5, .85, .1, 0, 0], [2.78, 'walker', 18, -.5, .17, 0, 0],
   [2.96, [B - .6, 5, 0], 45, .04, .24, .2, 0], [3.08, [B - .6, 5, 0], 44, 0, .24, .2, 0], [3.22, 'car', 9.5, .5, .42, 0, 0], [3.42, 'car', 8.5, .15, .34, 0, 0], [3.6, 'car', 9.5, .8, .32, 0, 0], [3.78, 'car', 12, -.5, .3, .1, 0],
   [3.98, 'duo', 20, .1, .28, .34, .06], [4.36, 'duo', 14.5, .42, .24, .24, .04], [4.56, [C, 5.4, 0], 38, -.1, .16, 0, 0], [4.7, 'picnic', 15, .3, .1, 0, 0], [4.9, 'picnic', 13.5, .7, .08, 0, 0], [5.14, 'picnic', 16, .1, .1, 0, 0], [5.3, 'picnic', 17, -.1, .14, -.1, 0],
-  [5.48, [D - 3, 1.9, 8], 24, .02, .25, 0, 0], [5.7, [D - 3, 2, 8], 21.5, 0, .22, 0, 0], [6, [D + .8, 4, 5], 42.5, 0, .2, .18, .2]];
+  [5.48, [D - 3, 2, 8], 22.5, 0, .22, .18, 0], [6, [D - 3, 2, 8], 22.5, 0, .22, .18, 0]];
 export const lookAt = (w, u) => { if (typeof w !== 'string') return w; if (w === 'duo') { const x = cableX(u); return [C + x - .4, rail(x) + 2, 3]; } const a = cast[w](u), k = w === 'picnic' ? a.k : 1; return [a.p[0], a.p[1] + { gull: 0, walker: 3.5, car: 1.2, picnic: 3.4 * k }[w], a.p[2]]; };
 export const shrink = (w, u) => w === 'picnic' ? Math.pow(cast.picnic(u).k / 1.05, .75) : 1;

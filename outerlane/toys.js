@@ -81,7 +81,6 @@ function downtown(k) {
   k.box('milk', 4, -.06, 6.2, .9, .14, 3, .06); k.box('milk', 5.7, -.06, 6.2, .9, .14, 3, .06); k.box('milk', 7.4, -.06, 6.2, .9, .14, 3, .06);
 }
 export const PICNIC = { x: -3, z: 8.2, w: 5.4, d: 3.2 }; // half sizes of the blanket
-export const SPARE = { x: 8.2, z: 7.7, w: 2.5, d: 2.1 };
 function picnic(k) {
   const { w, d } = PICNIC, n = 9; k.box('milk', 0, -.02, 0, w * 2, .12, d * 2, .05); // striped blanket with a fringe
   for (let i = 0; i < n; i++) if (i % 2 === 0) k.box('pink', -w + (i + .5) * 2 * w / n, .03, 0, 2 * w / n, .1, d * 2 + .03, .04);
@@ -102,10 +101,7 @@ function dolores(k) {
   base(k, 'pink', 'moss'); k.ball('jade', 3.4, -.6, -7.4, 8, 6.4, 5.4); k.ball('moss', -6, -.6, -7.6, 6.6, 4.2, 5);
   k.at(T(3.4, 5.4, -7.4), () => { for (let a = 0; a < 3; a++) { const q = a * 2.0944 + .52, c = Math.cos(q), s = Math.sin(q), R = [1.75, 1.05, .82, 1.05], P = R.map((r, i) => [c * r, i * 2.9, s * r]); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const u = P[i].map((v, n) => v + (P[i + 1][n] - v) * j / 2), v = P[i].map((w, n) => w + (P[i + 1][n] - w) * (j + 1) / 2); k.rod((i * 2 + j) % 2 ? 'milk' : 'orange', u, v, .2); } k.rod('milk', P[3], [P[3][0], 11.6, P[3][2]], .1); k.ball('orange', P[3][0], 11.8, P[3][2], .2, .2, .2, { m: GLOW }); const b = (a + 1) * 2.0944 + .52; for (const [i, y] of [[1, 2.9], [2, 5.8], [3, 8.7]]) k.rod('orange', P[i], [Math.cos(b) * R[i], y, Math.sin(b) * R[i]], .16); } });
   k.at(T(8.8, 0, -1.6), () => { k.box('milk', 0, 0, 0, 5.4, 5, 5, .3, { m: DIP }); k.put(0, 'coral', mul(T(0, 4.7, .05), RZ(.7854)), [1.95, 1.95, 2.36], .2); for (const x of [-2.7, 2.7]) { k.box('milk', x, 0, 1.4, 1.7, 7.4, 1.9, .25, { m: DIP }); k.ball('coral', x, 7.5, 1.4, .95, 1, .95); k.rod('gold', [x, 8.4, 1.4], [x, 9.3, 1.4], .07, { m: GOLD }); k.rod('gold', [x - .25, 9, 1.4], [x + .25, 9, 1.4], .07, { m: GOLD }); pane(k, x, 5.2, 2.35, .6, 1.2); } k.box('clay', 0, 0, 2.5, 1.5, 2.6, .3, .3, { m: CLAY }); k.ball('cobalt', 0, 4.5, 2.5, .55, .55, .14, { m: GLOW }); });
-  ['butter', 'sky', 'coral', 'celadon', 'lilac'].forEach((c, i) => block(k, c, -11.4 + i * 2.7, -3.4 - (i % 2) * .5, 2.4, 4 + (i * 7 % 3) * .8, 3)); palm(k, -8.4, 0, 1.2, 6.6); palm(k, 3.4, 0, .6, 5.2); palm(k, -12.4, 0, 3.6, 4.8); palm(k, 12.6, 0, 4, 5.6); k.at(T(PICNIC.x, 0, PICNIC.z), () => picnic(k)); k.at(T(SPARE.x, 0, SPARE.z), () => { // a second, smaller blanket for late arrivals
-    const { w, d } = SPARE; k.box('milk', 0, -.02, 0, w * 2, .12, d * 2, .05); for (let i = 0; i < 5; i += 2) k.box('celadon', -w + (i + .5) * .4 * w, .03, 0, .4 * w, .1, d * 2 + .03, .04);
-    k.cyl('milk', .1, .13, 1.1, .62, .1, .05); for (let i = 0; i < 5; i++) k.ball('orange', .1 + Math.cos(i * 1.3) * .28, .34 + (i === 4) * .2, 1.1 + Math.sin(i * 1.3) * .28, .19); k.box('tan', -1.4, .13, 1.2, .9, .55, .65, .08); k.box('butter', -1.4, .66, 1.2, .96, .1, .7, .04); k.cyl('coral', 1.4, .13, 1.1, .2, .5, .05, { tp: 1.2 });
-  }); k.line('tan', .5, [[4.4, -.38, 13.2], [4.3, -.38, 9.6], [5, -.38, 6], [5, -.38, 2.4]]);
+  ['butter', 'sky', 'coral', 'celadon', 'lilac'].forEach((c, i) => block(k, c, -11.4 + i * 2.7, -3.4 - (i % 2) * .5, 2.4, 4 + (i * 7 % 3) * .8, 3)); palm(k, -8.4, 0, 1.2, 6.6); palm(k, 3.4, 0, .6, 5.2); palm(k, -12.4, 0, 3.6, 4.8); palm(k, 12.6, 0, 4, 5.6); k.at(T(PICNIC.x, 0, PICNIC.z), () => picnic(k)); k.line('tan', .5, [[4.4, -.38, 13.2], [4.3, -.38, 9.6], [5, -.38, 6], [5, -.38, 2.4]]);
 }
 function ferry(k) {
   base(k, 'cobalt', 'grey'); k.cyl('sea', 0, -.5, -9, 14, .7, .3, { m: WATER, rz: 5 });
