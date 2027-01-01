@@ -107,12 +107,14 @@ let got = 0;                                                         // files th
 const name = document.querySelector('.name');
 for (const w of name.querySelectorAll('span')) w.innerHTML = [...w.textContent].map(c => `<s data-c="${c}">${c}</s>`).join('');
 [...name.querySelectorAll('s')].forEach((l, i) => l.style.setProperty('--n', i));
-function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone, both as wide
+function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone
   const last = name.lastElementChild, phone = innerWidth < 700;
   name.style.fontSize = '100px'; last.style.fontSize = '';
-  const w = [...name.children].map(e => e.offsetWidth), wide = phone ? w[0] : w[0] + w[1] + 22;
-  if (phone) last.style.fontSize = .967 * w[0] / w[1] + 'em';            // .967: the space either side of the letters grows with them
-  name.style.fontSize = 100 * (innerWidth - 2 * Math.max(32, innerWidth * .07)) / wide + 'px';
+  const w = [...name.children].map(e => e.offsetWidth);
+  if (phone) {                                                       // the letters of both words start and end together; the dot hangs past them, as far from the edge as the E is
+    last.style.fontSize = w[0] / last.firstElementChild.offsetWidth * .98 + 'em';     // .98: less the space either side of bigger letters
+    name.style.fontSize = 100 * (innerWidth - 48) / (w[0] * 1.075) + 'px';
+  } else name.style.fontSize = 100 * (innerWidth - 2 * Math.max(32, innerWidth * .07)) / (w[0] + w[1] + 22) + 'px';
   name.style.marginTop = -name.offsetHeight / 2 + 'px';
   name.style.setProperty('--up', -(innerHeight + name.offsetHeight) / 2 + 'px');
 }
