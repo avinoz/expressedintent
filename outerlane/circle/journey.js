@@ -1,6 +1,6 @@
 // One continuous trip across town. Everything here is a function of scroll position u (0 to 6), so it plays forwards and backwards.
-import { lombPoint, rail } from './toys.js?v=c10';
-import { mul, T, RY } from './toys.js?v=c10';
+import { lombPoint, rail } from './toys.js?v=c11';
+import { mul, T, RY } from './toys.js?v=c11';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => { t = cl(t); return t * t * (3 - 2 * t); };
 // Seven landmarks stand on one ring. They face out and in by turns. Each has its own frame: x runs on round the ring, z points to where we watch from.
 export const N = 7, RING = 54, STEP = 6.28319 / N, inward = i => i % 2 === 1, plain = i => mul(RY(i * STEP), T(0, 0, RING)), frame = i => { const m = plain(i); return inward(i) ? m.map((v, n) => n > 5 && n < 9 ? -v : v) : m; }, facing = (i, a) => i * STEP + (inward(i) ? Math.PI - a : a), W = (i, x, y, z) => mul(frame(i), T(x, y, z)).slice(9);
@@ -40,9 +40,9 @@ const Y = (i, a = 0) => i * STEP + (inward(i) ? a - Math.PI : a);
 export const SHOTS = [
   [0, W(0, 0, 5.4, 0), 55, Y(0), .17, .16, -.24], [.47, 'gull', 26, -.05, .17, .03, 0], [.6, 'gull', 20, -.45, .36, .05, 0], [.78, 'gull', 20, -1.3, .17, .12, 0],
   [.95, W(1, 0, 8, 0), 47, Y(1, -.03), .13, .28, 0, 74], [1.08, W(1, 0, 8, 0), 44, Y(1, .03), .13, .28, 0, 74], [1.24, 'gull', 21.6, -1.58, 0.33, .1, 0], [1.38, 'gull', 18, -0.9, 0.24, 0, 0], [1.52, 'gull', 14.8, -0.34, 0.17, 0, 0], [1.66, 'gull', 14.4, -0.15, 0.18, 0, 0], [1.8, 'gull', 27.9, -0.24, 0.08, -.12, 0],
-  [1.98, W(3, 0, 5, 0), 43, Y(3, -.02), .15, -.34, 0, 74], [2.1, W(3, 0, 5, 0), 40, Y(3, .04), .15, -.34, 0, 74], [2.3, 'walker', 19.6, 0.22, 0.1, -.1, 0], [2.48, 'walker', 16.1, 1.05, 0.31, 0, 0, 18], [2.64, 'walker', 16.7, 1.9, 0.44, 0, 0, 19], [2.8, 'walker', 18.3, 2.72, 0.24, .08, 0],
-  [2.97, W(4, -.6, 5, 0), 44, Y(4, -.03), .24, .2, 0], [3.08, W(4, -.6, 5, 0), 40, Y(4), .25, .2, 0], [3.26, 'car', 17, 3.41, 0.36, .08, 0], [3.44, 'car', 12.5, 3.13, 0.32, 0, 0], [3.6, 'car', 12, 2.84, 0.33, 0, 0], [3.74, 'car', 14, 2.4, .52, 0, 0, 14], [3.86, 'car', 14.6, 1.82, 0.4, .17, 0],
-  [4, 'duo', 20, Y(5, .05), .27, .34, .06], [4.3, 'duo', 17.5, Y(5), .25, .28, .04], [4.52, W(5, 1, 5, 0), 27, Y(5, .05), .2, .1, 0, 74], [4.7, 'picnic', 17.1, 1.85, .3, 0, 0], [4.86, 'picnic', 14, 2.25, .72, 0, 0, 14], [5, 'picnic', 14, 2.95, .7, 0, 0, 14], [5.14, 'picnic', 15.8, 3.78, .38, 0, 0, 18], [5.3, 'picnic', 19, 4.6, 0.24, 0, 0],
+  [1.98, W(3, 0, 5, 0), 48, Y(3, -.02), .15, -.43, 0, 74], [2.1, W(3, 0, 5, 0), 45.5, Y(3, .04), .15, -.43, 0, 74], [2.3, 'walker', 19.6, 0.22, 0.1, -.1, 0], [2.48, 'walker', 16.1, 1.05, 0.31, 0, 0, 18], [2.64, 'walker', 16.7, 1.9, 0.44, 0, 0, 19], [2.8, 'walker', 18.3, 2.72, 0.24, .08, 0],
+  [2.97, W(4, -.6, 5, 0), 46, Y(4, -.03), .24, .36, 0], [3.08, W(4, -.6, 5, 0), 43, Y(4), .25, .36, 0], [3.26, 'car', 17, 3.41, 0.36, .08, 0], [3.44, 'car', 12.5, 3.13, 0.32, 0, 0], [3.6, 'car', 12, 2.84, 0.33, 0, 0], [3.74, 'car', 14, 2.4, .52, 0, 0, 14], [3.86, 'car', 14.6, 1.82, 0.4, .17, 0],
+  [4, 'duo', 25, Y(5, .05), .27, .34, -.26], [4.3, 'duo', 21, Y(5), .25, .28, -.2], [4.52, W(5, 1, 5, 0), 27, Y(5, .05), .2, .1, -.04, 74], [4.7, 'picnic', 17.1, 1.85, .3, 0, 0], [4.86, 'picnic', 14, 2.25, .72, 0, 0, 14], [5, 'picnic', 14, 2.95, .7, 0, 0, 14], [5.14, 'picnic', 15.8, 3.78, .38, 0, 0, 18], [5.3, 'picnic', 19, 4.6, 0.24, 0, 0],
   [5.48, W(6, -3, 2, 8), 22.5, Y(6), .22, .18, 0], [6, W(6, -3, 2, 8), 22.5, Y(6), .22, .18, 0]];
 // steady value between camera keys: no braking at each one, and no overshoot
 export const glide = (i, u, f) => { const t = j => SHOTS[j][0], n = SHOTS.length - 1, m = j => { if (j <= 0 || j >= n) return 0; const a = (f(SHOTS[j]) - f(SHOTS[j - 1])) / (t(j) - t(j - 1)), b = (f(SHOTS[j + 1]) - f(SHOTS[j])) / (t(j + 1) - t(j)); return a * b <= 0 ? 0 : 2 * a * b / (a + b); }, h = t(i + 1) - t(i), q = cl((u - t(i)) / h), q2 = q * q, q3 = q2 * q; return f(SHOTS[i]) * (2 * q3 - 3 * q2 + 1) + m(i) * h * (q3 - 2 * q2 + q) + f(SHOTS[i + 1]) * (3 * q2 - 2 * q3) + m(i + 1) * h * (q3 - q2); };

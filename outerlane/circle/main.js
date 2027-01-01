@@ -1,5 +1,5 @@
-import { createScene, createTurntable } from './scene.js?v=c10';
-import { createSound } from './sound.js?v=c10';
+import { createScene, createTurntable } from './scene.js?v=c11';
+import { createSound } from './sound.js?v=c11';
 const $ = s => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Sample projects. Replace the text and art with real work.
@@ -31,13 +31,39 @@ const links = stops.map(([id, n, what]) => { const a = document.createElement('a
   bar.addEventListener('pointerup', drop); bar.addEventListener('pointercancel', drop); bar.addEventListener('dragstart', e => e.preventDefault());
   bar.addEventListener('click', e => { if (slid) { e.preventDefault(); e.stopPropagation(); } }, true); }
 let max = 1, at = [];
+// Info cards. Each one waits behind a building and rises over the roof as you arrive, then goes back as you leave. They are ordinary page elements lying under the picture, and the scene opens a window wherever nothing stands in front of them.
+// el, [starts out, fully out, starts back, gone], the spot it hides at (landmark, x, y, z), how big it may be there, and a tilt
+const cards = [['#intro .sign', [.86, .965, 1.05, 1.16], [1, -6, 2.2, -3.6], [7, 3], -5], ['#services .board', [1.84, 1.955, 2.05, 2.18], [3, 2, 3, -6], [7, 5], 5],
+  ['#work h2', [2.85, 2.93, 3.05, 3.13], [4, -9, 7.6, -9.8], [3, 2], -6], ...[[-9.3, 5.6, -5.2], [-9, 6, -9.7], [-9.5, 3.1, -.75], [-9.3, 3, -.85]].map((p, i) => [`.card:nth-child(${i + 1})`, [2.86 + i * .018, 2.935 + i * .012, 3.05 + i * .008, 3.12 + i * .012], [4, ...p], [2.6, 2.6], i % 2 ? 8 : -8]),
+  ['#method .board', [3.83, 3.955, 4.08, 4.3], [5, -3, 4.6, -6.7], [3.4, 5], -4], ['#contact .sign', [5.45, 5.64, 9, 9.1], [6, -6.5, 2.4, -7], [4, 3.4], 4]].map(([q, t, from, room, tilt]) => ({ el: $(q), t, from, room, tilt, box: null, k: 0 }));
+let out = 1; // 0 puts every card away, for "Just the view" and while you meet someone
+const soft = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+function place(u, spot, dt, fov) {
+  const aside = world.zoomed || document.body.classList.contains('viewing'); out = calm.matches ? +!aside : out + ((aside ? 0 : 1) - out) * (1 - Math.exp(-dt * 5)); if (out > .999) out = 1;
+  const w = innerWidth, h = $('#world').clientHeight, panes = [];
+  for (const c of cards) {
+    const k = c.k = soft(u, c.t[0], c.t[1]) * (1 - soft(u, c.t[2], c.t[3])) * out, P = k > .002 && spot(...c.from), s = c.el.style;
+    if (!P) { if (s.opacity !== '0') { s.opacity = 0; s.pointerEvents = 'none'; s.transform = ''; } continue; }
+    if (!c.box) { let x = 0, y = 0, e = c.el; while (e) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } const bw = c.el.offsetWidth, bh = c.el.offsetHeight; c.box = { x: x + bw / 2, y: y + bh / 2, w: bw, h: bh, low: y + bh / 2 > h * .55 };
+      const top = y, room = $('.hero').offsetHeight - top - 20, f = c.box.fit = Math.min(1, room / bh); c.box.x = (c.el.matches('.right .board') ? x + bw - bw * f / 2 : x + bw * f / 2); c.box.y = top + bh * f / 2; c.box.ox = x + bw / 2; c.box.oy = y + bh / 2; }
+    const b = c.box, unit = h / 2 / (fov * P[3]), small = Math.min(.8 * b.fit, c.room[0] * unit / b.w, c.room[1] * unit / b.h), px = (P[0] + 1) / 2 * w, py = (1 - P[1]) / 2 * h;
+    const fast = 1 - (1 - k) ** 2, slow = k * k * (3 - 2 * k), up = b.low ? slow : fast, over = b.low ? fast : slow, z = small + (b.fit - small) * (k * .35 + slow * .65), x = px + (b.x - px) * over, y = py + (b.y - py) * up, r = c.tilt * (1 - k) * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r), hw = b.w * z / 2, hh = b.h * z / 2;
+    const deep = f => 1.00222 - 2.00222 / (P[3] * (4 / P[3]) ** f); // once clear of the roof it steps forward past the building, head first
+    s.opacity = 1; s.pointerEvents = k > .85 ? '' : 'none'; s.transform = k === 1 && b.fit === 1 ? '' : `translate(${x - b.ox}px,${y - b.oy}px) rotate(${r}rad) scale(${z})`;
+    panes.push({ c: [x / w * 2 - 1, 1 - y / h * 2], x: [hw * cs / w * 2, -hw * sn / h * 2], y: [hh * sn / w * 2, hh * cs / h * 2], s: [b.w * z, b.h * z], z: [deep(soft(k, .66, .98)), deep(soft(k, .5, .86))], on: soft(k, .6, 1) });
+  }
+  return panes;
+}
+document.addEventListener('focusin', e => { const i = cards.findIndex(c => c.el.contains(e.target)); if (i >= 0 && cards[i].k < .8 && root.classList.contains('deep')) { setView(false); world?.select(-1); scrollTo({ top: at[stops.findIndex(q => document.getElementById(q[0]).contains(cards[i].el))] * max }); } });
 const centre = id => { const e = document.getElementById(id); return e.classList.contains('stop') ? e.offsetTop + (e.offsetHeight - cover()) / 2 : e.offsetTop; };
 const cover = () => $('#world').clientHeight || innerHeight; // full screen height, the same whether or not a phone's address bar is showing
-function measure() { max = Math.max(1, root.scrollHeight - cover()); at = stops.map(([id], i) => i === stops.length - 1 ? 1 : Math.min(1, centre(id) / max)); }
+function measure() { max = Math.max(1, root.scrollHeight - cover()); at = stops.map(([id], i) => i === stops.length - 1 ? 1 : Math.min(1, centre(id) / max)); knots(); cards.forEach(c => c.box = null); }
 // stops are evenly spaced on the bar, so map scroll progress between them
-const PLACE = [0, 1, 2, 3, 4, 6]; // where on the trip each stop lands
-// one smooth curve through the stops, so the trip never changes pace suddenly where a short section meets a long one
-const placeAt = v => { let i = 0; while (i < 4 && v > at[i + 1]) i++; const gap = j => at[j + 1] - at[j] || 1, rise = j => (PLACE[j + 1] - PLACE[j]) / gap(j), m = j => j < 1 ? rise(0) * .3 : j > 4 ? rise(4) : 2 * rise(j - 1) * rise(j) / (rise(j - 1) + rise(j)), h = gap(i), t = Math.min(1, Math.max(0, (v - at[i]) / h)), q = t * t, c = q * t; return PLACE[i] * (2 * c - 3 * q + 1) + m(i) * h * (c - 2 * q + t) + PLACE[i + 1] * (3 * q - 2 * c) + m(i + 1) * h * (c - q); };
+const PLACE = [0, 1, 2, 3, 4, 6], LINGER = .05; // where on the trip each stop lands. The trip slows right down either side of a stop, so there is time to read
+let KNOT = [[0, 0], [1, 6]];
+function knots() { const hold = Math.min(cover() * .5 / max, (at[2] - at[1]) * .28); KNOT = [[0, 0]]; for (let i = 1; i < 5; i++) KNOT.push([at[i] - hold, PLACE[i] - LINGER], [at[i] + hold, PLACE[i] + LINGER]); KNOT.push([1, 6]); }
+// one smooth curve through those, so the trip never changes pace suddenly
+const placeAt = v => { const K = KNOT, n = K.length - 1; let i = 0; while (i < n - 1 && v > K[i + 1][0]) i++; const gap = j => K[j + 1][0] - K[j][0] || 1, rise = j => (K[j + 1][1] - K[j][1]) / gap(j), m = j => j < 1 ? rise(0) * .3 : j >= n ? rise(n - 1) * .5 : 2 * rise(j - 1) * rise(j) / (rise(j - 1) + rise(j)), h = gap(i), t = Math.min(1, Math.max(0, (v - K[i][0]) / h)), q = t * t, c = q * t; return K[i][1] * (2 * c - 3 * q + 1) + m(i) * h * (c - 2 * q + t) + K[i + 1][1] * (3 * q - 2 * c) + m(i + 1) * h * (c - q); };
 const onBar = v => { let i = 0; while (i < at.length - 2 && v > at[i + 1]) i++; return (i + Math.min(1, Math.max(0, (v - at[i]) / (at[i + 1] - at[i] || 1)))) / (at.length - 1); };
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.hash.slice(1), i = stops.findIndex(s => s[0] === id); if (i < 0) return;
   e.preventDefault(); setView(false); scrollTo({ top: at[i] * max }); history.replaceState(null, '', a.hash);
@@ -66,7 +92,7 @@ document.addEventListener('visibilitychange', () => { if (au?.on) document.hidde
 
 // Frame loop
 var world = null; try { world = createScene($('#world')); } catch (e) { console.error(e); }
-if (!world) root.classList.add('nogl');
+root.classList.add(world ? 'deep' : 'nogl'); if (world) { cards.forEach(c => { c.el.style.opacity = 0; c.el.style.pointerEvents = 'none'; }); measure(); }
 let p = scrollY / max, speed = 0, tod = 0, mx = 0, my = 0, tx = 0, ty = 0, last = 0, clock = 0, light = null;
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } });
 // If frames are slow, try a lower resolution once. Keep it only if it really helps.
@@ -92,7 +118,7 @@ function frame(now) {
   const b = onBar(p); $('#fill').style.transform = `scaleY(${b})`; $('#dot').style.top = b * 100 + '%';
   let cur = 0; at.forEach((q, i) => { if (goal >= q - .03) cur = i; }); links.forEach((a, i) => i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   au?.update(placeAt(p), tod, dt, $('#detail').open);
-  if ($('#detail').open && turn) { if (!calm.matches) spin += dt * .6; turn($('#dArt'), piece, spin); } else world?.draw({ at: placeAt(p), tod, time: clock, mx, my, calm: calm.matches });
+  if ($('#detail').open && turn) { if (!calm.matches) spin += dt * .6; turn($('#dArt'), piece, spin); } else world?.draw({ at: placeAt(p), tod, time: clock, mx, my, calm: calm.matches, cards: place });
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -105,4 +131,4 @@ addEventListener('keydown', e => { if (e.key === 'Escape') world?.select(-1); })
 addEventListener('pointerdown', e => { moved = 0; drag = document.body.classList.contains('viewing') && !e.target.closest(ui) ? e.clientX : null; });
 addEventListener('pointermove', e => { if (drag !== null) { moved += Math.abs(e.clientX - drag); world?.orbit((drag - e.clientX) * .006); drag = e.clientX; } else if (e.pointerType === 'mouse' && world) document.body.style.cursor = !e.target.closest(ui) && world.pick(...spot(e)) >= 0 ? 'pointer' : ''; });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => drag = null);
-$('#world').addEventListener('webglcontextlost', () => { world = null; root.classList.add('nogl'); });
+$('#world').addEventListener('webglcontextlost', () => { world = null; root.classList.remove('deep'); root.classList.add('nogl'); cards.forEach(c => c.el.removeAttribute('style')); measure(); });

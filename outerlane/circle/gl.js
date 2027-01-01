@@ -97,11 +97,16 @@ const QV = `${H}
 in vec2 p;out vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0,1);}`;
 const BL = `${H}
 in vec2 q;out vec4 o;uniform sampler2D uA;uniform vec2 uD;uniform float uCut;void main(){vec3 c=vec3(0);float W=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/14.);c+=max(texture(uA,q+uD*float(i)).rgb-uCut,0.)*g;W+=g;}o=vec4(c/W/(1.-uCut),1);}`;
+// a window in the picture for a page card: open where nothing in the scene stands in front of it. uS is its size in px, uZ the depth of its foot and head, uOn how far it has come forward, for its shadow
+const WV = `${H}
+uniform vec2 uC,uX,uY;uniform vec2 uS;uniform vec2 uZ;out vec2 l;void main(){vec2 k=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;l=k*uS*.5;gl_Position=vec4(uC+uX*k.x+uY*k.y,mix(uZ.x,uZ.y,k.y*.5+.5),1);}`;
+const WF = `${H}
+in vec2 l;out vec4 o;uniform vec2 uS;uniform float uOn;void main(){vec2 d=uS*.5-abs(l);float e=min(d.x-1.5-1.5*sin(l.y*.037+sign(l.x))-sin(l.y*.11),d.y-1.5-1.5*sin(l.x*.029+sign(l.y)*2.)-sin(l.x*.083));float k=smoothstep(0.,1.2,e);o=vec4(k,k*uOn,0,1);}`;
 const FN = `${H}
-in vec2 q;out vec4 o;uniform sampler2D uA,uB;uniform vec2 uPx;uniform float uNight,uDof;
+in vec2 q;out vec4 o;uniform sampler2D uA,uB,uM;uniform vec2 uPx;uniform float uNight,uDof,uWin;
 void main(){vec4 a=texture(uA,q);vec3 c=a.rgb;float W=1.,A=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)*6.283;
  for(int i=0;i<18;i++){float r=sqrt((float(i)+.5)/18.),t=A*.35+float(i)*2.4;vec4 s=texture(uA,q+vec2(cos(t),sin(t))*r*uDof*uPx*max(a.a,.02));float k=smoothstep(0.,.25,s.a)*step(.01,a.a);c+=s.rgb*k;W+=k;}
- c/=W;c+=texture(uB,q).rgb*(.035+.7*uNight);vec2 v=q-.5;c*=1.-dot(v,v)*.22;o=vec4(c+(fract(A*7.13)-.5)*.008,1);}`;
+ c/=W;c+=texture(uB,q).rgb*(.035+.7*uNight);vec2 v=q-.5;c*=1.-dot(v,v)*.22;c+=(fract(A*7.13)-.5)*.008;float m=1.;if(uWin>0.){m-=texture(uM,q).r;float s=0.;for(int i=0;i<12;i++){float r=sqrt((float(i)+.5)/12.),t=float(i)*2.4+A*.2;s+=texture(uM,q+(vec2(cos(t),sin(t))*r*uDof*2.2+vec2(-.5,1.)*uDof)*uPx).g;}c*=1.-.045*s;}o=vec4(max(c,0.)*m,m);}`;
 
 const up = (a, k) => { const o = []; for (let i = 0; i <= k; i++) o.push([-1, -1 + i / k]); for (let i = 0; i <= k; i++) o.push([1, i / k]); return o; };
 function meshes() {
@@ -114,11 +119,11 @@ function meshes() {
 }
 export const STRIDE = 22;
 export function createGL(canvas, opt = {}) {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep }); if (!gl) return null;
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: !opt.fixed, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep }); if (!gl) return null;
   const NAMES = ['c', 'n', 'm0', 'm1', 'm2', 'm3', 'hs', 'col', 'ex', 'p'];
   const prog = (v, f) => { const P = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const S = gl.createShader(t); gl.shaderSource(S, s); gl.compileShader(S); if (!gl.getShaderParameter(S, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(S)); gl.attachShader(P, S); } NAMES.forEach((n, i) => gl.bindAttribLocation(P, n === 'p' ? 0 : i, n)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); const u = {}; for (let i = 0; i < gl.getProgramParameter(P, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(P, i).name; u[n] = gl.getUniformLocation(P, n); } return { P, u }; };
   const obj = prog(VS, FS), dep = prog(DV, `${H}
-void main(){}`), blur = prog(QV, BL), fin = prog(QV, FN), grassP = prog(GV, GF), figP = prog(PV, PF), figD = prog(PV, `${H}
+void main(){}`), blur = prog(QV, BL), fin = prog(QV, FN), win = prog(WV, WF), grassP = prog(GV, GF), figP = prog(PV, PF), figD = prog(PV, `${H}
 void main(){}`), skyP = prog(KV, KF);
   const M = meshes().concat(opt.sculpt || []).map(([v, i]) => { const a = gl.createBuffer(), b = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, a); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(i), gl.STATIC_DRAW); return { a, b, n: i.length }; });
   const quad = gl.createVertexArray(); gl.bindVertexArray(quad); const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -135,8 +140,8 @@ void main(){}`), skyP = prog(KV, KF);
   const target = (w, h) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
   function resize() {
     const d = opt.fixed ? 1 : Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75, Math.sqrt((phone ? 1e6 : 1.9e6) / Math.max(1, canvas.clientWidth * canvas.clientHeight))) * q, w = opt.fixed ? opt.fixed[0] : Math.max(2, Math.round(canvas.clientWidth * d)), h = opt.fixed ? opt.fixed[1] : Math.max(2, Math.round(canvas.clientHeight * d)); if (w === W && h === Hh) return; if (phone && w === W && Math.abs(h - Hh) < Hh * .2) return; W = canvas.width = w; Hh = canvas.height = h;
-    if (T) { for (const t of [T.r, T.a, T.b]) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); } gl.deleteRenderbuffer(T.c); gl.deleteRenderbuffer(T.z); gl.deleteFramebuffer(T.m); }
-    const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), m = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, m); const rb = (f, at) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, W, Hh); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); return r; }; const c = rb(gl.RGBA8, gl.COLOR_ATTACHMENT0), z = rb(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT); T = { m, c, z, r: target(W, Hh), a: target(W >> 2 || 1, Hh >> 2 || 1), b: target(W >> 2 || 1, Hh >> 2 || 1) };
+    if (T) { for (const t of [T.r, T.a, T.b]) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); } gl.deleteRenderbuffer(T.c); gl.deleteRenderbuffer(T.z); gl.deleteFramebuffer(T.m); if (T.w) { gl.deleteFramebuffer(T.w.m); gl.deleteRenderbuffer(T.w.c); gl.deleteTexture(T.w.r.t); gl.deleteFramebuffer(T.w.r.f); } }
+    const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), m = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, m); const rb = (f, at) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, W, Hh); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); return r; }; const c = rb(gl.RGBA8, gl.COLOR_ATTACHMENT0), z = rb(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT); T = { m, c, z, n, r: target(W, Hh), a: target(W >> 2 || 1, Hh >> 2 || 1), b: target(W >> 2 || 1, Hh >> 2 || 1) };
   }
   const drawAll = (P, L) => { for (const b of L) b.g.forEach((g, i) => { if (!g.n) return; gl.uniform1f(P.u.uG, i); gl.bindVertexArray(g.v); gl.drawElementsInstanced(gl.TRIANGLES, g.k, gl.UNSIGNED_SHORT, 0, g.n); }); };
   // figures: one mesh each, drawn part by part so heads turn and legs walk
@@ -159,9 +164,16 @@ void main(){}`), skyP = prog(KV, KF);
       if (v.grass) { setup(grassP); for (const [m, k] of v.grass) { if (k <= 0) continue; gl.uniform1f(grassP.u.uN, m.n * (k < 1 ? k : 1.4)); gl.bindVertexArray(m.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 7, Math.ceil(m.n * k)); } }
       if (v.after) { u = setup(obj); drawAll(obj, v.after); }
       if (v.sky) { u = setup(skyP); gl.depthFunc(gl.LEQUAL); gl.uniform3fv(u.uF, v.sky.F); gl.uniform3fv(u.uR, v.sky.R); gl.uniform3fv(u.uU, v.sky.U); gl.uniform4fv(u.uTn, v.sky.t); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.m); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.r.f); gl.blitFramebuffer(0, 0, W, Hh, 0, 0, W, Hh, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(quad);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.m); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.r.f); gl.blitFramebuffer(0, 0, W, Hh, 0, 0, W, Hh, gl.COLOR_BUFFER_BIT, gl.NEAREST); const cards = v.cards || [];
+      if (cards.length) { // same depth as the scene, so buildings cover the cards exactly
+        if (!T.w) { const m = gl.createFramebuffer(), c = gl.createRenderbuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, m); gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, T.n, gl.RGBA8, W, Hh); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, T.z); T.w = { m, c, r: target(W, Hh) }; }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, T.w.m); gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(win.P); gl.bindVertexArray(quad); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); const w = win.u;
+        for (const c of cards) { gl.uniform2fv(w.uC, c.c); gl.uniform2fv(w.uX, c.x); gl.uniform2fv(w.uY, c.y); gl.uniform2fv(w.uS, c.s); gl.uniform2fv(w.uZ, c.z); gl.uniform1f(w.uOn, c.on); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        gl.disable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.depthMask(true); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.w.m); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.w.r.f); gl.blitFramebuffer(0, 0, W, Hh, 0, 0, W, Hh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      }
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.m); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(quad);
       const pass = (s, d, x, y, cut) => { gl.bindFramebuffer(gl.FRAMEBUFFER, d.f); gl.viewport(0, 0, d.w, d.h); gl.useProgram(blur.P); tex(0, s.t); gl.uniform1i(blur.u.uA, 0); gl.uniform2f(blur.u.uD, x / d.w, y / d.h); gl.uniform1f(blur.u.uCut, cut); gl.drawArrays(gl.TRIANGLES, 0, 3); }; pass(T.r, T.a, 1.3, 0, .72); pass(T.a, T.b, 0, 1.3, 0);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh); gl.useProgram(fin.P); tex(0, T.r.t); tex(1, T.b.t); gl.uniform1i(fin.u.uA, 0); gl.uniform1i(fin.u.uB, 1); gl.uniform2f(fin.u.uPx, 1 / W, 1 / Hh); gl.uniform1f(fin.u.uDof, Hh * .0085); gl.uniform1f(fin.u.uNight, v.night); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh); gl.useProgram(fin.P); tex(0, T.r.t); tex(1, T.b.t); gl.uniform1i(fin.u.uA, 0); gl.uniform1i(fin.u.uB, 1); gl.uniform1i(fin.u.uM, 2); gl.uniform1f(fin.u.uWin, cards.length ? 1 : 0); tex(2, cards.length ? T.w.r.t : T.r.t); gl.activeTexture(gl.TEXTURE0); gl.uniform2f(fin.u.uPx, 1 / W, 1 / Hh); gl.uniform1f(fin.u.uDof, Hh * .0085); gl.uniform1f(fin.u.uNight, v.night); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };
 }
