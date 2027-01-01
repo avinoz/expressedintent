@@ -1,5 +1,5 @@
 // Every sound here is made from oscillators and noise as the page runs. There are no recordings.
-import { cast, cableX } from './journey.js?v=c4';
+import { cast, cableX } from './journey.js?v=c5';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => { t = cl(t); return t * t * (3 - 2 * t); }, R = Math.random, rr = (a, b) => a + R() * (b - a), pick = L => L[R() * L.length | 0];
 const zone = (u, a, b, f = .3) => sm((u - a + f) / f) * sm((b + f - u) / f); // 1 between a and b, fading either side
 // how each person sounds when you meet them: pitch, pace, vowel colour
