@@ -1,4 +1,5 @@
 (() => {
+if (location.search === '?plain') return;                           // the plain list, asked for when the room could not load
 const $ = id => document.getElementById(id);
 const view = $('view'), card = $('card'), hint = $('hint');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,8 +21,8 @@ const LAYERS = [
   ["chair", 812, 732, 202, 162, 2, 247095],
   ["small", 1052, 920, 198, 104, 2, 280184],
   ["big", 1208, 872, 256, 108, 2, 301079],
-  ["books", 1384, 852, 78, 46, 2, 329092],
-  ["lantern", 1608, 0, 190, 162, 2, 332805]
+  ["books", 1364, 856, 98, 46, 2, 329092],
+  ["lantern", 1608, 0, 190, 162, 2, 333745],
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
@@ -97,12 +98,47 @@ function part([name, x, y, nx, ny, st, from], img, depth) {
   for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
   return { vao, tex, n: t.length, box: [x, y, nx * st, ny * st], wall: { shell: 1, near: 2 }[name] || 0 };
 }
+
+/* ---------- the opening ---------- */
+const root = document.documentElement, pause = ms => new Promise(r => setTimeout(r, ms));
+let got = 0;                                                         // files that have arrived
+const name = document.querySelector('.name');
+for (const w of name.children) w.innerHTML = [...w.textContent].map(c => `<s data-c="${c}">${c}</s>`).join('');
+[...name.querySelectorAll('s')].forEach((l, i) => l.style.setProperty('--n', i));
+function fit() {                                                     // the name fills the width: one line, or two on a phone
+  name.style.fontSize = '100px';
+  const w = [...name.children].map(e => e.offsetWidth), wide = innerWidth < 700 ? Math.max(...w) : w[0] + w[1] + 22;
+  name.style.fontSize = 100 * (innerWidth - 40) / wide + 'px';
+  name.style.marginTop = -name.offsetHeight / 2 + 'px';
+  name.style.setProperty('--up', -(innerHeight + name.offsetHeight) / 2 + 'px');
+}
+async function intro(loading) {
+  view.inert = true;                                                 // nothing to reach by keyboard until the room is in
+  await Promise.race([document.fonts.load('100px "Hedvig Letters Serif"', 'Expressed Intent'), pause(1200)]).catch(() => {});
+  fit(); addEventListener('resize', fit);
+  name.classList.add('go');
+  const count = document.querySelector('.bits b'), t0 = performance.now(), least = calm ? 300 : 2150;   // long enough for the last letter to land
+  let shown = 0;
+  await new Promise(done => (function step(now) {
+    const real = got / (LAYERS.length + 1), most = Math.min(1, (now - t0) / least);
+    shown += (Math.min(real, most) - shown) * .14;
+    const full = parts && most === 1;
+    count.textContent = (full ? 100 : Math.min(99, Math.round(shown * 100))) + '%';
+    full ? done() : requestAnimationFrame(step);
+  })(t0));
+  await loading; await pause(calm ? 0 : 180);
+  root.classList.add('out');
+  await pause(calm ? 30 : 1180);
+  removeEventListener('resize', fit);
+  root.classList.add('in'); root.classList.remove('out'); view.inert = false;
+}
+
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp`; await i.decode(); return i; };
-  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
-  drawn = ''; document.documentElement.classList.add('ready');
+  drawn = ''; root.classList.add('ready');
 }
 function paint(t, x, y) {
   if (!parts) return;
@@ -219,7 +255,7 @@ const toCard = () => { const r = card.getBoundingClientRect(); return Math.hypot
 
 // what the mouse is resting on; short waits keep things calm while crossing frames
 function look(now) {
-  if (touch || pinned || drag || px < 0) return;
+  if (touch || pinned || drag || px < 0 || !root.classList.contains('in')) return;
   if (on && px === held.x && py === held.y) { want = null; return; }   // the room may glide on under a resting pointer: that isn't leaving
   const hit = document.elementFromPoint(px, py);
   let over = hit?.closest('#card') ? on : hit?.closest('.f') || null;
@@ -316,7 +352,9 @@ view.addEventListener('scroll', () => { view.scrollTop = view.scrollLeft = 0; })
 if (calm || matchMedia('(hover: none)').matches) hint.textContent = calm && !matchMedia('(hover: none)').matches ? 'Drag to look around. Stop at a frame.' : 'Drag to look around. Tap a frame.';
 addEventListener('resize', size);
 size();
-load().catch(e => { console.error(e); location.replace('?plain'); });   // the page then shows the plain list
+const loading = load();
+intro(loading).catch(() => {});
+loading.catch(e => { console.error(e); location.replace('?plain'); });   // the page then shows the plain list
 canvas.addEventListener('webglcontextlost', e => e.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 requestAnimationFrame(tick);

@@ -10,3 +10,5 @@ The page shows a 3D render as nine pictures, each laid over its own depth, so th
 
 Everything is in room units of 1.25 mm. The camera numbers at the top of `layers.py` must match `SHOT`, `CX`, `CY` and `DIST` in `room.js`.
 The posters are in `tex/`. `draw.py` and `render.js` made the small framed pictures used in the plain list (no scripting or no 3D).
+
+The opening (the name rolling in, then the room rising) is the `#load` block in `index.html`, its styles in `style.css` and `intro()` in `room.js`. It waits for the real files, and never shows for less than about two seconds.
