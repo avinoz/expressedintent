@@ -10,18 +10,18 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
 const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
 const VX = 1337, VY = 1110;                                         // what the middle of the screen looks at before you move
-const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 10 };   // the camera the pictures were rendered with
+const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 2 };   // the camera the pictures were rendered with
 // name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
 const LAYERS = [
   ["shell", 0, 0, 325, 180, 8, 0],
   ["near", 560, 176, 400, 236, 4, 59006],
-  ["sofa", 1452, 752, 194, 114, 4, 154043],
-  ["cushions", 1644, 736, 43, 42, 4, 176468],
-  ["chair", 924, 744, 101, 90, 4, 178360],
-  ["small", 1144, 984, 101, 62, 4, 187642],
-  ["big", 1288, 904, 131, 65, 4, 194068],
-  ["books", 1472, 908, 38, 27, 4, 202780],
-  ["lantern", 1624, 0, 103, 78, 4, 203872]
+  ["sofa", 1452, 764, 199, 90, 4, 154043],
+  ["cushions", 1648, 736, 43, 41, 4, 172243],
+  ["chair", 924, 732, 101, 81, 4, 174091],
+  ["small", 1144, 924, 103, 53, 4, 182455],
+  ["big", 1288, 876, 134, 54, 4, 188071],
+  ["books", 1476, 852, 39, 24, 4, 195496],
+  ["lantern", 1608, 0, 95, 81, 4, 196496]
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
