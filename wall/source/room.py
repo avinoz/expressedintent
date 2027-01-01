@@ -232,17 +232,21 @@ for f in json.load(open(T+'frames.json')):
   g_=plane('glass',P(x+b,y+h-b,27),P(x+w-b,y+h-b,27),P(x+b,y+b,27),GL.m);g_.visible_shadow=False
   plane(f['n'],P(x+a,y+h-a,z),P(x+w-a,y+h-a,z),P(x+a,y+a,z),image('a-'+f['n'],T+'p-'+f['n']+'.png',.5,.06))
 SP=[image('sp1',T+'sp1.png',.6),image('cover',T+'cover.png',.42)]
-def stack(x,yb,z):                                         # a thin square book, and the "About us" magazine face up on top of it, both spines towards the viewer
-  def bk(w,h,d,ry,z0,mat,t,n):                            # cover boards (or a soft cover) of thickness t around the pages
-    R=M.Translation(P(x,yb,z))@M.Rotation(ry,4,'Z');e=4 if t>2 else .5
-    if n=='mag': q=box(0,0,2,h-.6,0,d-1,mat,.3);q.name=n;q.matrix_world=R@M.Translation(V((-w/2+1.02,0,z0+h/2))*U)      # a magazine's cover wraps round its fold
+def stack(x,yb,z):                                         # a thin square book with five magazines face up on it, "About us" on top, all spines towards the viewer
+  def bk(w,h,d,ry,z0,mat,t,n,off=V((0,0,0))):                            # cover boards (or a soft cover) of thickness t around the pages
+    R=M.Translation(P(x,yb,z)+off)@M.Rotation(ry,4,'Z');e=4 if t>2 else .5
+    if t<2: q=box(0,0,2,h-.6,0,d-1,mat,.3);q.name=n;q.matrix_world=R@M.Translation(V((-w/2+1.02,0,z0+h/2))*U)      # a magazine's cover wraps round its fold
     for ww,hh,dd,mm,cz in ((w,t,d,mat,t/2),(w-2*e,h-2*t,d-2*e,PAGE,h/2),(w,t,d,mat,h-t/2)):
       q=box(0,0,ww,hh,0,dd,mm,min(1.5,t/3));q.name=n;q.matrix_world=R@M.Translation(V((0,0,z0+cz))*U)
     return R
-  w,h=264,38;R=bk(w,h,w,.3,0,plain('bk1','#23211f',.6),4.5,'book')
+  w,h=370,19;R=bk(w,h,w,.3,0,plain('bk1','#23211f',.6),3,'book')
   q=plane('book',V((-w/2,-w/2-.6,0))*U,V((w/2,-w/2-.6,0))*U,V((-w/2,-w/2-.6,h))*U,SP[0]);q.matrix_world=R
-  w,d,t=181.4,238.9,4;R=bk(w,t,d,.3+math.pi/2,h,plain('bk3','#b3261e',.5),.6,'mag')        # its spine along the book's
-  q=plane('mag',V((-w/2,-d/2,h+t+.3))*U,V((w/2,-d/2,h+t+.3))*U,V((-w/2,d/2,h+t+.3))*U,SP[1]);q.matrix_world=R
+  # the magazines, bottom one first: cover, colour of the fold, thickness, then how far along and back from the middle. All their spines run along the book's
+  for k,(tx,c,t,a,b) in enumerate((('m-qadium','#efe6d3',5,10,-10),('m-nugget','#1b2560',4,-12,-5),('m-doorpost','#a8d3cb',6,7,-7),('m-kin','#e9b13c',4,-6,-2),('cover','#b3261e',4,0,0))):
+    w,d=181.4,238.9;n='mag' if tx=='cover' else 'book'
+    R=bk(w,t,d,.3+math.pi/2,h,plain('c-'+tx,c,.5),.6,n,M.Rotation(.3,4,'Z')@V((a*U,b*U,0)))
+    q=plane(n,V((-w/2,-d/2,h+t+.3))*U,V((w/2,-d/2,h+t+.3))*U,V((-w/2,d/2,h+t+.3))*U,SP[1] if tx=='cover' else image(tx,T+tx+'.png',.42));q.matrix_world=R
+    h+=t+.5
 # ---- channel-tufted modular sofa along the window: arm at the picture wall, open end towards the viewer
 SX,SZ,SL,SDp=2836,70,2020,872;CHD=1144;ar=SZ+SL
 def quilt(x0,x1,y0,y1,z0,z1,rad,sx,sz=(),A=15,groove=17,nm='soft',bulge=6):

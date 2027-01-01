@@ -7,7 +7,7 @@ const W = 600, H = 790;                                              // a page, 
 // the magazine on the stack, in room units (stack() in source/room.py): the middle of its spine edge, on top, and how it is turned
 const STACK = (() => {
   const c = Math.cos(.3), s = Math.sin(.3), half = 181.4 / 2, thick = 4;
-  return { x: 1210 + s * half, y: 2200 - 13 - .406 / .00125 - .5 - 38 - thick - .3, z: 1300 + c * half,
+  return { x: 1210 + s * half, y: 2200 - 13 - .406 / .00125 - .5 - 40 - thick - .3, z: 1300 + c * half,
     size: 2 * half / W, thick: thick / (2 * half / W), turn: [-s, c, 0, 0, 0, -1, -c, -s, 0] };            // columns: across the page, down the page, up
 })();
 const rx = a => [1, 0, 0, 0, Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a)];

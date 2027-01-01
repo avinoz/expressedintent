@@ -7,7 +7,7 @@ The page shows a 3D render as ten pictures, each laid over its own depth, so the
 3. `python room.py 1` builds the scene and saves `room.blend`.
 4. Render the pictures and depths: `python layers.py 2.4 32 sofa,lamp,chair,small,big,books,red,lantern lay`, then `python layers.py 1 20 shell lay` and `python layers.py 2.5 28 near lay` (the close-up the page opens on). Quick look: `python layers.py .5 8 - lay`.
 5. `python pack.py lay ../room` writes `room/*.webp` and `room/depth.bin`, and prints the table that goes in `LAYERS` in `room.js`.
-6. The black book and the magazine on it are separate layers (`books` and `red`), so the magazine can lift off. To redo only some layers, name them in step 4; the layers left out keep their old picture and depth, so put the new ones in by hand.
+6. The black book with four magazines, and the "About us" magazine on top, are separate layers (`books` and `red`), so the magazine can lift off. To redo only some layers, name them in step 4; the layers left out keep their old picture and depth, so put the new ones in by hand.
 
 Everything is in room units of 1.25 mm. The camera numbers at the top of `layers.py` must match `SHOT`, `CX`, `CY` and `DIST` in `room.js`.
 The posters are in `tex/`. `draw.py` and `render.js` made the small framed pictures used in the plain list (no scripting or no 3D).
