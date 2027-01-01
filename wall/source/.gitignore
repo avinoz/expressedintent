@@ -1,0 +1,5 @@
+_build/
+scans/
+lay*/
+room.blend
+__pycache__/

@@ -1,0 +1,376 @@
+(() => {
+if (location.search === '?plain') return;                           // the plain list, asked for when the room could not load
+const $ = id => document.getElementById(id);
+const view = $('view'), card = $('card'), hint = $('hint');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- the room ---------- */
+// The room is a 3D render saved as nine pictures: the empty room, a sharper close-up of its middle, then each piece of furniture. depth.bin says how far
+// away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
+// Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
+const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
+const VX = 1337, VY = 1110;                                         // what the middle of the screen looks at before you move
+const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 2 };   // the camera the pictures were rendered with
+// name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
+const LAYERS = [
+  ["shell", 0, 0, 325, 180, 8, 0],
+  ["near", 560, 176, 400, 236, 4, 59006],
+  ["sofa", 1452, 764, 398, 180, 2, 154043],
+  ["lamp", 660, 552, 82, 250, 2, 226262],
+  ["chair", 812, 732, 202, 162, 2, 247095],
+  ["small", 1052, 920, 198, 104, 2, 280184],
+  ["big", 1208, 872, 256, 108, 2, 301079],
+  ["books", 1364, 856, 98, 46, 2, 329092],
+  ["lantern", 1608, 0, 190, 162, 2, 333745],
+];
+const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
+// rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
+const turn = (yaw, pitch) => {
+  const r = Math.PI / 180, c = Math.cos(yaw * r), s = Math.sin(yaw * r), C = Math.cos(pitch * r), S = Math.sin(pitch * r);
+  return [c, 0, s, -S * s, C, S * c, -C * s, -S, C * c];
+};
+const home = turn(SHOT.yaw, SHOT.pitch);
+const since = m => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => m[i * 3] * home[j * 3] + m[i * 3 + 1] * home[j * 3 + 1] + m[i * 3 + 2] * home[j * 3 + 2]));
+
+const canvas = $('room'), gl = canvas.getContext('webgl2', { alpha: false, antialias: true });
+if (!gl) { document.documentElement.classList.remove('js'); return; }   // no 3D here: leave the plain list
+
+const VERT = `#version 300 es
+in vec3 p; uniform mat3 turn; uniform vec4 lens; uniform float flen; out vec3 spot;
+const float D = ${DIST};
+void main(){
+  vec2 ray = (p.xy - vec2(${SHOT.w / 2}, ${SHOT.h / 2})) / ${SHOT.f}.;
+  spot = vec3(ray, 1.) * p.z;                                        // divided again per pixel, so straight edges stay straight
+  vec3 v = turn * vec3(ray * p.z, D - p.z);                          // from the render's camera to the one looking now
+  float d = D - v.z;
+  gl_Position = vec4((v.xy * flen + lens.zw * d) * lens.xy, 1.1429 * d - 1714.3, d);
+}`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec3 spot; uniform sampler2D tex; uniform vec4 box; uniform mat3 home; uniform vec4 open; uniform float dim, wall, soft; uniform vec2 px; out vec4 col;
+void main(){
+  vec2 ray = spot.xy / spot.z, uv = (ray * ${SHOT.f}. + vec2(${SHOT.w / 2}, ${SHOT.h / 2}) - box.xy) / box.zw;
+  vec4 c = texture(tex, uv);
+  if (wall > 1.5) { vec2 k = min(uv, 1. - uv) * 40.; c *= clamp(min(k.x, k.y), 0., 1.); }   // the close-up fades into the room around it
+  if (wall < .5 && (soft > .5) == (c.a > .5) || c.a < .01) discard;
+  float lit = 0.;
+  if (wall > .5 && dim > 0.) {                                       // the open frame keeps its light: find this spot on the picture wall
+    vec3 e = vec3(0., 0., ${DIST}) * home, r = vec3(ray, -1.) * home;
+    vec2 w = (e + r * (14. - e.z) / r.z).xy + vec2(${CX}, ${CY}), q = max(open.xy - w, w - open.zw);
+    lit = 1. - smoothstep(0., 7., max(q.x, q.y));
+  }
+  vec2 m = gl_FragCoord.xy / px - .5;
+  col = vec4(c.rgb * mix(1. - .58 * dim, 1., lit) * (1. - .2 * dot(m, m)), c.a);
+}`;
+const prog = gl.createProgram();
+for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh));
+}
+gl.linkProgram(prog); gl.useProgram(prog);
+const U = {};
+for (const n of ['turn', 'lens', 'box', 'flen', 'home', 'open', 'dim', 'wall', 'soft', 'px']) U[n] = gl.getUniformLocation(prog, n);
+gl.uniformMatrix3fv(U.home, true, home);
+gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+gl.clearColor(.72, .64, .53, 1);
+
+let parts = null;                                                    // filled once everything has arrived
+function part([name, x, y, nx, ny, st, from], img, depth) {
+  const v = new Float32Array((nx + 1) * (ny + 1) * 3), t = new Uint32Array(nx * ny * 6);
+  let a = 0, b = 0;
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const k = j * (nx + 1) + i;
+    v[a++] = x + i * st; v[a++] = y + j * st; v[a++] = depth[from + k] / 6;
+    if (i < nx && j < ny) { t.set([k, k + 1, k + nx + 1, k + 1, k + nx + 2, k + nx + 1], b); b += 6; }
+  }
+  const vao = gl.createVertexArray(), tex = gl.createTexture(), slot = gl.getAttribLocation(prog, 'p');
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, t, gl.STATIC_DRAW);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
+  return { vao, tex, n: t.length, box: [x, y, nx * st, ny * st], wall: { shell: 1, near: 2 }[name] || 0 };
+}
+
+/* ---------- the opening ---------- */
+const root = document.documentElement, pause = ms => new Promise(r => setTimeout(r, ms));
+let got = 0;                                                         // files that have arrived
+const name = document.querySelector('.name');
+for (const w of name.children) w.innerHTML = [...w.textContent].map(c => `<s data-c="${c}">${c}</s>`).join('');
+[...name.querySelectorAll('s')].forEach((l, i) => l.style.setProperty('--n', i));
+function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone
+  name.style.fontSize = '100px';
+  const w = [...name.children].map(e => e.offsetWidth), wide = innerWidth < 700 ? Math.max(...w) : w[0] + w[1] + 22;
+  name.style.fontSize = 100 * (innerWidth - 2 * Math.max(32, innerWidth * .07)) / wide + 'px';
+  name.style.marginTop = -name.offsetHeight / 2 + 'px';
+  name.style.setProperty('--up', -(innerHeight + name.offsetHeight) / 2 + 'px');
+}
+async function intro(loading) {
+  view.inert = true;                                                 // nothing to reach by keyboard until the room is in
+  await Promise.race([document.fonts.load('100px "Hedvig Letters Serif"', 'Expressed Intent'), pause(1200)]).catch(() => {});
+  fit(); addEventListener('resize', fit);
+  name.classList.add('go');
+  const count = document.querySelector('.bits b'), t0 = performance.now(), least = calm ? 300 : 2150;   // long enough for the last letter to land
+  let shown = 0;
+  await new Promise(done => (function step(now) {
+    const real = got / (LAYERS.length + 1), most = Math.min(1, (now - t0) / least);
+    shown += (Math.min(real, most) - shown) * .14;
+    const full = parts && most === 1;
+    count.textContent = (full ? 100 : Math.min(99, Math.round(shown * 100))) + '%';
+    full ? done() : requestAnimationFrame(step);
+  })(t0));
+  await loading; await pause(calm ? 0 : 180);
+  root.classList.add('out');
+  await pause(calm ? 30 : 1180);
+  removeEventListener('resize', fit);
+  root.classList.add('in'); root.classList.remove('out'); view.inert = false;
+}
+
+async function load() {
+  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const d = new Uint16Array(depth);
+  parts = LAYERS.map((l, i) => part(l, imgs[i], d));
+  drawn = ''; root.classList.add('ready');
+}
+function paint(t, x, y) {
+  if (!parts) return;
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix3fv(U.turn, true, since(t));
+  gl.uniform4f(U.lens, 2 / vw, -2 / vh, x, y); gl.uniform1f(U.flen, s * DIST);
+  gl.uniform2f(U.px, canvas.width, canvas.height); gl.uniform1f(U.dim, dim);
+  for (const p of parts) {
+    if (p.wall > 1) gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.uniform4fv(U.box, p.box); gl.uniform1f(U.wall, p.wall);
+    gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.bindVertexArray(p.vao);
+    gl.uniform1f(U.soft, 0); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0);
+    if (p.wall) continue;
+    gl.depthMask(false); gl.uniform1f(U.soft, 1);                    // soft edges go on after, without hiding what is drawn next
+    gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0); gl.depthMask(true);
+  }
+}
+
+// the frames come from the list in the page, which is also what shows without scripting; here they are clear panes over the render
+const faces = [];
+const frames = [...document.querySelectorAll('#list .frame')].map(b => {
+  const d = { details: $(b.getAttribute('aria-describedby')) };
+  for (const k of 'xywh') d[k] = +b.dataset[k];
+  b.className = 'f'; b.d = d;
+  b.style.cssText = `width:${d.w}px;height:${d.h}px`;
+  faces.push([b, ' ' + at(d.x, d.y, 14)]);
+  $('pics').append(b); return b;
+});
+
+/* ---------- the camera ---------- */
+let vw, vh, s, half, roam, drawn = '', dim = 0;           // s: screen pixels per room unit at the wall
+let mx = 0, my = 0;                                   // where the pointer (or a drag, or the keys) asks to look, -1 to 1
+let on = null, touch = false, pinned = false, drag = null, swallow = false, px = -1, py = -1;
+let want = null, wantAt = 0, last = 0;
+const cur = { x: 0, y: 0 }, focus = { x: 0, y: 0 }, shift = { x: 0, y: 0 };
+const spread = () => 370 + Math.max(0, (3100 * s - vw) / 2 / s);   // how far to walk sideways, more on narrow screens
+const eye = () => ({ x: clamp(VX + cur.x * half + shift.x, CX - roam.x, CX + roam.x), y: clamp(VY + cur.y * 150 + shift.y, CY - roam.y, CY + roam.y) });
+
+function size() {
+  vw = innerWidth; vh = innerHeight; s = Math.max(vh / 800, vw / 1900) * SHOT.f / DIST; half = spread();
+  const edge = (n, v) => Math.max(0, (n / 2 - 155) * DIST / SHOT.f - v / 2 / s);      // how far the view can slide before the render runs out
+  roam = { x: edge(SHOT.w, vw), y: edge(SHOT.h, vh) };
+  const k = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(vw * k); canvas.height = Math.round(vh * k); drawn = '';
+  for (const e of [$('pics'), $('top')]) e.style.perspective = s * DIST + 'px';
+  if (on) { const b = on, p = pinned; close(); open(b, p); for (const a of $('top').getAnimations({ subtree: true })) a.finish(); }   // the same card, moved: no need to play it again
+}
+// Looking around turns the camera a little and slides the picture, the way a shift lens does
+function pose(draw = true) {                                 // draw = false: only lay out the card and frames, to measure them
+  const e = eye(), yaw = SHOT.yaw + cur.x * 6, pitch = SHOT.pitch + cur.y * 2.5, x = (CX - e.x) * s, y = (CY - e.y) * s;
+  const key = [yaw, pitch, x, y].map(n => n.toFixed(3)).join() + dim.toFixed(3);
+  if (key === drawn) return;
+  drawn = key;
+  const t = `rotateX(${-pitch}deg) rotateY(${yaw}deg) scale3d(${s},${s},${s}) translate3d(${-CX}px,${-CY}px,0)`;
+  for (const n of ['pics', 'top']) $(n).style.transform = `translate(${x}px,${y}px)`;
+  for (const [f, own] of faces) f.style.transform = t + own;
+  for (const c of [card, ghost]) if (c?.own) c.style.transform = t + c.own;
+  if (draw) paint(turn(yaw, pitch), x, y);
+}
+
+/* ---------- opening a project ---------- */
+let roll = null, ghost = null;                                          // a copy of the card that is leaving, so the next one can open meanwhile
+function leave() {
+  ghost?.remove(); ghost = null;
+  if (calm) return;
+  const now = getComputedStyle(card).clipPath, g = ghost = card.cloneNode(true);
+  g.removeAttribute('id'); g.className = 'card'; g.inert = true; g.ariaHidden = 'true'; g.own = card.own;
+  card.before(g);
+  g.animate([{ clipPath: now === 'none' ? 'inset(0)' : now }, { clipPath: card.shut }], { duration: 260, easing: 'cubic-bezier(.5,0,.7,.2)', fill: 'forwards' })
+    .onfinish = () => { g.remove(); if (ghost === g) ghost = null; };
+}
+function open(b, pin = false) {
+  if (on === b) { pinned = pinned || pin; return; }
+  if (on) leave();
+  if (on) on.classList.remove('on');
+  const d = b.d, k = 1 / s;
+  on = b; pinned = pin; want = null; b.classList.add('on');
+  gl.uniform4f(U.open, b.d.x, b.d.y, b.d.x + b.d.w, b.d.y + b.d.h);
+  card.innerHTML = d.details.innerHTML;
+  card.inert = false;
+  card.classList.toggle('hold', !!card.querySelector('a'));   // only a card with links needs to be reachable
+  const cw = card.offsetWidth * k, ch = card.offsetHeight * k, R = d.x + d.w, B = d.y + d.h;
+  let x, y;
+  let back = () => {};
+  held.x = px; held.y = py;
+  focus.x = focus.y = 0;
+  if (vw < 700) {                                             // phones: card under the frame, and walk over to both
+    x = d.x + d.w / 2 - cw / 2; y = (B + 30 + ch + d.y) / 2 - CY > roam.y ? d.y - 30 - ch : B + 30;   // or over it, when it hangs low
+    const px = touch ? mx : cur.x, py = touch ? my : cur.y, r = turn(SHOT.yaw + px * 6, SHOT.pitch + py * 2.5);
+    const u = d.x + d.w / 2 - CX, v = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 - CY, n = DIST / (DIST - r[6] * u - r[7] * v);   // where that middle lands once the room has turned
+    focus.x = CX + (r[0] * u + r[1] * v) * n - VX - px * half;
+    focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - py * 150;
+  } else {
+    const was = { ...cur };
+    back = () => { Object.assign(cur, was); drawn = ''; };   // measure where the room will come to rest, not mid-glide
+    cur.x = mx; cur.y = my;
+    const e = eye(), right = e.x + vw / 2 * k * .92, v = vh / 2 * k * .86;
+    const before = d.x - 34 - cw, after = R + 34;              // frames left of Map the Reel open to the left, where the card fits
+    x = (d.x + d.w / 2 < 1000 ? before > e.x - (vw / 2 + 16) * k : after + cw >= right) ? before : after;
+    y = clamp((d.y + B - ch) / 2, e.y - v, Math.max(e.y - v, e.y + v - ch));
+  }
+  const hang = () => { card.own = ` ${at(x, y, 12)} scale(${k})`; drawn = ''; pose(false); };
+  hang();
+  if (vw >= 700) for (let i = 0; i < 2; i++) {                // perspective can push a corner off screen: bring it back
+    const r = card.getBoundingClientRect(), m = 14;
+    x += (Math.max(0, m - r.left) - Math.max(0, r.right - vw + m)) * k;
+    y += (Math.max(0, m - r.top) - Math.max(0, r.bottom - vh + m)) * k;
+    hang();
+  }
+  back(); drawn = ''; pose();                                 // and straight back to where the room really is, before anything shows
+  card.shut = `inset(${y > B ? '0 0 100% 0' : y + ch < d.y ? '100% 0 0 0' : x > d.x ? '0 100% 0 0' : '0 0 0 100%'})`;   // rolled up against its frame
+  roll?.cancel();
+  roll = calm ? null : card.animate([{ clipPath: card.shut }, { clipPath: 'inset(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.1,1)' });
+  card.classList.add('show'); view.classList.add('lit'); hint.classList.add('gone');
+}
+function close() {
+  if (!on) return;
+  if (card.contains(document.activeElement)) { quiet = true; on.focus({ preventScroll: true }); quiet = false; }
+  leave();
+  on.classList.remove('on'); view.classList.remove('lit'); card.classList.remove('show', 'hold'); card.inert = true;
+  on = want = null; pinned = false; focus.x = focus.y = 0;
+}
+
+let near = 0, wait = 0;
+const held = { x: 0, y: 0 };                                  // where the pointer was when the card opened
+const beside = (e, n) => { const r = e.getBoundingClientRect(); return px > r.left - n && px < r.right + n && py > r.top - n && py < r.bottom + n; };
+const toCard = () => { const r = card.getBoundingClientRect(); return Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top - py, 0, py - r.bottom)); };
+
+// what the mouse is resting on; short waits keep things calm while crossing frames
+function look(now) {
+  if (touch || pinned || drag || px < 0 || !root.classList.contains('in')) return;
+  if (on && px === held.x && py === held.y) { want = null; return; }   // the room may glide on under a resting pointer: that isn't leaving
+  const hit = document.elementFromPoint(px, py);
+  let over = hit?.closest('#card') ? on : hit?.closest('.f') || null;
+  if (!over && on && beside(on, 28)) over = on;
+  if (over === on) { want = null; near = toCard(); return; }
+  if (on && card.classList.contains('hold')) {                // heading for the card's links: don't switch on the way
+    const gap = toCard();
+    if (gap < near - .5) { near = gap; want = null; wait = now + 120; }
+    if (now < wait) return;
+  }
+  if (!want || want.el !== over) { want = { el: over }; wantAt = now + (over ? on ? 150 : 90 : 240); }
+  else if (now >= wantAt) { over ? open(over) : close(); want = null; }
+}
+
+// the room follows the mouse at the same pace whether or not a project is open
+function tick(now) {
+  const dt = Math.min(50, now - last), k = 1 - Math.exp(-dt / (calm ? 1 : 240));
+  last = now;
+  cur.x += (mx - cur.x) * k; cur.y += (my - cur.y) * k;
+  shift.x += (focus.x - shift.x) * k; shift.y += (focus.y - shift.y) * k;
+  const to = on ? 1 : 0;
+  dim = Math.abs(to - dim) < .004 ? to : dim + (to - dim) * (1 - Math.exp(-dt / (calm ? 1 : 110)));
+  look(now); pose();
+  requestAnimationFrame(tick);
+}
+
+/* ---------- pointer, touch, keys ---------- */
+const drags = e => e.pointerType !== 'mouse' || calm;         // with reduced motion the mouse drags instead of steering
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') {
+    px = e.clientX; py = e.clientY;
+    touch = pinned = false;
+    if (!calm) { mx = px / vw * 2 - 1; my = py / vh * 2 - 1; }
+  }
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < 8) return;
+    drag.moved = true; close(); hint.classList.add('gone');
+  }
+  mx = clamp(drag.mx - dx / (half * s), -1, 1); my = clamp(drag.my - dy / vh * 1.6, -1, 1);
+});
+view.addEventListener('pointerdown', e => {
+  swallow = false;
+  if (e.pointerType !== 'mouse') touch = true;
+  if (!drags(e) || e.target.closest('#card')) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, mx, my, moved: false };
+});
+addEventListener('pointerup', () => { swallow = !!drag?.moved; drag = null; });
+addEventListener('pointercancel', () => { drag = null; });
+document.documentElement.addEventListener('pointerleave', () => {
+  px = -1;
+  if (touch || pinned) return;
+  close(); if (!calm) mx = my = 0;
+});
+view.addEventListener('dragstart', e => e.preventDefault());
+view.addEventListener('click', e => {
+  if (swallow) { swallow = false; e.preventDefault(); return; }
+  if (e.target.closest('#card')) return;
+  const b = e.target.closest('.f');
+  if (!b) { close(); return; }
+  if (touch && e.detail && on !== b) { e.preventDefault(); open(b, true); return; }   // first tap opens the card, second follows the link
+  if (!b.href) open(b);
+});
+
+// Tab walks the frames, then into the open card; arrows look around; Escape closes
+let quiet = false;
+for (const b of frames) b.addEventListener('focus', () => {
+  if (quiet || !b.matches(':focus-visible')) return;
+  px = -1;
+  if (on !== b) close();
+  mx = clamp((b.d.x + b.d.w / 2 - VX) / 1250, -1, 1); my = 0;
+  cur.x = mx; cur.y = my;
+  open(b, true);
+});
+addEventListener('keydown', e => {
+  const step = { ArrowLeft: [-.3, 0], ArrowRight: [.3, 0], ArrowUp: [0, -.5], ArrowDown: [0, .5] }[e.key];
+  if (step) { e.preventDefault(); close(); px = -1; hint.classList.add('gone'); mx = clamp(mx + step[0], -1, 1); my = clamp(my + step[1], -1, 1); }
+  if (e.key === 'Escape') { close(); px = -1; }
+  if (e.key !== 'Tab' || !on) return;
+  const links = [...card.querySelectorAll('a')], i = links.indexOf(document.activeElement);
+  const go = t => { e.preventDefault(); t.focus({ preventScroll: true }); };
+  if (document.activeElement === on && !e.shiftKey && links[0]) go(links[0]);
+  else if (i === 0 && e.shiftKey) { quiet = true; go(on); quiet = false; }
+  else if (i >= 0 && i === links.length - 1 && !e.shiftKey) {
+    const next = frames[frames.indexOf(on) + 1];
+    if (!next) close();
+    go(next || document.querySelector('.plates a'));
+  }
+});
+view.addEventListener('focusout', e => { if (pinned && !touch && e.relatedTarget && !view.contains(e.relatedTarget)) close(); });
+view.addEventListener('scroll', () => { view.scrollTop = view.scrollLeft = 0; });
+
+if (calm || matchMedia('(hover: none)').matches) hint.textContent = calm && !matchMedia('(hover: none)').matches ? 'Drag to look around. Stop at a frame.' : 'Drag to look around. Tap a frame.';
+addEventListener('resize', size);
+size();
+const loading = load();
+intro(loading).catch(() => {});
+loading.catch(e => { console.error(e); location.replace('?plain'); });   // the page then shows the plain list
+canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+canvas.addEventListener('webglcontextrestored', () => location.reload());
+requestAnimationFrame(tick);
+})();
