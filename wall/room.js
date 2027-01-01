@@ -103,7 +103,7 @@ function part([name, x, y, nx, ny, st, from], img, depth) {
 const root = document.documentElement, pause = ms => new Promise(r => setTimeout(r, ms));
 let got = 0;                                                         // files that have arrived
 const name = document.querySelector('.name');
-for (const w of name.children) w.innerHTML = [...w.textContent].map(c => `<s data-c="${c}">${c}</s>`).join('');
+for (const w of name.querySelectorAll('span')) w.innerHTML = [...w.textContent].map(c => `<s data-c="${c}">${c}</s>`).join('');
 [...name.querySelectorAll('s')].forEach((l, i) => l.style.setProperty('--n', i));
 function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone
   name.style.fontSize = '100px';
@@ -201,24 +201,43 @@ function pose(draw = true) {                                 // draw = false: on
 }
 
 /* ---------- opening a project ---------- */
-let roll = null, ghost = null;                                          // a copy of the card that is leaving, so the next one can open meanwhile
+let unfolding = [], ghost = null;                             // ghost: a copy of the card that is leaving, so the next one can open meanwhile
+// The card starts as a blank panel of its frame's shape, right behind the frame; it slides out, then opens to full size and its words fade in.
+// Everything is in the card's own pixels. Played backwards, it is also how a card leaves.
+function unfold(el, { w, h, start, out, clip }) {
+  const panel = el.firstChild, page = panel.firstChild, slide = 'cubic-bezier(.3,0,.15,1)', spread = 'cubic-bezier(.3,0,.1,1)', T = 820, mid = .46;
+  const at = ([x, y, W, H], r) => ({ left: x + 'px', top: y + 'px', width: W + 'px', height: H + 'px', borderRadius: r + 'px' });
+  const still = ([x, y]) => ({ left: -x + 'px', top: -y + 'px' });    // the words stay put while the panel opens around them
+  const play = (e, frames) => e.animate(frames, { duration: T, fill: 'both' });
+  const hide = s => `inset(${s.map(n => n.toFixed(1) + 'px').join(' ')})`;
+  return [
+    play(panel, [{ ...at(start, 2), easing: slide }, { ...at(out, 2), offset: mid, easing: spread }, at([0, 0, w, h], 8)]),
+    play(page, [{ ...still(start), easing: slide }, { ...still(out), offset: mid, easing: spread }, still([0, 0])]),
+    play(page, [{ opacity: 0 }, { opacity: 0, offset: mid + .1 }, { opacity: 1, offset: .9 }, { opacity: 1 }]),
+    play(el, [{ clipPath: hide(clip) }, { clipPath: hide(clip), offset: mid }, { clipPath: hide([-9, -9, -9, -9]), offset: mid + .01 }, { clipPath: hide([-9, -9, -9, -9]) }]),   // what is still behind the frame doesn't show
+  ];
+}
 function leave() {
   ghost?.remove(); ghost = null;
   if (calm) return;
-  const now = getComputedStyle(card).clipPath, g = ghost = card.cloneNode(true);
+  const t = unfolding[0]?.currentTime ?? 820, g = ghost = card.cloneNode(true);
   g.removeAttribute('id'); g.className = 'card'; g.inert = true; g.ariaHidden = 'true'; g.own = card.own;
   card.before(g);
-  g.animate([{ clipPath: now === 'none' ? 'inset(0)' : now }, { clipPath: card.shut }], { duration: 260, easing: 'cubic-bezier(.5,0,.7,.2)', fill: 'forwards' })
-    .onfinish = () => { g.remove(); if (ghost === g) ghost = null; };
+  const all = unfold(g, card.fold);
+  for (const a of all) { a.currentTime = t; a.updatePlaybackRate(-2.3); }
+  all[0].onfinish = () => { g.remove(); if (ghost === g) ghost = null; };
 }
 function open(b, pin = false) {
   if (on === b) { pinned = pinned || pin; return; }
   if (on) leave();
+  for (const a of unfolding) a.cancel();
+  unfolding = [];
   if (on) on.classList.remove('on');
   const d = b.d, k = 1 / s;
   on = b; pinned = pin; want = null; b.classList.add('on');
   gl.uniform4f(U.open, b.d.x, b.d.y, b.d.x + b.d.w, b.d.y + b.d.h);
-  card.innerHTML = d.details.innerHTML;
+  card.style.height = '';
+  card.innerHTML = `<div class="panel"><div class="page">${d.details.innerHTML}</div></div>`;
   card.inert = false;
   card.classList.toggle('hold', !!card.querySelector('a'));   // only a card with links needs to be reachable
   const cw = card.offsetWidth * k, ch = card.offsetHeight * k, R = d.x + d.w, B = d.y + d.h;
@@ -250,9 +269,13 @@ function open(b, pin = false) {
     hang();
   }
   back(); drawn = ''; pose();                                 // and straight back to where the room really is, before anything shows
-  card.shut = `inset(${y > B ? '0 0 100% 0' : y + ch < d.y ? '100% 0 0 0' : x > d.x ? '0 100% 0 0' : '0 0 0 100%'})`;   // rolled up against its frame
-  roll?.cancel();
-  roll = calm ? null : card.animate([{ clipPath: card.shut }, { clipPath: 'inset(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.1,1)' });
+  const X = (d.x - x) * s, Y = (d.y - y) * s, W = d.w * s, H = d.h * s, w = card.offsetWidth, h = card.offsetHeight, far = -4000;   // the frame, seen from the card
+  const side = y > B ? 2 : y + ch < d.y ? 0 : x < d.x ? 3 : 1;         // the card is above, to the right of, below or to the left of its frame
+  card.style.height = h + 'px';
+  card.fold = { w, h, start: [X, Y, W, H],
+    out: [[X, h - H, W, H], [0, Y, W, H], [X, 0, W, H], [w - W, Y, W, H]][side],
+    clip: [[far, far, h - Y, far], [far, far, far, X + W], [Y + H, far, far, far], [far, w - X, far, far]][side] };
+  unfolding = calm ? [] : unfold(card, card.fold);
   card.classList.add('show'); view.classList.add('lit'); hint.classList.add('gone');
 }
 function close() {

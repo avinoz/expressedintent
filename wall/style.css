@@ -32,6 +32,10 @@ ul{list-style:none;padding:0}
 .name span{display:inline-flex;overflow:hidden;height:1.16em;padding:0 .04em;margin:0 -.04em;vertical-align:top}
 .name s{position:relative;display:block;height:1.16em;line-height:1.12;text-decoration:none;white-space:pre}
 .name s::after{content:attr(data-c);position:absolute;left:0;top:122%}
+.name b{display:inline-flex;font-weight:400;vertical-align:top}
+.name i{width:.165em;height:.165em;margin:.762em 0 0 .1em;border-radius:50%;background:oklch(68% .172 50)}   /* the homepage's orange dot, sitting on the line */
+.go i{animation:dot .5s 1.5s cubic-bezier(.2,.7,.1,1) backwards}
+@keyframes dot{from{transform:scale(0)}}
 .go s{animation:roll 1.25s calc(var(--n)*55ms) cubic-bezier(.6,0,.1,1) both}
 @keyframes roll{from{transform:translateY(106%)}to{transform:translateY(-122%)}}
 @keyframes rise{from{transform:translateY(110%)}}
@@ -44,19 +48,12 @@ ul{list-style:none;padding:0}
 .out .bits i{transition-duration:.5s;transform:translateY(-110%)}
 
 /* card: hangs on the wall's own plane */
-/* it unrolls from the side its frame is on (room.js), and its words come up through a slit like the opening name */
-.card{position:absolute;left:50%;top:50%;transform-origin:0 0;width:320px;background:var(--paper);border:2px solid var(--line);border-radius:4px;overflow:hidden}
+/* a panel the shape of the frame slides out from behind it, then opens up into the card: see unfold() in room.js */
+.card{position:absolute;left:50%;top:50%;transform-origin:0 0;width:320px}
+.panel{position:relative;background:var(--paper);border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.page{position:relative;width:316px}
 #card{visibility:hidden}
 #card.show{visibility:visible}
-.show .shot{animation:settle .8s cubic-bezier(.2,.7,.1,1) backwards}
-.show .words>*{animation:slit .55s cubic-bezier(.2,.7,.1,1) backwards}
-.show .words>:nth-child(1){animation-delay:.12s}
-.show .words>:nth-child(2){animation-delay:.17s}
-.show .words>:nth-child(3){animation-delay:.21s}
-.show .words>:nth-child(4){animation-delay:.25s}
-.show .words>:nth-child(5){animation-delay:.29s}
-@keyframes slit{from{transform:translateY(120%);clip-path:inset(-10% -5% 104%)}to{transform:none;clip-path:inset(-10% -5% -16%)}}
-@keyframes settle{from{transform:scale(1.14)}}
 #card.hold{pointer-events:auto}
 .shot{display:block;width:100%;height:160px;object-fit:cover;object-position:top;border-bottom:2px solid var(--line)}
 .words{padding:18px 20px 20px}
@@ -84,7 +81,8 @@ ul{list-style:none;padding:0}
 @media (max-width:699px){
   .bits{grid-template-columns:1fr auto}
   .bits span:nth-child(2){display:none}
-  .name span{display:flex;width:max-content;margin-inline:auto}
+  .name>span,.name>b{display:flex;width:max-content;margin-inline:auto}
+  .name b{transform:translateX(.13em)}
   #tilt,.js #hint:not([hidden]){bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
   .btn{min-height:44px}
   .shot{height:120px}
@@ -93,7 +91,7 @@ ul{list-style:none;padding:0}
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01s!important}
   .go s{animation:none;transform:translateY(-122%)}
-  .bits i,.show .shot,.show .words>*{animation:none}
+  .bits i,.name i{animation:none}
 }
 
 /* without scripting */
