@@ -11,7 +11,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
 // Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
 const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
-const VX = 1380, VY = 990;                                          // what the middle of the screen looks at before you move
+const VX = 1448, VY = 990;                                          // what the middle of the screen looks at before you move
 const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 2 };   // the camera the pictures were rendered with
 // name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
 const LAYERS = [
@@ -26,6 +26,7 @@ const LAYERS = [
   ["lantern", 1700, 0, 192, 166, 2, 333889],
   ["red", 1388, 868, 74, 26, 2, 366120],
 ];
+const LOOK = { yaw: 4, pitch: 2, x: 4, y: 2.5 };                     // how the room is seen: nearly straight on, and how far it turns as you look around
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
 const turn = (yaw, pitch) => {
@@ -212,7 +213,7 @@ function size() {
 }
 // Looking around turns the camera a little and slides the picture, the way a shift lens does
 function pose(draw = true) {                                 // draw = false: only lay out the card and frames, to measure them
-  const e = eye(), yaw = SHOT.yaw + cur.x * 6, pitch = SHOT.pitch + cur.y * 2.5, x = (CX - e.x) * s, y = (CY - e.y) * s;
+  const e = eye(), yaw = LOOK.yaw + cur.x * LOOK.x, pitch = LOOK.pitch + cur.y * LOOK.y, x = (CX - e.x) * s, y = (CY - e.y) * s;
   const key = [yaw, pitch, x, y, dim, glow, about.time].map(n => n.toFixed(3)).join();
   if (key === drawn) return;
   drawn = key;
@@ -288,7 +289,7 @@ function open(b, pin = false) {
   focus.x = focus.y = 0;
   if (vw < 700) {                                             // phones: card under the frame, and walk over to both
     x = d.x + d.w / 2 - cw / 2; y = (B + 30 + ch + d.y) / 2 - CY > roam.y ? d.y - 30 - ch : B + 30;   // or over it, when it hangs low
-    const px = touch ? mx : cur.x, py = touch ? my : cur.y, r = turn(SHOT.yaw + px * 6, SHOT.pitch + py * 2.5);
+    const px = touch ? mx : cur.x, py = touch ? my : cur.y, r = turn(LOOK.yaw + px * LOOK.x, LOOK.pitch + py * LOOK.y);
     const u = d.x + d.w / 2 - CX, v = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 - CY, n = DIST / (DIST - r[6] * u - r[7] * v);   // where that middle lands once the room has turned
     focus.x = CX + (r[0] * u + r[1] * v) * n - VX - px * half;
     focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - py * TALL;
