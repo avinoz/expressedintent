@@ -105,10 +105,10 @@ let got = 0;                                                         // files th
 const name = document.querySelector('.name');
 for (const w of name.children) w.innerHTML = [...w.textContent].map(c => `<s data-c="${c}">${c}</s>`).join('');
 [...name.querySelectorAll('s')].forEach((l, i) => l.style.setProperty('--n', i));
-function fit() {                                                     // the name takes two thirds of the width: one line, or two on a phone
+function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone
   name.style.fontSize = '100px';
   const w = [...name.children].map(e => e.offsetWidth), wide = innerWidth < 700 ? Math.max(...w) : w[0] + w[1] + 22;
-  name.style.fontSize = 100 * (innerWidth - 40) * 2 / 3 / wide + 'px';
+  name.style.fontSize = 100 * (innerWidth - 2 * Math.max(32, innerWidth * .07)) / wide + 'px';
   name.style.marginTop = -name.offsetHeight / 2 + 'px';
   name.style.setProperty('--up', -(innerHeight + name.offsetHeight) / 2 + 'px');
 }
