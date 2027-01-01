@@ -423,8 +423,8 @@ tube([lc+V((0,0,Rl*.9)),lc+V((0,0,2.5))],.004,IRON)
 # ---- light
 def area(loc,tgt,sx,sy,e,col,cam=False):
   l=bpy.data.lights.new('a','AREA');l.shape='RECTANGLE';l.size=sx;l.size_y=sy;l.energy=e;l.color=col;o=bpy.data.objects.new('a',l);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(V(tgt)-V(loc)).to_track_quat('-Z','Y').to_euler();o.visible_camera=cam;o.visible_glossy=True;return o
-area(P(CO-150,700,1900),P(800,1100,1000),3.6,3.0,210,(1,.95,.88))
-area(P(CO-20,500,2100),P(0,500,2100),4.6,3.6,26,(1,.95,.86))
+win=[area(P(CO-150,700,1900),P(800,1100,1000),3.6,3.0,210,(1,.95,.88)),
+  area(P(CO-20,500,2100),P(0,500,2100),4.6,3.6,26,(1,.95,.86))]
 area(P(-1500,-900,3800),P(900,1300,300),3.5,3.0,34,(.93,.96,1))
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(1,.97,.93,1);w.node_tree.nodes['Background'].inputs[1].default_value=.33
 l=bpy.data.lights.new('sun','SUN');l.energy=6.5;l.angle=.018;l.color=(1,.84,.6);so=bpy.data.objects.new('sun',l);sc.collection.objects.link(so)
@@ -440,10 +440,15 @@ for i_ in range(3):
     q=[i_*4+j,i_*4+j+4,i_*4+j+5,i_*4+j+1];o=obj('gobo',[vs[k] for k in q],[(0,1,2,3)],m.m if i_==j==1 else bk,False,[uv[k] for k in q])
     o.visible_camera=o.visible_diffuse=o.visible_glossy=o.visible_transmission=False
     # only the sun should see it
+# the window lights stand so close to the sheer curtain that they cut across its folds in hard spikes, so they skip it: it glows softly from behind instead
+crt=[q for q in sc.objects if q.name.split('.')[0]=='curtain'];nc=bpy.data.collections.new('notcurtain');[nc.objects.link(q) for q in sc.objects if q.type in('MESH','CURVE','CURVES') and q not in crt]
+for q in win: q.light_linking.receiver_collection=nc
+glow=area(P(CO+900,300,1500),P(CO-95,500,1500),1.8,1.44,62,(1,.92,.80));glow.name='glow';gc=bpy.data.collections.new('glow');[gc.objects.link(q) for q in crt];glow.light_linking.receiver_collection=gc
 # keep the gobo's shadow for the sun only
 col=bpy.data.collections.new('block');[col.objects.link(o) for o in sc.objects if o.name.startswith('gobo')]
 for o in sc.objects:
-  if o.type=='LIGHT' and o.name!='sun':
+  if o.type=='LIGHT' and o.name not in('sun','glow'):
     ex=bpy.data.collections.new('ex');[ex.objects.link(q) for q in sc.objects if q.type in('MESH','CURVE') and not q.name.startswith('gobo')];o.light_linking.blocker_collection=ex
+glow.light_linking.blocker_collection=gc
 bpy.data.images and [im.pack() for im in bpy.data.images if im.filepath]
 bpy.ops.wm.save_as_mainfile(filepath=D+'room.blend',compress=False);print('built',round(time.time()-T0),flush=True)
