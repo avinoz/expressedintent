@@ -6,9 +6,9 @@ const box = $('about'), flight = $('flight'), sheet = box.querySelector('.sheet'
 const W = 600, H = 790;                                              // a page, in its own pixels
 // the magazine on the stack, in room units (stack() in source/room.py): the middle of its spine edge, on top, and how it is turned
 const STACK = (() => {
-  const c = Math.cos(.16), s = Math.sin(.16), half = 181.4 / 2;
-  return { x: 1210 - c * half, y: 2200 - 13 - .406 / .00125 - .5 - 38 - 13.3, z: 1300 + s * half,
-    size: 2 * half / W, thick: 13 / (2 * half / W), turn: [c, s, 0, 0, 0, -1, -s, c, 0] };            // columns: across the page, down the page, up
+  const c = Math.cos(.3), s = Math.sin(.3), half = 181.4 / 2, thick = 4;
+  return { x: 1210 + s * half, y: 2200 - 13 - .406 / .00125 - .5 - 38 - thick - .3, z: 1300 + c * half,
+    size: 2 * half / W, thick: thick / (2 * half / W), turn: [-s, c, 0, 0, 0, -1, -c, -s, 0] };            // columns: across the page, down the page, up
 })();
 const rx = a => [1, 0, 0, 0, Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a)];
 const mul = (a, b) => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => a[i * 3] * b[j] + a[i * 3 + 1] * b[j + 3] + a[i * 3 + 2] * b[j + 6]));
@@ -25,20 +25,20 @@ const CUTS = [0, 7, 15, 25, 37, 52, 70, 92, 120, 160, 210, 270, 335, 400, 465, 5
 const MID = CUTS.slice(1).map((c, i) => (c + CUTS[i]) / 2 / W), WIDE = CUTS.slice(1).map((c, i) => c - CUTS[i]);
 const REST = MID.map(s => 66 * Math.exp(-s / .07) - 7 * Math.sin(Math.PI * Math.min(1, s * 1.05)) - 3 * s);      // an open page: up out of the fold, then over
 const el = (cls, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; return e; };
-// front and back are what is printed on it; plain sheets, only there for thickness, get half the strips
-function paper(name, front, back, plain) {
-  const e = el('paper ' + name), step = plain ? 2 : 1, strips = [];
-  for (let i = 0; i < N; i += step) {
-    const a = CUTS[i], b = CUTS[i + step], w = b - a, s = el('strip');
+// front and back are what is printed on it
+function paper(name, front, back) {
+  const e = el('paper ' + name), strips = [];
+  for (let i = 0; i < N; i++) {
+    const a = CUTS[i], b = CUTS[i + 1], w = b - a, s = el('strip');
     s.style.width = w + 'px';
     if (front) s.innerHTML += `<div class="face"><div class="print" style="left:${2 - a}px">${front}</div></div>`;
     if (back) s.innerHTML += `<div class="face rear"><div class="print" style="left:${b - W + 2}px">${back}</div></div>`;
     e.append(s); strips.push(s);
   }
-  return { e, strips, step };
+  return { e, strips };
 }
 // lay a sheet along its angles, d above the middle of the book, its edge pushed out by fan
-function lay({ strips, step }, angles, d, fan) {
+function lay({ strips }, angles, d, fan) {
   const at = [];
   let x = fan * Math.cos(angles[N >> 1] * DEG), z = 0;
   for (let i = 0; i <= N; i++) {
@@ -47,8 +47,8 @@ function lay({ strips, step }, angles, d, fan) {
     if (i < N) { x += WIDE[i] * Math.cos(a); z += WIDE[i] * Math.sin(a); }
   }
   strips.forEach((s, n) => {
-    const p = at[n * step], q = at[(n + 1) * step], a = step === 1 ? p[2] : Math.atan2(q[1] - p[1], q[0] - p[0]);
-    s.style.transform = `translate3d(${p[0].toFixed(2)}px,0,${p[1].toFixed(2)}px) rotateY(${(-a / DEG).toFixed(2)}deg)`;
+    const [x, z, a] = at[n];
+    s.style.transform = `translate3d(${x.toFixed(2)}px,0,${z.toFixed(2)}px) rotateY(${(-a / DEG).toFixed(2)}deg)`;
   });
 }
 const page = (c, more = '') => { const p = sheet.querySelector(c).cloneNode(true); p.innerHTML += more; for (const a of p.querySelectorAll('a,button')) a.tabIndex = -1; return p.outerHTML; };
@@ -57,7 +57,7 @@ const blank = '<div class="blank"></div>', red = '<div class="blank red"></div>'
 const book = el('book', '<div class="ground"></div><div class="block"><i class="back"></i><i class="foot"></i><i class="head"></i><i class="fore"></i><i class="spine"></i></div>');
 const cover = paper('cover', `<div class="title"><span>About<br>us</span>${mark}</div>`, red), first = paper('first', '', page('.one'));
 const leafs = paper('leaf', page('.two', '<button type="button" class="go">Turn the page</button>'), page('.three', '<button type="button" class="go">Back a page</button>'));
-const last = paper('last', page('.four')), under = [1, 2, 3].map(() => paper('fill', blank, '', true)), over = [1, 2, 3].map(() => paper('fill', '', blank)), rearCover = paper('fill', red, '', true);
+const last = paper('last', page('.four')), under = [1, 2, 3].map(() => paper('fill', blank, '')), over = [1, 2, 3].map(() => paper('fill', '', blank)), rearCover = paper('fill', red, '');
 const inside = [first, leafs, last, ...under, ...over, rearCover];                 // everything that only shows once the cover lifts
 book.append(...[cover, ...inside].map(p => p.e));
 const q = c => book.querySelector(c), block = q('.block'), ground = q('.ground'), turn = $('turn');
@@ -118,13 +118,13 @@ function pose(c) {
   const bend = open * (1 - flat), swing = (t, i) => ease(clamp(t * 1.25 - .25 * (1 - MID[i]))), lift = clamp((time - .85) / 1.25);
   const right = REST.map(a => a * bend), left = REST.map(a => 180 - a * (1 - flat));
   const wing = right.map((a, i) => mix(a, left[i], swing(lift, i))), turning = right.map((a, i) => Math.min(mix(a, left[i], swing(leaf, i)), wing[i]));
-  const thick = mix(1, .26, spin), ajar = lift > 0;
+  const thick = mix(1, .42, spin), ajar = lift > 0;
   if (ajar !== wasAjar) { wasAjar = ajar; book.classList.toggle('ajar', ajar); }
-  lay(cover, wing, mix(.5, 11, spin), 5 * open);
+  lay(cover, wing, mix(.5, 5.5, spin), 5 * open);
   if (ajar) {
-    lay(first, wing, 2, 0); over.forEach((p, i) => lay(p, wing, 4 + i * 2, (i + 1) * 1.5 * open));
-    lay(leafs, turning, 0, 0); lay(last, right, -2, 0);
-    under.forEach((p, i) => lay(p, right, -4 - i * 2, (i + 1) * 1.5 * open)); lay(rearCover, right, -11, 5 * open);
+    lay(first, wing, 1, 0); over.forEach((p, i) => lay(p, wing, 2 + i, (i + 1) * 1.5 * open));
+    lay(leafs, turning, 0, 0); lay(last, right, -1, 0);
+    under.forEach((p, i) => lay(p, right, -2 - i, (i + 1) * 1.5 * open)); lay(rearCover, right, -5.5, 5 * open);
     const loose = bend * (1 - ease(leaf));                               // the page you read lies a touch askew, so the next one shows behind it
     leafs.e.style.transform = `translateZ(${loose * 7}px) rotateZ(${loose}deg)`;
   }

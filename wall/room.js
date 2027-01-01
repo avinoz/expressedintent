@@ -23,7 +23,7 @@ const LAYERS = [
   ["big", 1208, 872, 256, 108, 2, 301079],
   ["books", 1376, 876, 88, 36, 2, 329092],
   ["lantern", 1608, 0, 190, 162, 2, 332385],
-  ["red", 1392, 872, 70, 28, 2, 363518],
+  ["red", 1388, 876, 74, 26, 2, 363518],
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
@@ -135,8 +135,8 @@ async function intro(loading) {
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp?v=3`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin?v=3').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp?v=4`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch('room/depth.bin?v=4').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
@@ -175,6 +175,9 @@ const frames = [...document.querySelectorAll('#list .frame')].map(b => {
 });
 
 // the books on the table: a pane standing along the black one’s spine
+// Focus moves by itself when the magazine opens and closes. Only someone finding their way by keyboard needs to see where it went, and Escape alone is not that.
+addEventListener('pointerdown', () => document.documentElement.classList.add('pointer'), true);
+addEventListener('keydown', e => { if (!['Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) document.documentElement.classList.remove('pointer'); }, true);
 const stack = document.createElement('button');
 stack.type = 'button'; stack.className = 'f stack'; stack.ariaLabel = 'About us: open the book'; stack.ariaHasPopup = 'dialog';
 stack.innerHTML = '<span aria-hidden="true">Open “About us”</span>';
