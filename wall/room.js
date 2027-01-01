@@ -203,37 +203,29 @@ function pose(draw = true) {                                 // draw = false: on
 }
 
 /* ---------- opening a project ---------- */
-let huds = 0, unfolding = [], ghost = null;                             // ghost: a copy of the card that is leaving, so the next one can open meanwhile
-// The card starts as a translucent control panel of its frame's shape, right behind the frame; it slides out, then opens to full size, turning solid as its words fade in.
+let unfolding = [], ghost = null;                             // ghost: a copy of the card that is leaving, so the next one can open meanwhile
+// The card starts as a see-through blue rectangle of its frame's shape, right behind the frame; it slides out while one line draws its border, then opens to full size, turning solid as its words fade in.
 // Everything is in the card's own pixels. Played backwards, it is also how a card leaves.
 const UNFOLD = 1100;                                          // ms, from behind the frame to a card you can read
-function hud(w, h) {
-  const n = v => +v.toFixed(1), m = Math.min(w, h), c = Math.min(11, m * .1), a = n(w * .36), cx = n(w / 2), cy = n(h * .46), R = m * .2, b = h - c - 14, L = n(w * .12), B = n(w * .76);
-  const edge = `M2 ${n(c + 14)}L${n(c)} 14H${a}l9 -9H${n(w - c)}L${n(w - 2)} ${n(c + 3)}V${n(h - c)}L${n(w - c)} ${n(h - 2)}H${n(c)}L2 ${n(h - c)}Z`;
-  const ring = (r, d) => `<circle class="ring" cx="${cx}" cy="${cy}" r="${n(r)}" pathLength="100" stroke-dasharray="${d}"/>`;
-  const hex = (x, y, r) => 'M' + [0, 1, 2, 3, 4, 5].map(i => `${n(x + r * Math.cos(i * Math.PI / 3))} ${n(y + r * Math.sin(i * Math.PI / 3))}`).join('L') + 'Z';
-  let grid = ''; for (let x = -12; x < w; x += 12) grid += `M${x} -12V${n(h)}`; for (let y = -12; y < h; y += 12) grid += `M-12 ${y}H${n(w)}`;
-  const id = 'hud' + ++huds;                                  // a leaving card and an arriving one can both be there
-  return `<svg class="holo" viewBox="0 0 ${n(w)} ${n(h)}" preserveAspectRatio="none" aria-hidden="true"><clipPath id="${id}"><path d="${edge}"/></clipPath><path class="body" d="${edge}"/>`
-    + `<g clip-path="url(#${id})"><path class="grid" d="${grid}"/></g><path class="aura" pathLength="100" d="${edge}"/><path class="line" pathLength="100" d="${edge}"/><path class="run" pathLength="100" d="${edge}"/><path class="run" pathLength="100" d="${edge}"/>`
-    + ring(R, '20 5') + ring(R * .62, '34 16') + `<path d="M${n(cx - R * 1.5)} ${cy}H${n(cx - R * .8)}M${n(cx + R * .8)} ${cy}H${n(cx + R * 1.5)}M${cx} ${n(cy - R * 1.5)}V${n(cy - R * .8)}M${cx} ${n(cy + R * .8)}V${n(cy + R * 1.5)}"/><circle class="core" cx="${cx}" cy="${cy}" r="${n(R * .16)}"/>`
-    + `<rect x="${L}" y="${n(b)}" width="${B}" height="5" rx="2.5"/><rect class="fill" style="--x:${L}px" x="${L}" y="${n(b)}" width="${B}" height="5" rx="2.5"/>`
-    + [0, 1, 2, 3, 4].map(i => `<rect class="lamp" style="--i:${i}" x="${n(L + i * 6)}" y="${n(b - 9)}" width="4" height="4"/>`).join('') + `<path class="hex" d="${hex(w - c - 14, 5.5, 4.5)}"/></svg>`;
-}
 function unfold(el, { w, h, start, out, clip }) {
-  const panel = el.firstChild, page = panel.firstChild, slide = 'cubic-bezier(.3,0,.15,1)', spread = 'cubic-bezier(.3,0,.1,1)', T = UNFOLD, mid = .52;
+  const panel = el.firstChild, [page, trace] = panel.children, slide = 'cubic-bezier(.3,0,.15,1)', spread = 'cubic-bezier(.3,0,.1,1)', T = UNFOLD, mid = .52;
   const at = ([x, y, W, H], r) => ({ left: x + 'px', top: y + 'px', width: W + 'px', height: H + 'px', borderRadius: r + 'px' });
   const still = ([x, y]) => ({ left: -x + 'px', top: -y + 'px' });    // the words stay put while the panel opens around them
   const play = (e, frames) => e.animate(frames, { duration: T, fill: 'both' });
-  const glass = { backgroundColor: 'rgba(255,253,247,0)', borderColor: 'rgba(79,155,255,0)' }, solid = { backgroundColor: '#fffdf7', borderColor: '#3a2f28' };   // --paper and --line
+  const glass = { backgroundColor: 'rgba(70,140,255,.26)', borderColor: 'rgba(140,196,255,0)' }, solid = { backgroundColor: '#fffdf7', borderColor: '#3a2f28' };   // --paper and --line
+  // The line: two halves that leave the frame's side together and meet on the far side just before the panel opens. From there it is a plain outline, which can grow.
+  const W = start[2] - 4, H = start[3] - 4, L = W + H - 6, line = e => `inset 0 0 0 ${e}px #8cc4ff`, ends = (n, back) => back ? [n - 1.5, 1.5] : [1.5, n - 1.5];   // less the panel's own edge
+  const flat = Math.abs(out[1] - start[1]) < 1, [near, far] = flat ? ends(W, out[0] < start[0]) : ends(H, out[1] < start[1]);
+  [1.5, (flat ? H : W) - 1.5].forEach((q, i) => trace.children[i].setAttribute('d', flat ? `M${near} ${H / 2}V${q}H${far}V${H / 2}` : `M${W / 2} ${near}H${q}V${far}H${W / 2}`));
   const hide = s => `inset(${s.map(n => n.toFixed(1) + 'px').join(' ')})`;
   return [
     play(panel, [{ ...at(start, 2), easing: slide }, { ...at(out, 2), offset: mid, easing: spread }, at([0, 0, w, h], 8)]),
     // Each fade shares its animation with something the browser must lay out. Fades alone are handed to the graphics chip, and on a slow machine
     // they would run ahead: words with no paper behind them.
     play(page, [{ ...still(start), opacity: 0, easing: slide }, { ...still(out), offset: mid, easing: spread }, { opacity: 0, offset: mid + .14 }, { opacity: 1, offset: .92 }, { ...still([0, 0]), opacity: 1 }]),
-    play(panel, [{ ...glass }, { ...glass, offset: mid + .14 }, { ...solid, offset: .86 }, { ...solid }]),
-    play(panel.lastChild, [{ opacity: 1, top: '-2px' }, { opacity: 1, offset: mid + .06 }, { opacity: 0, offset: .88 }, { opacity: 0, top: '-2.01px' }]),
+    play(panel, [{ ...glass }, { ...glass, offset: mid + .08 }, { ...solid, offset: .86 }, { ...solid }]),
+    play(trace, [{ opacity: 1, top: 0, boxShadow: line(0) }, { boxShadow: line(0), offset: mid }, { boxShadow: line(3), offset: mid + .001 }, { opacity: 1, offset: mid + .16 }, { opacity: 0, offset: .88 }, { opacity: 0, top: '.01px', boxShadow: line(3) }]),
+    ...[...trace.children].map(p => play(p, [{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L, opacity: 1 }, { strokeDashoffset: L, offset: .05, easing: 'cubic-bezier(.4,0,.2,1)' }, { strokeDashoffset: 0, offset: mid - .03 }, { opacity: 1, offset: mid }, { opacity: 0, offset: mid + .001 }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0, opacity: 0 }])),
     play(el, [{ clipPath: hide(clip) }, { clipPath: hide(clip), offset: mid }, { clipPath: hide([-9, -9, -9, -9]), offset: mid + .01 }, { clipPath: hide([-9, -9, -9, -9]) }]),   // what is still behind the frame doesn't show
   ];
 }
@@ -257,7 +249,7 @@ function open(b, pin = false) {
   on = b; pinned = pin; want = null; b.classList.add('on');
   gl.uniform4f(U.open, b.d.x, b.d.y, b.d.x + b.d.w, b.d.y + b.d.h);
   card.style.height = '';
-  card.innerHTML = `<div class="panel"><div class="page">${d.details.innerHTML}</div>${hud(d.w * s, d.h * s)}</div>`;
+  card.innerHTML = `<div class="panel"><div class="page">${d.details.innerHTML}</div><svg class="trace" aria-hidden="true"><path/><path/></svg></div>`;
   card.inert = false;
   card.classList.toggle('hold', !!card.querySelector('a'));   // only a card with links needs to be reachable
   const cw = card.offsetWidth * k, ch = card.offsetHeight * k, R = d.x + d.w, B = d.y + d.h;
