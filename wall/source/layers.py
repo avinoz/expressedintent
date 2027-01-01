@@ -38,11 +38,12 @@ r.image_settings.color_mode='RGBA'
 MW=co.matrix_world.copy() if False else None
 bpy.context.view_layer.update();M=co.matrix_world.copy();R=M.to_3x3();C=M.translation;Ri=R.transposed()
 def px(w): q=Ri@(w-C);return W/2+q.x/-q.z*F,H/2-q.y/-q.z*F
-meta={}
+meta={};G['near']=G['shell']
 for g,obs in G.items():
   if ONLY and g not in ONLY: continue
   t=time.time();ms=[o for o in obs if o.type!='CURVES' and not(o.name.startswith('glass'))]
   if g=='shell': x0,y0,x1,y1=0,0,W,H
+  elif g=='near': x0,y0,x1,y1=560,176,2160,1120          # the part the page opens on, rendered closer up
   else:
     q=[px(o.matrix_world@V(k)) for o in ms for k in o.bound_box];x0=max(0,min(a for a,b in q)-14);x1=min(W,max(a for a,b in q)+14);y0=max(0,min(b for a,b in q)-14);y1=min(H,max(b for a,b in q)+14)
   st=8 if g=='shell' else 4
@@ -58,7 +59,8 @@ for g,obs in G.items():
       if h[0]: dep[j,i]=-(Ri@(h[0]-C)).z/U
   np.save(O+g+'.npy',dep)
   for k,os_ in G.items():
-    for o in os_: o.visible_camera=(k==g)
+    for o in os_: o.visible_camera=False
+  for o in obs: o.visible_camera=True
   r.use_border=r.use_crop_to_border=True;r.border_min_x,r.border_max_x=x0/W,x1/W;r.border_min_y,r.border_max_y=1-y1/H,1-y0/H
   r.image_settings.file_format='OPEN_EXR';r.filepath=O+g+'.exr';td=time.time()-t;bpy.ops.render.render(write_still=True)
   im=bpy.data.images.load(O+g+'.exr');r.image_settings.file_format='PNG'

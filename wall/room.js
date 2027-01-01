@@ -5,21 +5,23 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------- the room ---------- */
-// The room is a 3D render saved as eight pictures: the empty room, then each piece of furniture. depth.bin says how far
+// The room is a 3D render saved as nine pictures: the empty room, a sharper close-up of its middle, then each piece of furniture. depth.bin says how far
 // away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
 // Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
 const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
+const VX = 1337, VY = 1110;                                         // what the middle of the screen looks at before you move
 const SHOT = { w: 2600, h: 1440, f: 1500, yaw: 14, pitch: 10 };   // the camera the pictures were rendered with
 // name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
 const LAYERS = [
   ["shell", 0, 0, 325, 180, 8, 0],
-  ["sofa", 1452, 752, 194, 114, 4, 59006],
-  ["cushions", 1644, 736, 43, 42, 4, 81431],
-  ["chair", 924, 744, 101, 90, 4, 83323],
-  ["small", 1144, 984, 101, 62, 4, 92605],
-  ["big", 1288, 904, 131, 65, 4, 99031],
-  ["books", 1472, 908, 38, 27, 4, 107743],
-  ["lantern", 1624, 0, 103, 78, 4, 108835]
+  ["near", 560, 176, 400, 236, 4, 59006],
+  ["sofa", 1452, 752, 194, 114, 4, 154043],
+  ["cushions", 1644, 736, 43, 42, 4, 176468],
+  ["chair", 924, 744, 101, 90, 4, 178360],
+  ["small", 1144, 984, 101, 62, 4, 187642],
+  ["big", 1288, 904, 131, 65, 4, 194068],
+  ["books", 1472, 908, 38, 27, 4, 202780],
+  ["lantern", 1624, 0, 103, 78, 4, 203872]
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
@@ -48,6 +50,7 @@ precision highp float;
 in vec2 uv, ray; uniform sampler2D tex; uniform mat3 home; uniform vec4 open; uniform float dim, wall; uniform vec2 px; out vec4 col;
 void main(){
   vec4 c = texture(tex, uv);
+  if (wall > 1.5) { vec2 k = min(uv, 1. - uv) * 40.; c *= clamp(min(k.x, k.y), 0., 1.); }   // the close-up fades into the room around it
   if (c.a < .01) discard;
   float lit = 0.;
   if (wall > .5 && dim > 0.) {                                       // the open frame keeps its light: find this spot on the picture wall
@@ -91,7 +94,7 @@ function part([name, x, y, nx, ny, st, from], img, depth) {
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
-  return { vao, tex, n: t.length, box: [x, y, nx * st, ny * st], wall: name === 'shell' ? 1 : 0 };
+  return { vao, tex, n: t.length, box: [x, y, nx * st, ny * st], wall: { shell: 1, near: 2 }[name] || 0 };
 }
 async function load() {
   const get = async ([n]) => { const i = new Image(); i.src = `room/${n}.webp`; await i.decode(); return i; };
@@ -108,6 +111,7 @@ function paint(t, x, y) {
   gl.uniform4f(U.lens, 2 / vw, -2 / vh, x, y); gl.uniform1f(U.flen, s * DIST);
   gl.uniform2f(U.px, canvas.width, canvas.height); gl.uniform1f(U.dim, dim);
   for (const p of parts) {
+    if (p.wall > 1) gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniform4fv(U.box, p.box); gl.uniform1f(U.wall, p.wall);
     gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.bindVertexArray(p.vao);
     gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0);
@@ -131,11 +135,11 @@ let mx = 0, my = 0;                                   // where the pointer (or a
 let on = null, touch = false, pinned = false, drag = null, swallow = false, px = -1, py = -1;
 let want = null, wantAt = 0, last = 0;
 const cur = { x: 0, y: 0 }, from = { x: 0, y: 0, mx: 0, my: 0 }, focus = { x: 0, y: 0 }, shift = { x: 0, y: 0 };
-const spread = () => 370 + Math.max(0, (2700 * s - vw) / 2 / s);   // how far to walk sideways, more on narrow screens
-const eye = () => ({ x: CX + clamp(cur.x * half + shift.x, -roam.x, roam.x), y: CY + clamp(cur.y * 170 + shift.y, -roam.y, roam.y) });
+const spread = () => 370 + Math.max(0, (3100 * s - vw) / 2 / s);   // how far to walk sideways, more on narrow screens
+const eye = () => ({ x: clamp(VX + cur.x * half + shift.x, CX - roam.x, CX + roam.x), y: clamp(VY + cur.y * 150 + shift.y, CY - roam.y, CY + roam.y) });
 
 function size() {
-  vw = innerWidth; vh = innerHeight; s = Math.max(vh / 1010, vw / 2100) * SHOT.f / DIST; half = spread();
+  vw = innerWidth; vh = innerHeight; s = Math.max(vh / 800, vw / 1900) * SHOT.f / DIST; half = spread();
   const edge = (n, v) => Math.max(0, (n / 2 - 125) * DIST / SHOT.f - v / 2 / s);      // how far the view can slide before the render runs out
   roam = { x: edge(SHOT.w, vw), y: edge(SHOT.h, vh) };
   const k = Math.min(devicePixelRatio || 1, 2);
@@ -172,8 +176,8 @@ function open(b, pin = false) {
   focus.x = focus.y = 0;
   if (vw < 700) {                                             // phones: card under the frame, and walk over to both
     x = d.x + d.w / 2 - cw / 2; y = (B + 30 + ch + d.y) / 2 - CY > roam.y ? d.y - 30 - ch : B + 30;   // or over it, when it hangs low
-    focus.x = d.x + d.w / 2 + 40 - CX - (touch ? mx : cur.x) * half;
-    focus.y = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 + 36 * k - CY - (touch ? my : cur.y) * 170;
+    focus.x = d.x + d.w / 2 + 40 - VX - (touch ? mx : cur.x) * half;
+    focus.y = (Math.min(d.y, y) + Math.max(B, y + ch)) / 2 + 36 * k - VY - (touch ? my : cur.y) * 150;
   } else {
     const e = eye(), right = e.x + vw / 2 * k * .92, v = vh / 2 * k * .86;
     x = R + 34 + cw < right ? R + 34 : d.x - 34 - cw;
@@ -272,7 +276,7 @@ for (const b of frames) b.addEventListener('focus', () => {
   if (quiet || !b.matches(':focus-visible')) return;
   px = -1;
   if (on !== b) close();
-  mx = clamp((b.d.x + b.d.w / 2 - CX) / 1250, -1, 1); my = 0;
+  mx = clamp((b.d.x + b.d.w / 2 - VX) / 1250, -1, 1); my = 0;
   cur.x = mx; cur.y = my;
   open(b, true);
 });
