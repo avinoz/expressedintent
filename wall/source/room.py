@@ -238,7 +238,8 @@ def stack(x,yb,z,ry,k=1):
     for (ww,hh,dd,mm,cz) in ((w,5,d,mat,2.5),(w-8,h-10,d-8,PAGE,h/2),(w,5,d,mat,h-2.5)):
       q=box(0,0,ww,hh,0,dd,mm,1.5);q.matrix_world=R@M.Translation(V((dx,0,z0+cz))*U)
     q=plane('sp',V((-w/2,-d/2-.6,0))*U,V((w/2,-d/2-.6,0))*U,V((-w/2,-d/2-.6,h))*U,sp);q.matrix_world=R@M.Translation(V((dx,0,z0))*U)
-  bk(350*k,42,240*k,0,0,plain('bk1','#23211f',.6),SP[0]);bk(310*k,40,225*k,6,42,plain('bk2','#efe6d4',.6),plain('bk2s','#efe6d4',.6));bk(270*k,36,205*k,-10,82,plain('bk3','#d96f27',.55),SP[1])
+  a_,c_=1.35,1.18                                          # black book 35% larger, red one 18% larger, straight on top of it
+  bk(350*k*a_,42*a_,240*k*a_,0,0,plain('bk1','#23211f',.6),SP[0]);bk(270*k*c_,36*c_,205*k*c_,-12,42*a_,plain('bk3','#b3261e',.55),SP[1])
 # ---- channel-tufted modular sofa along the window: arm at the picture wall, open end towards the viewer
 SX,SZ,SL,SDp=2836,70,2020,872;CHD=1144;ar=SZ+SL
 def quilt(x0,x1,y0,y1,z0,z1,rad,sx,sz=(),A=15,groove=17,nm='soft',bulge=6):
@@ -321,7 +322,7 @@ for e_ in(0,116):
       p=o.data.vertices[e_*41+i].co+V((random.uniform(-.004,.004),0,.003));k=V((random.uniform(-.014,.014),random.uniform(-.012,.004) if e_ else random.uniform(-.004,.02),0))
       tube([p,p+k*.4+V((0,0,-.045)),p+k+V((0,0,-.12 if e_ else -.01))],.0024,BLUE,1)
 # ---- womb chair
-A=M.Translation(P(440,FL-15,720))@M.Rotation(math.radians(-62),4,'Z')
+A=M.Translation(P(126,FL-15,642))@M.Rotation(math.radians(-62),4,'Z')
 # the rim, from the middle of the back round to the middle of the front lip, and three rings inside it
 H=[[(-.465,0,.888),(-.43,0,.72),(-.35,0,.50),(-.22,0,.30)],
 [(-.462,.20,.882),(-.425,.15,.72),(-.345,.12,.50),(-.22,.07,.295)],
@@ -385,9 +386,9 @@ def pinna(TC,TR,TH,rot):
     R_=M.Translation(TC)@M.Rotation(math.radians(rot+90*k),4,'Z');c_=[(f_*.283-.022+.022*math.cos(t),.030-.022*math.sin(t)) for t in [math.pi/2*(1-i/6) for i in range(7)]]
     slab([(.017,.008)]+c_+[(f_*.178,ht-.03),(f_*.30,ht-.016),(f_*.305,ht),(.017,ht)],.034,R_)
   for z in(.075,ht-.03): slab([(-.03,z-.02),(.03,z-.02),(.03,z+.02),(-.03,z+.02)],.03,M.Translation(TC)@M.Rotation(math.radians(rot),4,'Z'),'tie')
-pinna(P(1352,FL-13,1440),.597,.406,30)        # 47in, 16in high
-pinna(P(770,FL-13,1660),.4445,.337,52)       # 35in, 13 1/4in high, its edge tucked under the larger one
-stack(1420,FL-13-.406/U-.5,1400,.28,.75)
+pinna(P(1142,FL-13,1340),.597,.406,30)        # 47in, 16in high
+pinna(P(560,FL-13,1560),.4445,.337,52)       # 35in, 13 1/4in high, its edge tucked under the larger one
+stack(1210,FL-13-.406/U-.5,1300,.28,.75)
 print('model',round(time.time()-T0),flush=True)
 # ---- fibres
 FR=fibre('fr','#b0440f','#d8601f','#ee8644');FT=fibre('ft','#7f9fc2','#a3bddb','#c9dbee');FG=fibre('fg','#b3a489','#cdc0a6','#e3d9c4')
@@ -396,6 +397,23 @@ fuzz(THROW,QF*130000,.014,.00013,FT,lay=1.3,pts=5)
 ins=lambda p,d:(p[:,2]>.003)&mk(1,p[:,0],p[:,1])
 fuzz(RUGO,QF*210000,.0125,.00105,fibre('rh','#581e19','#762c26','#903f36'),lay=.45,pts=4,up=True,keep=lambda p,d:ins(p,d)&mk(0,p[:,0],p[:,1]))
 fuzz(RUGO,QF*210000,.0065,.00105,fibre('rl','#8c4438','#a55a4c','#b97162'),lay=.5,pts=4,up=True,seed=2,keep=lambda p,d:ins(p,d)&~mk(0,p[:,0],p[:,1]))
+# ---- Nelson Cigar Lotus floor lamp, large: 61 1/2in high, 15in across, brushed nickel base
+NI=N('nickel').set(Base_Color=(.62,.61,.59,1),Metallic=1,Roughness=.3).m
+LSH=thin('lshade','#f8f6ef',.03,.38)
+LP=P(-618,FL-1,612);LH=1.562;SH=.833;RB=28
+def cigar(u,v):
+  t=v;q=(t-.54)/(.54 if t<.54 else .46);r_=.190-(.190-(.074 if t<.54 else .080))*abs(q)**2.05
+  a_=u*2*math.pi;f_=(u*RB)%1;r_*=1-.022*math.sin(math.pi*f_)**.8        # the skin pulls in a little between the wires
+  return LP+V((r_*math.cos(a_),r_*math.sin(a_),LH-t*SH))
+o=grid(RB*10,90,cigar,'lshade',LSH,False)
+bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=1e-5);bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bm.to_mesh(o.data);bm.free();o.data.shade_smooth()
+for k in range(RB):
+  c_=[cigar(k/RB,j/30)+V((math.cos(k/RB*2*math.pi),math.sin(k/RB*2*math.pi),0))*.0002 for j in range(31)];tube(c_,.0006,plain('lrib','#e6e2d6',.7),1,'lcap')
+def disc(z0,z1,r_,nm,mat):
+  bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=True,segments=96,radius1=r_,radius2=r_,depth=z1-z0);me=bpy.data.meshes.new(nm);bm.to_mesh(me);bm.free();me.materials.append(mat);o=bpy.data.objects.new(nm,me);sc.collection.objects.link(o);o.location=LP+V((0,0,(z0+z1)/2));m_=o.modifiers.new('b','BEVEL');m_.width=min(.003,(z1-z0)*.3);m_.segments=3;me.shade_smooth();m_.limit_method='ANGLE';return o
+disc(LH-.004,LH,.076,'lcap',NI);disc(LH-SH-.004,LH-SH+.002,.082,'lcap',NI);disc(0,.016,.1207,'lbase',NI)
+disc(.016,LH-SH,.0065,'lpole',NI)
+for q in [q for q in sc.objects if q.name.split('.')[0] in('pillow','frill')]: bpy.data.objects.remove(q)      # no cushions on the sofa
 # ---- paper lantern
 lc=P(2510,-380,700);Rl=375*U
 o=ball(lc,Rl,PAPER,(1,1,.95),192,'lantern')

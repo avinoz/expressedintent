@@ -19,11 +19,11 @@ for o in sc.objects:
   else:
     c=centre(o);x,z,h=c.x/U,-c.y/U,c.z
     if n in('seatA','seatB','back','armq','plinth','throw'): g='sofa'
-    elif n in('pillow','frill'): g='cushions'
+    elif n in('lshade','lcap','lpole','lbase'): g='lamp'
     elif n=='lantern' or (n=='tube' and h>2.2): g='lantern'
     elif n in('wshell','wseat','wback','ball'): g='chair'
     elif n=='tube': g='sofa' if x>1650 else 'chair'
-    elif n in('top','fin','tie'): g='big' if x>1060 else 'small'
+    elif n in('top','fin','tie'): g='big' if x>850 else 'small'
     elif n in('box','sp') and z>500: g='books'
     else: g='shell'
   G.setdefault(g,[]).append(o)

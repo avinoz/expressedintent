@@ -16,12 +16,12 @@ const LAYERS = [
   ["shell", 0, 0, 325, 180, 8, 0],
   ["near", 560, 176, 400, 236, 4, 59006],
   ["sofa", 1452, 764, 398, 180, 2, 154043],
-  ["cushions", 1648, 736, 86, 82, 2, 226262],
-  ["chair", 924, 732, 202, 162, 2, 233483],
-  ["small", 1144, 924, 206, 106, 2, 266572],
-  ["big", 1288, 876, 268, 108, 2, 288721],
-  ["books", 1476, 852, 78, 48, 2, 318042],
-  ["lantern", 1608, 0, 190, 162, 2, 321913]
+  ["lamp", 660, 552, 82, 250, 2, 226262],
+  ["chair", 812, 732, 202, 162, 2, 247095],
+  ["small", 1052, 920, 198, 104, 2, 280184],
+  ["big", 1208, 872, 256, 108, 2, 301079],
+  ["books", 1384, 852, 78, 46, 2, 329092],
+  ["lantern", 1608, 0, 190, 162, 2, 332805]
 ];
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 // rotateX(-pitch) rotateY(yaw), row by row: the same turn CSS gives the frames
@@ -138,7 +138,7 @@ let vw, vh, s, half, roam, drawn = '', dim = 0;           // s: screen pixels pe
 let mx = 0, my = 0;                                   // where the pointer (or a drag, or the keys) asks to look, -1 to 1
 let on = null, touch = false, pinned = false, drag = null, swallow = false, px = -1, py = -1;
 let want = null, wantAt = 0, last = 0;
-const cur = { x: 0, y: 0 }, from = { x: 0, y: 0, mx: 0, my: 0 }, focus = { x: 0, y: 0 }, shift = { x: 0, y: 0 };
+const cur = { x: 0, y: 0 }, focus = { x: 0, y: 0 }, shift = { x: 0, y: 0 };
 const spread = () => 370 + Math.max(0, (3100 * s - vw) / 2 / s);   // how far to walk sideways, more on narrow screens
 const eye = () => ({ x: clamp(VX + cur.x * half + shift.x, CX - roam.x, CX + roam.x), y: clamp(VY + cur.y * 150 + shift.y, CY - roam.y, CY + roam.y) });
 
@@ -171,7 +171,6 @@ function open(b, pin = false) {
   const d = b.d, k = 1 / s;
   on = b; pinned = pin; want = null; b.classList.add('on');
   gl.uniform4f(U.open, b.d.x, b.d.y, b.d.x + b.d.w, b.d.y + b.d.h);
-  Object.assign(from, { x: cur.x, y: cur.y, mx, my });
   card.innerHTML = d.details.innerHTML;
   card.inert = false;
   card.classList.toggle('hold', !!card.querySelector('a'));   // only a card with links needs to be reachable
@@ -186,7 +185,8 @@ function open(b, pin = false) {
     focus.y = CY + (r[3] * u + r[4] * v) * n + 36 * k - VY - py * 150;
   } else {
     const e = eye(), right = e.x + vw / 2 * k * .92, v = vh / 2 * k * .86;
-    x = R + 34 + cw < right ? R + 34 : d.x - 34 - cw;
+    const before = d.x - 34 - cw, after = R + 34;              // frames left of Map the Reel open to the left, where the card fits
+    x = (d.x + d.w / 2 < 1000 ? before > e.x - vw / 2 * k * .96 : after + cw >= right) ? before : after;
     y = clamp((d.y + B - ch) / 2, e.y - v, Math.max(e.y - v, e.y + v - ch));
   }
   const hang = () => { card.own = ` ${at(x, y, 12)} scale(${k})`; drawn = ''; pose(); };
@@ -223,13 +223,11 @@ function look(now) {
   else if (now >= wantAt) { over ? open(over) : close(); want = null; }
 }
 
-// with a project open the room keeps following the mouse, about three times more slowly
+// the room follows the mouse at the same pace whether or not a project is open
 function tick(now) {
-  const dt = Math.min(50, now - last), slow = on && !touch && !pinned;
-  const k = 1 - Math.exp(-dt / (calm ? 1 : slow ? 700 : 240));
+  const dt = Math.min(50, now - last), k = 1 - Math.exp(-dt / (calm ? 1 : 240));
   last = now;
-  const gx = slow ? clamp(from.x + mx - from.mx, -1, 1) : mx, gy = slow ? clamp(from.y + my - from.my, -1, 1) : my;
-  cur.x += (gx - cur.x) * k; cur.y += (gy - cur.y) * k;
+  cur.x += (mx - cur.x) * k; cur.y += (my - cur.y) * k;
   shift.x += (focus.x - shift.x) * k; shift.y += (focus.y - shift.y) * k;
   const to = on ? 1 : 0;
   dim = Math.abs(to - dim) < .004 ? to : dim + (to - dim) * (1 - Math.exp(-dt / (calm ? 1 : 110)));

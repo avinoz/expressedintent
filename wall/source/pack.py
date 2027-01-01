@@ -3,7 +3,7 @@ import sys,json,os,numpy as np
 from PIL import Image,ImageFilter
 I,O=sys.argv[1]+'/',sys.argv[2]+'/';os.makedirs(O,exist_ok=True)
 YAW,PITCH,DIST=14,2,5118.75                             # the camera in layers.py
-ORD=['shell','near','sofa','cushions','chair','small','big','books','lantern'];tab=[];blob=b''
+ORD=['shell','near','sofa','lamp','chair','small','big','books','lantern'];tab=[];blob=b''
 from scipy.ndimage import gaussian_filter as gf
 gb=lambda a,r:np.stack([gf(a[...,k].astype('f'),r,truncate=3) for k in range(a.shape[2])],-1)
 for n in ORD:
