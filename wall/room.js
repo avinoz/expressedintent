@@ -214,9 +214,9 @@ function unfold(el, { w, h, start, out, clip }) {
   const play = (e, frames) => e.animate(frames, { duration: T, fill: 'both' });
   const glass = { backgroundColor: 'rgba(70,140,255,.26)', borderColor: 'rgba(140,196,255,0)' }, solid = { backgroundColor: '#fffdf7', borderColor: '#3a2f28' };   // --paper and --line
   // The line: two halves that leave the frame's side together and meet on the far side just before the panel opens. From there it is a plain outline, which can grow.
-  const W = start[2] - 4, H = start[3] - 4, L = W + H - 6, line = e => `inset 0 0 0 ${e}px #8cc4ff`, ends = (n, back) => back ? [n - 1.5, 1.5] : [1.5, n - 1.5];   // less the panel's own edge
+  const W = start[2] - 4, H = start[3] - 4, L = W + H - 3, line = e => `inset 0 0 0 ${e}px #8cc4ff`, ends = (n, back) => back ? [n - .75, .75] : [.75, n - .75];   // less the panel's own edge
   const flat = Math.abs(out[1] - start[1]) < 1, [near, far] = flat ? ends(W, out[0] < start[0]) : ends(H, out[1] < start[1]);
-  [1.5, (flat ? H : W) - 1.5].forEach((q, i) => trace.children[i].setAttribute('d', flat ? `M${near} ${H / 2}V${q}H${far}V${H / 2}` : `M${W / 2} ${near}H${q}V${far}H${W / 2}`));
+  [.75, (flat ? H : W) - .75].forEach((q, i) => trace.children[i].setAttribute('d', flat ? `M${near} ${H / 2}V${q}H${far}V${H / 2}` : `M${W / 2} ${near}H${q}V${far}H${W / 2}`));
   const hide = s => `inset(${s.map(n => n.toFixed(1) + 'px').join(' ')})`;
   return [
     play(panel, [{ ...at(start, 2), easing: slide }, { ...at(out, 2), offset: mid, easing: spread }, at([0, 0, w, h], 8)]),
@@ -224,7 +224,7 @@ function unfold(el, { w, h, start, out, clip }) {
     // they would run ahead: words with no paper behind them.
     play(page, [{ ...still(start), opacity: 0, easing: slide }, { ...still(out), offset: mid, easing: spread }, { opacity: 0, offset: mid + .14 }, { opacity: 1, offset: .92 }, { ...still([0, 0]), opacity: 1 }]),
     play(panel, [{ ...glass }, { ...glass, offset: mid + .08 }, { ...solid, offset: .86 }, { ...solid }]),
-    play(trace, [{ opacity: 1, top: 0, boxShadow: line(0) }, { boxShadow: line(0), offset: mid }, { boxShadow: line(3), offset: mid + .001 }, { opacity: 1, offset: mid + .16 }, { opacity: 0, offset: .88 }, { opacity: 0, top: '.01px', boxShadow: line(3) }]),
+    play(trace, [{ opacity: 1, top: 0, boxShadow: line(0) }, { boxShadow: line(0), offset: mid }, { boxShadow: line(1.5), offset: mid + .001 }, { opacity: 1, offset: mid + .16 }, { opacity: 0, offset: .88 }, { opacity: 0, top: '.01px', boxShadow: line(1.5) }]),
     ...[...trace.children].map(p => play(p, [{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L, opacity: 1 }, { strokeDashoffset: L, offset: .05, easing: 'cubic-bezier(.4,0,.2,1)' }, { strokeDashoffset: 0, offset: mid - .03 }, { opacity: 1, offset: mid }, { opacity: 0, offset: mid + .001 }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0, opacity: 0 }])),
     play(el, [{ clipPath: hide(clip) }, { clipPath: hide(clip), offset: mid }, { clipPath: hide([-9, -9, -9, -9]), offset: mid + .01 }, { clipPath: hide([-9, -9, -9, -9]) }]),   // what is still behind the frame doesn't show
   ];
