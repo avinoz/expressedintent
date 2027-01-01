@@ -109,7 +109,9 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 @media (max-width:699px){
   .bits{grid-template-columns:1fr auto}
   .bits span:nth-child(2){display:none}
-  .name>span,.name>b{display:flex;width:max-content;margin-inline:auto}
+  .name>span,.name>b{display:flex;width:max-content;margin-left:19px}
+  .name b span{clip-path:inset(.185em 0 0)}           /* or its letters would roll up into the line above */
+  .name b{margin:-.222em 0 0 calc(19px + .014em)}      /* the I starts where the p ends */
   #tilt,.js #hint:not([hidden]){bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
   .btn{min-height:44px}
   .shot{height:120px}
