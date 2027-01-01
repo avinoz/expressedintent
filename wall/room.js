@@ -106,16 +106,20 @@ let got = 0;                                                         // files th
 const name = document.querySelector('.name');
 for (const w of name.querySelectorAll('span')) w.innerHTML = [...w.textContent].map(c => `<s data-c="${c}">${c}</s>`).join('');
 [...name.querySelectorAll('s')].forEach((l, i) => l.style.setProperty('--n', i));
-function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone
-  name.style.fontSize = '100px';
-  const w = [...name.children].map(e => e.offsetWidth), wide = innerWidth < 700 ? Math.max(...w) : w[0] + w[1] + 22;
+function fit() {                                                     // the name fills the width, less a margin each side: one line, or two on a phone, both as wide
+  const last = name.lastElementChild, phone = innerWidth < 700;
+  name.style.fontSize = '100px'; last.style.fontSize = '';
+  const w = [...name.children].map(e => e.offsetWidth), wide = phone ? w[0] : w[0] + w[1] + 22;
+  if (phone) last.style.fontSize = .967 * w[0] / w[1] + 'em';            // .967: the space either side of the letters grows with them
   name.style.fontSize = 100 * (innerWidth - 2 * Math.max(32, innerWidth * .07)) / wide + 'px';
   name.style.marginTop = -name.offsetHeight / 2 + 'px';
   name.style.setProperty('--up', -(innerHeight + name.offsetHeight) / 2 + 'px');
 }
 async function intro(loading) {
   view.inert = true;                                                 // nothing to reach by keyboard until the room is in
-  await Promise.race([document.fonts.load('100px "Hedvig Letters Serif"', 'Expressed Intent'), pause(1200)]).catch(() => {});
+  const font = document.fonts.load('100px "Hedvig Letters Serif"', 'Expressed Intent');
+  await Promise.race([font, pause(1200)]).catch(() => {});
+  font.then(fit, () => {});                                          // on a slow line it lands after the name has started: measure again
   fit(); addEventListener('resize', fit);
   name.classList.add('go');
   const count = document.querySelector('.bits b'), t0 = performance.now(), least = calm ? 300 : 2150;   // long enough for the last letter to land
