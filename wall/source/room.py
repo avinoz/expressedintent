@@ -241,7 +241,7 @@ def stack(x,yb,z):                                         # a square book with 
   w,h=370,38;R=bk(w,h,w,.3,0,plain('bk1','#23211f',.6),4.5,'book')
   q=plane('book',V((-w/2,-w/2-.6,0))*U,V((w/2,-w/2-.6,0))*U,V((-w/2,-w/2-.6,h))*U,SP[0]);q.matrix_world=R
   # the magazines, bottom one first: cover, colour of the fold, thickness, then how far along and back from the middle. All their spines run along the book's
-  for k,(tx,c,t,a,b) in enumerate((('m-qadium','#e9b949',5,10,-10),('m-nugget','#77b8f8',4,-12,-5),('m-doorpost','#f3dccb',6,7,-7),('m-househuntkit','#ece5d6',4,-6,-2),('cover','#b3261e',4,0,0))):
+  for k,(tx,c,t,a,b) in enumerate((('m-qadium','#e9b949',5,10,-10),('m-nugget','#1b2560',4,-12,-5),('m-doorpost','#1f2e52',6,7,-7),('m-househuntkit','#492040',4,-6,-2),('cover','#b3261e',4,0,0))):
     w,d=181.4,238.9;n='mag' if tx=='cover' else 'book'
     R=bk(w,t,d,.3+math.pi/2,h,plain('c-'+tx,c,.5),.6,n,M.Rotation(.3,4,'Z')@V((a*U,b*U,0)))
     q=plane(n,V((-w/2,-d/2,h+t+.3))*U,V((w/2,-d/2,h+t+.3))*U,V((-w/2,d/2,h+t+.3))*U,SP[1] if tx=='cover' else image(tx,T+tx+'.png',.42));q.matrix_world=R
