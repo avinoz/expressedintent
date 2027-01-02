@@ -248,12 +248,17 @@ html:not(.js) .sheet{max-width:700px;margin:40px auto 110px}
 .nb p+h3,.nb p+p{margin-top:36px}
 .nb .btn{margin-top:36px;min-height:46px;padding:0 18px;border-color:#232f52;background:#232f52;color:#fbf9f2;font:500 15px/1 var(--sans)}
 .nb .btn.over,.sheet .nb .btn:hover{background:#2747a0;border-color:#2747a0}
-.front p{margin-top:138px;font-weight:700;font-size:150px;line-height:144px;letter-spacing:-.02em}
-.nb svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#4a5068;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.settled .note-book .leaf .face{cursor:auto}
+.front h2{margin:0;font-size:102px;line-height:108px;letter-spacing:-.02em;white-space:nowrap}
+.nb svg{position:absolute;left:50px;top:232px;width:500px;height:510px;fill:none;stroke:#4a5068;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.qa h2{margin:0}
+.nb .go{position:absolute;right:40px;bottom:18px;padding:8px 0;border:0;background:none;font:500 15px/1.3 var(--sans);color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.one-screen .go{right:auto;left:58px}
+.nb .go.over{color:#2747a0}
 #notes .sheet{background:#fbf9f2}
 .sheet .nb{padding:84px max(24px,calc(50% - 290px)) 0;font-size:28px;background-position:0 89px}
 .sheet .nb h2{font-size:52px}
+.sheet .front h2{font-size:clamp(64px,19.5vw,110px);line-height:72px}
+.sheet .front svg{position:static;display:block;height:auto;max-width:420px;width:100%;margin-top:22px}
 .sheet .nb+.nb{padding-top:60px;padding-bottom:max(60px,env(safe-area-inset-bottom));background-position:0 65px}
 html:not(.js) #notes .sheet{margin-top:0}
 

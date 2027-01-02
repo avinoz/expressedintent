@@ -145,8 +145,8 @@ async function intro(loading) {
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=13`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=13').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=14`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=14').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
@@ -223,31 +223,47 @@ function size() {
   for (const e of [$('pics'), $('top')]) e.style.perspective = s * DIST + 'px';
   if (on) { const b = on, p = pinned; close(); open(b, p); for (const a of $('top').getAnimations({ subtree: true })) a.finish(); }   // the same card, moved: no need to play it again
 }
-// Two fingers pull the room a little closer or push it a little away. It gives less the further you go, never passes NEAR or FAR, and springs back on letting go.
-const NEAR = 1.22, FAR = .94, fingers = new Map();
-const lens = { z: 1, x: 0, y: 0, vz: 0, vx: 0, vy: 0, fx: 0, fy: 0 };   // how close, how far slid, how fast each is changing, and the spot between the fingers
-let pinch = null;
-const give = (v, most) => most * (1 - Math.exp(-v / most));
+// Two fingers pull the room closer or push it away. Between OUT and IN it goes with them and stays where it is left; past that it gives less and less,
+// never passes NEAR or FAR, and eases back once let go. The camera stands 21 feet from the wall; FAR is 11 feet further back.
+const IN = 1.15, NEAR = 1.28, OUT = .75, FAR = 21 / 32, fingers = new Map();
+const lens = { z: 1, v: 0, x: 0, y: 0 };                          // how close, how fast that is changing, and how far the fingers have slid the picture
+let pinch = null, kept = 1;                                        // kept: the zoom it was left at
+const give = (v, most) => most > 0 ? most * (1 - Math.exp(-v / most)) : 0;
 function spread2() { const [a, b] = [...fingers.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 - vw / 2, y: (a.y + b.y) / 2 - vh / 2 }; }
+// how far the picture reaches from its middle, on screen and a little short of its edge; and the smallest it may be drawn and still fill the screen
+const reach = () => { const k = s * DIST / SHOT.f; return { x: (SHOT.w / 2 - 155) * k, up: (SHOT.cy - 155) * k, down: (SHOT.h - SHOT.cy - 155) * k }; };
+const least = () => { const r = reach(); return Math.min(1, Math.max(vw / 2 / r.x, vh / (r.up + r.down))); };
+const free = () => on || reading() ? [1, 1] : [Math.max(OUT, least()), IN];      // with a card or the magazine open the zoom only stretches, so there is always normal-sized text to read
+function grab() { const n = spread2(); pinch = { d: n.d, z: lens.z, x: (n.x - lens.x) / lens.z, y: (n.y - lens.y) / lens.z }; }      // x, y: the spot of the picture between the fingers, which stays there
+function letGo() {
+  const [lo, hi] = free();
+  pinch = null;
+  if (on) return;
+  kept = clamp(lens.z, lo, hi);
+  mx = clamp(mx - lens.x / lens.z / (half * s), -1, 1); my = lookY(my - lens.y / lens.z / (TALL * s));      // the camera takes over what the fingers slid, as fast as lens.x and y run out
+}
 function stretch(dt) {
-  const to = { z: 1, x: 0, y: 0 };
+  const [lo, hi] = free();
   if (pinch) {
-    const n = spread2(), r = n.d / pinch.d, pull = (v, m) => Math.sign(v) * give(Math.abs(v) * .5, m);
-    to.z = r > 1 ? 1 + give((r - 1) * .5, NEAR - 1) : 1 - give((1 - r) * .3, 1 - FAR);
-    to.x = pull(n.x - pinch.x, 24); to.y = pull(n.y - pinch.y, 24);
+    const n = spread2(), z = pinch.z * n.d / pinch.d, far = Math.max(FAR, least());
+    const to = z > hi ? hi + give(z - hi, NEAR - hi) : z < lo ? lo - give(lo - z, lo - far) : z;
+    lens.z += (to - lens.z) * (1 - Math.exp(-dt / 30)); lens.v = 0;
+    lens.x = n.x - pinch.x * lens.z; lens.y = n.y - pinch.y * lens.z;
+    return;
   }
-  for (const k of ['z', 'x', 'y']) {
-    const v = 'v' + k, far = lens[k] - to[k], small = k === 'z' ? .0004 : .05;
-    if (pinch || calm) { lens[k] -= far * (1 - Math.exp(-dt / 35)); lens[v] = 0; }
-    else { lens[v] += (-190 * far - 17 * lens[v]) * dt / 1000; lens[k] += lens[v] * dt / 1000; }
-    if (!pinch && Math.abs(lens[k] - to[k]) < small && Math.abs(lens[v]) < small * 20) { lens[k] = to[k]; lens[v] = 0; }
-  }
+  const to = clamp(kept, lo, hi), off = lens.z - to, run = Math.exp(-dt / (calm ? 1 : 240));
+  if (calm) lens.z = to;
+  else { lens.v += (-190 * off - 20 * lens.v) * dt / 1000; lens.z += lens.v * dt / 1000; }
+  if (Math.abs(lens.z - to) < .0004 && Math.abs(lens.v) < .008) { lens.z = to; lens.v = 0; }
+  lens.x = Math.abs(lens.x) < .05 ? 0 : lens.x * run; lens.y = Math.abs(lens.y) < .05 ? 0 : lens.y * run;
 }
 
 // Looking around turns the camera a little and slides the picture, the way a shift lens does
 function pose(draw = true) {                                 // draw = false: only lay out the card and frames, to measure them
   const e = eye(), yaw = SHOT.yaw + cur.x * SWING.x, pitch = SHOT.pitch + cur.y * SWING.y, x = (CX - e.x) * s, y = (CY - e.y) * s;
-  const near = draw ? lens.z : 1, slid = (v, f, by) => draw ? (v - f) * near + f + by : v, X = slid(x, lens.fx, lens.x), Y = slid(y, lens.fy, lens.y);
+  const near = draw ? lens.z : 1, r = reach();
+  let X = x, Y = y;
+  if (draw) { X = clamp(x * near + lens.x, vw / 2 - r.x * near, r.x * near - vw / 2); Y = clamp(y * near + lens.y, vh / 2 - r.down * near, r.up * near - vh / 2); }      // never past the edge of the picture
   const key = [yaw, pitch, X, Y, near, dim, glow, about.time, notes.time].map(n => n.toFixed(3)).join();
   if (key === drawn) return;
   drawn = key;
@@ -256,8 +272,8 @@ function pose(draw = true) {                                 // draw = false: on
   for (const [f, own] of faces) f.style.transform = t + own;
   for (const c of [card, ghost]) if (c?.own) c.style.transform = t + c.own;
   if (!draw) return;
-  const t3 = turn(yaw, pitch), c = (notes.up ? notes : about).pose({ turn: t3, x, y, s, vw, vh, CX, CY, DIST }), z = c.zoom;
-  paint(t3, z === 1 ? X : (x - c.x) * z + c.x, z === 1 ? Y : (y - c.y) * z + c.y, z * (z === 1 ? near : 1));          // closing in on the books
+  const t3 = turn(yaw, pitch), c = (notes.up ? notes : about).pose({ turn: t3, x: X, y: Y, s: s * near, vw, vh, CX, CY, DIST }), z = c.zoom;
+  paint(t3, (X - c.x) * z + c.x, (Y - c.y) * z + c.y, z * near);          // closing in on the books
 }
 
 /* ---------- opening a project ---------- */
@@ -409,7 +425,7 @@ const about = stack.book = makeAbout(calm, landed(stack)), notes = note.book = m
 const reading = () => about.open || notes.open;
 function read(book) {
   if (about.up || notes.up) return;                            // one is still on its way back
-  close(); drag = pinch = null; fingers.clear(); Object.assign(lens, { z: 1, x: 0, y: 0, vz: 0, vx: 0, vy: 0 }); mx = cur.x; my = cur.y;                // hold the room still from here
+  close(); drag = pinch = null; fingers.clear(); mx = cur.x; my = cur.y;                // hold the room still from here
   gl.uniform4f(U.open, 1e5, 1e5, 1e5, 1e5);                   // no frame stays lit
   view.inert = true; document.querySelector('.plates').inert = true;
   book.start();
@@ -445,8 +461,7 @@ view.addEventListener('pointerdown', e => {
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (fingers.size > 1) {
       if (fingers.size === 2) {
-        pinch = spread2(); drag = null; mx = cur.x; my = cur.y; hint.classList.add('gone');
-        if (lens.z === 1) { lens.fx = pinch.x; lens.fy = pinch.y; }
+        grab(); drag = null; mx = cur.x; my = cur.y; hint.classList.add('gone');
       }
       swallow = true; return;
     }
@@ -454,7 +469,7 @@ view.addEventListener('pointerdown', e => {
   if (!drags(e) || e.target.closest('#card')) return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, mx, my, moved: false, lx: e.clientX, ly: e.clientY, t: e.timeStamp, vx: 0, vy: 0 };
 });
-const lift = e => { if (fingers.delete(e.pointerId) && fingers.size < 2) pinch = null; };
+const lift = e => { if (fingers.delete(e.pointerId) && fingers.size < 2 && pinch) letGo(); };
 addEventListener('pointerup', e => {
   const two = !!pinch || swallow && !drag; lift(e);
   if (drag?.moved && !calm && e.timeStamp - drag.t < 80) {     // let go mid-swipe and the room carries on a little
@@ -470,7 +485,7 @@ document.documentElement.addEventListener('pointerleave', () => {
 });
 view.addEventListener('dragstart', e => e.preventDefault());
 view.addEventListener('click', e => {
-  if (swallow) { swallow = false; e.preventDefault(); return; }
+  if (swallow && e.detail) { swallow = false; e.preventDefault(); return; }      // detail is 0 for a click made with the keyboard
   if (e.target.closest('#card')) return;
   const b = e.target.closest('.f');
   if (!b) { close(); return; }

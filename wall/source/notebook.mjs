@@ -7,7 +7,7 @@ const srv=http.createServer((q,a)=>{let f=path.join(root,decodeURI(q.url.split('
 const b=await p.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-angle=metal','--enable-gpu']});
 const g=await b.newPage();g.on('pageerror',e=>console.log('ERR',e.message));await g.setViewport({width:1300,height:800,deviceScaleFactor:2});
 await g.goto(`http://127.0.0.1:${srv.address().port}/?plain`);
-await g.evaluate(async()=>{document.body.innerHTML=`<div id="two" style="position:absolute;left:0;top:0;display:flex">${[document.getElementById('doodle').innerHTML,'<p>How <br>we work</p>'].map((h,i)=>`<div class="nb ${i?'front':''}" style="width:600px;height:790px;overflow:hidden">${h}</div>`).join('')}</div>`;await document.fonts.load('700 50px Caveat');await document.fonts.ready});
+await g.evaluate(async()=>{document.body.innerHTML=`<div id="two" style="position:absolute;left:0;top:0;display:flex">${['front','pay'].map(c=>[c,document.querySelector('.nb.'+c).innerHTML]).map(([c,h])=>`<div class="nb ${c}" style="width:600px;height:790px;overflow:hidden">${h}</div>`).join('')}</div>`;await document.fonts.load('700 50px Caveat');await document.fonts.ready});
 const shot=await (await g.$('#two')).screenshot({encoding:'base64'});
 const SOFA=164801,old=384543;                          // where the sofa's depths start, and where the room's own depths end
 const raw=fs.readFileSync('wall/room/depth.bin').subarray(0,old*2),d=[...new Uint16Array(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length)).subarray(SOFA,SOFA+375*173)];
