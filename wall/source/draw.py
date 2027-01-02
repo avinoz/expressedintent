@@ -1,10 +1,10 @@
-'''Draws every picture in ../room from the posters in ./posters.
+'''Draws every picture in ../room from the posters in ./tex (drawn by ./posters/*.html).
 Run: python3 draw.py && node render.js (needs Playwright and Pillow).'''
 import random,math,json,os,pathlib,re
 random.seed(8)
 HERE=pathlib.Path(__file__).resolve().parent
 os.chdir(HERE); os.makedirs('_build',exist_ok=True)
-A=(HERE/'posters').as_uri()+'/'
+A=(HERE/'tex').as_uri()+'/'
 IN='#3a2f28'
 def P(d,f='none',s=IN,w=6,e=''):
   if not isinstance(d,str): d='M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in d)
@@ -17,16 +17,11 @@ def frame(f):
   i,x,y,w,h,m,c,a=f; c,b=INK[c]; X,Y,W,H=x+b+m,y+b+m,w-2*(b+m),h-2*(b+m)
   o=f'<rect x="{x-22}" y="{y+22}" width="{w}" height="{h}" fill="#7d5f3f" opacity=".32"/>'+R(x,y,w,h,c,2,sw=5)+(R(x+b,y+b,w-2*b,h-2*b,'#fffdf7',0,sw=3) if m else '')
   o+=f'<image href="{A}{a}" x="{X}" y="{Y}" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice"/>' if a else f'<rect x="{X}" y="{Y}" width="{W}" height="{H}" fill="#b5452f"/>'
-  S='Hedvig Letters Serif'
-  o+={'kilo':T(X+18,Y+H-22,'Kilo',W*.28,'#1f3a30'),'kin':f'<rect x="{X}" y="{Y+H-54}" width="{W*.6}" height="54" fill="#f2e9d8"/>'+T(X+12,Y+H-16,'Kin &amp; Tot',W*.13,'#2b4a8c'),'qadium':T(X+W/2,Y+H-32,'Qadium',W*.2,'#1c2b4a',an='middle'),
-   'reel':T(X+36,Y+H-50,'Map the Reel',W*.15,'#efe5d0',S,wt=400),'nvidia':T(X+W/2,Y+H-30,'NVIDIA',W*.17,'#10161a',an='middle'),'fruithood':T(X+W-14,Y+H-46,'fruit',W*.16,'#1b1a1c',S,'end',400)+T(X+W-14,Y+H-16,'hood',W*.16,'#1b1a1c',S,'end',400),
-   'studio':T(X+W*.07,Y+W*.33,'We',W*.3,'#f7ecdc')+T(X+W*.07,Y+W*.6,'listen.',W*.3,'#f7ecdc')+f'<circle cx="{X+W*.78}" cy="{Y+H-W*.22}" r="{W*.14}" fill="none" stroke="#f7ecdc" stroke-width="5"/><rect x="{X+W*.71}" y="{Y+H-W*.29}" width="{W*.14}" height="{W*.14}" fill="#f7ecdc"/>'}.get(i,'')
   return o+f'<rect x="{X}" y="{Y}" width="{W}" height="{H}" fill="none" stroke="{IN}" stroke-width="3"/>'
 def leaf(x,y,l,a,f): return f'<g transform="translate({x:.0f} {y:.0f}) rotate({a:.0f})">'+P(f'M0 0Q{l*.5} {-l*.38} {l} 0Q{l*.5} {l*.38} 0 0Z',f,w=4)+'</g>'
 random.seed(5)
 INK={'wood':('#7a5236',14),'black':('#1d1b1a',9),'white':(WH,14),'none':('#b5452f',0)}   # frame colours, from the same table room.py hangs the wall with
-FILE={'nugget':'nugget.jpg','sidetable':'sidetable.jpg','step':'steptobase.jpg','studio':None,'outerlane':'../tex/p-outerlane.png'}
-F=[(f['n'],f['x'],f['y'],f['w'],f['h'],f['m'],f['k'],FILE.get(f['n'],f['n']+'.svg')) for f in json.load(open('tex/frames.json'))]
+F=[(f['n'],f['x'],f['y'],f['w'],f['h'],f['m'],f['k'],'p-'+f['n']+'.png') for f in json.load(open('tex/frames.json'))]
 S={}
 for f in F:
   i,x,y,w,h,m,c,a=f; S['f-'+i]=(w+60,h+60,frame((i,40,20,w,h,m,c,a)).replace('x="18" y="42"','x="14" y="46"'))

@@ -220,7 +220,7 @@ RUGO=grid(420,290,rg,'rug',plain('rug','#4a2016',1),False)
 GL=N('glass');fr=GL.n('Math',operation='MULTIPLY',_Value=GL.n('Fresnel',_IOR=1.38).outputs[0]);fr.inputs[1].default_value=.1;mx_=GL.n('MixShader',_Fac=fr.outputs[0]);GL.t.links.new(GL.n('BsdfTransparent').outputs[0],mx_.inputs[1]);GL.t.links.new(GL.n('BsdfGlossy',_Roughness=.03).outputs[0],mx_.inputs[2]);GL.t.links.new(mx_.outputs[0],GL.t.nodes['Material Output'].inputs[0])
 # ---- frames
 # wood: past client work, black: websites and desktop apps, white: phone apps, none: the studio's own print on a board
-WOOD=scan('wdf','walnut_veneer',1.3,'yxx',('#5c3720','#94613a','#b98a5a'),.5,(.2,.8));FRAME={'wood':(WOOD,15,34),'black':(plain('frameblack','#191817',.42),10,34),'white':(plain('mw','#f2eee4',.35),15,34)}
+WOOD=scan('wdf','walnut_veneer',1.3,'yxx',('#5c3720','#94613a','#b98a5a'),.5,(.2,.8));FRAME={'wood':(WOOD,15,34),'black':(plain('frameblack','#191817',.42),5,34),'white':(plain('mw','#f2eee4',.35),15,34)}
 for f in json.load(open(T+'frames.json')):
   x,y,w,h,mt,n=f['x'],f['y'],f['w'],f['h'],f['m'],f['n'];img=image('a-'+n,T+'p-'+n+'.png',.5,.06)
   if f['k']=='none':
@@ -241,7 +241,7 @@ def stack(x,yb,z):                                         # a square book with 
   w,h=370,38;R=bk(w,h,w,.3,0,plain('bk1','#23211f',.6),4.5,'book')
   q=plane('book',V((-w/2,-w/2-.6,0))*U,V((w/2,-w/2-.6,0))*U,V((-w/2,-w/2-.6,h))*U,SP[0]);q.matrix_world=R
   # the magazines, bottom one first: cover, colour of the fold, thickness, then how far along and back from the middle. All their spines run along the book's
-  for k,(tx,c,t,a,b) in enumerate((('m-qadium','#efe6d3',5,10,-10),('m-nugget','#1b2560',4,-12,-5),('m-doorpost','#a8d3cb',6,7,-7),('m-kin','#e9b13c',4,-6,-2),('cover','#b3261e',4,0,0))):
+  for k,(tx,c,t,a,b) in enumerate((('m-qadium','#e9b949',5,10,-10),('m-nugget','#77b8f8',4,-12,-5),('m-doorpost','#f3dccb',6,7,-7),('m-househuntkit','#ece5d6',4,-6,-2),('cover','#b3261e',4,0,0))):
     w,d=181.4,238.9;n='mag' if tx=='cover' else 'book'
     R=bk(w,t,d,.3+math.pi/2,h,plain('c-'+tx,c,.5),.6,n,M.Rotation(.3,4,'Z')@V((a*U,b*U,0)))
     q=plane(n,V((-w/2,-d/2,h+t+.3))*U,V((w/2,-d/2,h+t+.3))*U,V((-w/2,d/2,h+t+.3))*U,SP[1] if tx=='cover' else image(tx,T+tx+'.png',.42));q.matrix_world=R
@@ -421,7 +421,7 @@ disc(LH-.004,LH,.076,'lcap',NI);disc(LH-SH-.004,LH-SH+.002,.082,'lcap',NI);disc(
 disc(.016,LH-SH,.0065,'lpole',NI)
 for q in [q for q in sc.objects if q.name.split('.')[0] in('pillow','frill')]: bpy.data.objects.remove(q)      # no cushions on the sofa
 # ---- paper lantern
-lc=P(2840,-380,700);Rl=375*U
+lc=P(2840,-136,700);Rl=375*U
 o=ball(lc,Rl,PAPER,(1,1,.95),192,'lantern')
 for v in o.data.vertices:
   z=v.co.z/(Rl*.95);v.co*=1-.02*(1-abs(math.sin(z*26)))**2;v.co*=1+.006*noise.noise(v.co*9)
