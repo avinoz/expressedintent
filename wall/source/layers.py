@@ -6,7 +6,7 @@ import os;D=os.path.dirname(os.path.abspath(__file__))+'/';O=D+sys.argv[4]+'/';o
 U=.00125;FL=2200;P=lambda x,y,z:V((x*U,-z*U,(FL-y)*U))
 SC,SPP=float(sys.argv[1]),int(sys.argv[2]);ONLY=sys.argv[3].split(',') if sys.argv[3]!='-' else None
 # the page uses exactly these numbers
-CX,CY,YAW,PIT,DI,F,W,H,PY=1100,1390,4,2,5118.75,1500,2600,1704,984   # PY: the row the camera points at; the picture reaches further up than down
+CX,CY,YAW,PIT,DI,F,W,H,PY=1100,1593,4,2,5118.75,1500,2600,1704,984   # PY: the row the camera points at; the picture reaches further up than down
 bpy.ops.wm.open_mainfile(filepath=D+'room.blend');sc=bpy.context.scene;dg=bpy.context.evaluated_depsgraph_get()
 def centre(o):
   if o.type=='CURVES': return None

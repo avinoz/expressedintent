@@ -10,21 +10,21 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // The room is a 3D render saved as ten pictures: the empty room, a sharper close-up of its middle, then each piece of furniture. depth.bin says how far
 // away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
 // Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
-const CX = 1100, CY = 1390, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
-const VX = 1448, VY = 625;                                          // what the middle of the screen looks at before you move
+const CX = 1100, CY = 1593, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
+const VX = 1448, VY = 828;                                          // what the middle of the screen looks at before you move
 const SHOT = { w: 2600, h: 1704, f: 1500, cy: 984, yaw: 4, pitch: 2 };   // the camera the pictures were rendered with; cy: the row it points at, as they reach further up than down
 // name, x, y, columns, rows, cell size, where its depths start (written by source/pack.py)
 const LAYERS = [
   ["shell", 0, 0, 325, 213, 8, 0],
   ["near", 600, 288, 400, 236, 4, 69764],
-  ["sofa", 1460, 1036, 374, 190, 2, 164801],
-  ["lamp", 640, 824, 86, 234, 2, 236426],
-  ["chair", 796, 996, 188, 154, 2, 256871],
-  ["small", 924, 1184, 184, 100, 2, 286166],
-  ["big", 1144, 1144, 230, 108, 2, 304851],
-  ["books", 1268, 1140, 112, 40, 2, 330030],
-  ["lantern", 1712, 0, 200, 284, 2, 334663],
-  ["red", 1304, 1136, 74, 26, 2, 391948],
+  ["sofa", 1460, 976, 374, 172, 2, 164801],
+  ["lamp", 636, 748, 88, 236, 2, 229676],
+  ["chair", 792, 932, 190, 150, 2, 250769],
+  ["small", 924, 1108, 184, 92, 2, 279610],
+  ["big", 1144, 1072, 230, 100, 2, 296815],
+  ["books", 1268, 1064, 112, 36, 2, 320146],
+  ["lantern", 1712, 0, 200, 290, 2, 324327],
+  ["red", 1304, 1060, 74, 22, 2, 382818],
 ];
 const SWING = { x: 4, y: 2.5 };                                      // how many degrees the room turns as you look around
 const at = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
@@ -143,8 +143,8 @@ async function intro(loading) {
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=9`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=9').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=10`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=10').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');

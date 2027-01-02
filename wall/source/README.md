@@ -10,7 +10,7 @@ The page shows a 3D render as ten pictures, each laid over its own depth, so the
 6. The black book with four magazines, and the "About us" magazine on top, are separate layers (`books` and `red`), so the magazine can lift off. To redo only some layers, name them in step 4; the layers left out keep their old picture and depth, so put the new ones in by hand.
 
 Everything is in room units of 1.25 mm. The camera numbers at the top of `layers.py` must match `SHOT`, `CX`, `CY` and `DIST` in `room.js`. `PY` there (and in `pack.py`) is `SHOT.cy`: the row the camera points at. The pictures reach further up than down, so the frames can sit in the middle of the screen.
-The posters are in `tex/`, and `tex/frames.json` says where each one hangs and in which frame: wood for past client work (smaller), thin black for websites and desktop apps (biggest), white for phone apps. The same numbers go in `data-x`, `data-y`, `data-w` and `data-h` in `../../index.html`. `draw.py` and `render.js` made the small framed pictures used in the plain list (no scripting or no 3D).
+The posters are in `tex/` (each is a picture of its page in `posters/`, taken at 2x), and `tex/frames.json` says where each one hangs and in which frame: wood for past client work (smaller), thin black for websites and desktop apps (biggest), white for phone apps. The same numbers go in `data-x`, `data-y`, `data-w` and `data-h` in `../../index.html`. `draw.py` and `render.js` made the small framed pictures used in the plain list (no scripting or no 3D).
 
 The opening (the name rolling in, then the room rising) is the `#load` block in `../../index.html`, its styles in `style.css` and `intro()` in `room.js`. It waits for the real files, and never shows for less than about two seconds.
 
