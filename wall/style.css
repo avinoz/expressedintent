@@ -211,7 +211,7 @@ html:not(.js) #turn{display:none}
 .js .sheet{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;opacity:0;pointer-events:none;clip-path:inset(50%)}
 .js .sheeted .sheet{opacity:1;pointer-events:auto;clip-path:none;z-index:1;background:#f7f6f2}
 .sheeted .flight{visibility:hidden}
-.sheeted .pg:not(.one),.sheeted .nb{animation:up .6s cubic-bezier(.2,.7,.1,1) backwards}
+.sheeted .pg:not(.one),.sheeted .nb:not(.front){animation:up .6s cubic-bezier(.2,.7,.1,1) backwards}
 @keyframes up{from{transform:translateY(60vh)}}
 .sheet .one{--u:calc(100vw/600)}
 .sheet .pg:not(.one){padding:22px max(22px,calc(50% - 320px)) 44px;font-size:17px;line-height:1.5}
@@ -226,7 +226,7 @@ html:not(.js) #turn{display:none}
 .sheet .btn{margin-top:16px}
 html:not(.js) .sheet .one{--u:calc(min(100vw - 48px,700px)/600)}
 html:not(.js) .sheet{max-width:700px;margin:40px auto 110px}
-@media (prefers-reduced-motion:reduce){.sheeted .pg:not(.one),.sheeted .nb{animation:none}}
+@media (prefers-reduced-motion:reduce){.sheeted .pg:not(.one),.sheeted .nb,#notes.sheeted .sheet{animation:none}}
 
 /* ---------- the notebook on the sofa (notebook.js) ---------- */
 .note{width:342px;height:104px}
@@ -236,6 +236,8 @@ html:not(.js) .sheet{max-width:700px;margin:40px auto 110px}
 .edge{position:absolute;left:-600px;top:395px;width:1200px;height:180px;transform-origin:0 0;transform:translateZ(120px) rotateX(-90deg);background:repeating-linear-gradient(#e4ddcd 0 4px,#cbc3b1 4px 6px)}
 .body .fore{left:594px;top:-394px;width:8px;height:788px;border:0;transform-origin:0 0;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#d9d2c2 0 3px,#c3bba9 3px 5px)}
 .body .fore.l{left:-594px}
+.body.flat .fore{visibility:hidden}                     /* they stand through the page, and browsers cut it in two there */
+#notes.small .rear .blank{background:#fbf9f2}
 .pencil{position:absolute;left:0;top:-9px;width:520px;height:18px;transform-origin:0 50%;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%);
   background:linear-gradient(#fff3,#0000 40%,#0003),linear-gradient(90deg,#e28078 6%,#a8a498 0 12%,#f0ac26 0 86%,#e0ba8c 0 96%,#302e30 0)}
 .print .nb::after{background:linear-gradient(90deg,#000a 0,#0004 5%,#0001 11%,#fff3 20%,#0000 32%,#0000 60%,#00000014 88%,#0002)}
@@ -255,11 +257,15 @@ html:not(.js) .sheet{max-width:700px;margin:40px auto 110px}
 .one-screen .go{right:auto;left:58px}
 .nb .go.over{color:#2747a0}
 #notes .sheet{background:#fbf9f2}
-.sheet .nb{padding:84px max(24px,calc(50% - 290px)) 0;font-size:28px;background-position:0 89px}
-.sheet .nb h2{font-size:52px}
-.sheet .front h2{font-size:clamp(64px,19.5vw,110px);line-height:72px}
-.sheet .front svg{position:static;display:block;height:auto;max-width:420px;width:100%;margin-top:22px}
-.sheet .nb+.nb{padding-top:60px;padding-bottom:max(60px,env(safe-area-inset-bottom));background-position:0 65px}
+#notes.sheeted .sheet{animation:bare .6s step-end}      /* the room stays in view until the rest of the sheet has slid up over it */
+@keyframes bare{from{background:transparent}}
+.sheet .nb,.small .print .front{--side:max(24px,calc(var(--vw,100vw)/2 - 290px));padding:84px var(--side) 0;font-size:28px;background-position:0 89px}
+.sheet .nb h2{font-size:min(52px,13vw)}
+.sheet .nb .btn{margin-bottom:26px}                     /* with its height, three whole lines */
+.small .print .front{inset:0 auto auto 0;width:var(--vw);height:calc(790px/var(--k));transform:scale(var(--k));transform-origin:0 0}
+.sheet .front h2,.small .print .front h2{font-size:clamp(64px,19.5vw,110px);line-height:72px}
+.sheet .front svg,.small .print .front svg{position:static;display:block;height:var(--pic,396px);max-width:420px;width:100%;margin-top:24px}
+.sheet .nb+.nb{padding-top:48px;padding-bottom:max(60px,env(safe-area-inset-bottom));background-position:0 53px}
 html:not(.js) #notes .sheet{margin-top:0}
 
 /* without scripting */
