@@ -229,7 +229,7 @@ html:not(.js) .sheet{max-width:700px;margin:40px auto 110px}
 @media (prefers-reduced-motion:reduce){.sheeted .pg:not(.one),.sheeted .nb,#notes.sheeted .sheet{animation:none}}
 
 /* ---------- the notebook on the sofa (notebook.js) ---------- */
-.note{width:342px;height:104px}
+.prop.note{width:342px;height:104px}
 .board{position:absolute;left:-612px;top:-405px;width:1224px;height:810px;border-radius:16px;background:#2747a0;transform:translateZ(-12px)}
 .body,.body i{transform-style:preserve-3d}
 .body i{position:absolute;display:block}

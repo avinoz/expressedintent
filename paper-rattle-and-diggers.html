@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Rattle and Paper Diggers | Expressed Intent</title>
+<link rel="icon" href="images/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="images/favicon.png">
+<meta name="description" content="How a wish for a cute baby rattle became Paper Rattle and Paper Diggers, two toy boxes for iPhone that look cut, creased and torn from paper.">
+<meta property="og:title" content="Paper Rattle and Paper Diggers">
+<meta property="og:description" content="It began with wanting a cute rattle for a baby.">
+<meta property="og:image" content="https://expressedintent.com/images/paper/share.jpg">
+<link rel="canonical" href="https://expressedintent.com/paper-rattle-and-diggers.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+/* The studio's project page, matching doorpost.html and nugget-log.html. Every picture is drawn by the apps themselves. */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root{
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --nav-h: 72px;
+  --mask-solid: #000;
+  --color-on-ink-2: color-mix(in oklab, var(--color-paper) 74%, var(--color-ink));
+}
+
+/* ---------- frame ---------- */
+section{padding-block:var(--section-gap-l)}
+section[id]{scroll-margin-top:var(--nav-h)}
+.band{background:var(--color-paper-2)}
+.label{font-size:var(--text-sm);font-weight:500;color:var(--color-muted);font-variant-numeric:tabular-nums}
+.sh{display:grid;gap:var(--space-md);max-width:50rem;margin-bottom:var(--space-2xl)}
+.sh p{color:var(--color-ink-2);font-size:var(--text-lead);line-height:1.45;max-width:48ch}
+
+/* ---------- proof ground (hero only, matching index.html) ---------- */
+.proof{background-image:var(--grain),radial-gradient(circle at 1px 1px,var(--color-dot) 1px,transparent 1.4px);background-size:160px 160px,24px 24px}
+.proof-top{position:relative}
+.proof-top::before{content:"";position:absolute;inset:0;z-index:-1;background-image:inherit;-webkit-mask-image:linear-gradient(to bottom,var(--mask-solid) 70%,transparent);mask-image:linear-gradient(to bottom,var(--mask-solid) 70%,transparent)}
+
+/* ---------- controls ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);min-height:48px;padding:0 var(--space-lg);border:var(--rule-hair) solid var(--color-ink);border-radius:2px;background:var(--color-paper-hi);color:var(--color-ink);font-family:var(--font-body);font-weight:500;font-size:var(--text-md);white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color var(--dur-short) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
+.btn::after{content:"";position:absolute;inset:2px;border:var(--rule-hair) solid var(--color-mark);border-radius:1px;pointer-events:none;transition:border-color var(--dur-short) var(--ease-out)}
+.btn--primary{background:var(--color-accent);color:var(--color-accent-ink)}
+.btn:hover{background:var(--color-paper-2)}
+.btn--primary:hover{background:color-mix(in oklab,var(--color-accent) 88%,var(--color-ink))}
+.btn:hover::after{border-color:var(--color-ink)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px;transition:none}
+.btn--sm{min-height:34px;padding:0 var(--space-sm);font-size:var(--text-xs)}
+@media (pointer:coarse){.btn--sm{min-height:44px}}
+
+/* ---------- nav (the home page bar) ---------- */
+.hdr{position:sticky;top:0;z-index:var(--z-sticky-nav);background-color:var(--color-paper)}
+.hdr .bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg);min-height:var(--nav-h);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.wordmark{display:inline-flex;align-items:center;gap:var(--space-xs);font-family:var(--font-display);font-size:var(--text-lg);letter-spacing:-.005em;color:var(--color-ink);text-decoration:none;white-space:nowrap}
+.wordmark svg{width:24px;height:24px}
+.wordmark:focus-visible{outline:2px solid var(--color-focus);outline-offset:4px;transition:none}
+.hdr nav ul{display:flex;align-items:center;gap:var(--space-lg);list-style:none;margin:0;padding:0}
+.hdr nav a{display:inline-flex;align-items:center;font-size:var(--text-sm);font-weight:500;color:var(--color-ink-2);text-decoration:none;padding-block:var(--space-xs);transition:color var(--dur-short) var(--ease-out)}
+.hdr nav a:hover{color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-accent);text-underline-offset:.3em}
+.hdr nav a:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px;transition:none}
+.hdr .right{display:flex;align-items:center;gap:var(--space-xl)}
+.hdr .btn{min-height:40px;padding:0 var(--space-md);font-size:var(--text-sm)}
+.hdr nav .has-menu{position:relative}
+.hdr nav .has-menu > a{display:inline-flex;align-items:center;gap:var(--space-xs)}
+.hdr nav .has-menu > a::after{content:"";width:5px;height:5px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform var(--dur-short) var(--ease-out)}
+.hdr nav .menu{position:absolute;top:100%;left:calc(-1 * var(--space-md));z-index:var(--z-dropdown);display:grid;gap:0;min-width:260px;margin:0;padding:var(--space-xs);list-style:none;background:var(--color-paper);border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius-card);box-shadow:var(--shadow-sheet);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity var(--dur-short) var(--ease-out),transform var(--dur-short) var(--ease-out),visibility 0s linear var(--dur-short)}
+.hdr nav .menu::before{content:"";position:absolute;inset:calc(-1 * var(--space-sm)) 0 auto;height:var(--space-sm)}
+.hdr nav .has-menu:hover .menu,.hdr nav .has-menu:focus-within .menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.hdr nav .has-menu:hover > a::after,.hdr nav .has-menu:focus-within > a::after{transform:translateY(1px) rotate(225deg)}
+.hdr nav .menu a{display:grid;gap:var(--space-3xs);padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-card);text-decoration:none}
+.hdr nav .menu a:hover,.hdr nav .menu a:focus-visible{background:var(--color-paper-2);text-decoration:none}
+.hdr nav .menu b{font-weight:500;color:var(--color-ink)}
+.hdr nav .menu span{font-weight:400;color:var(--color-muted)}
+.hdr nav .menu a[aria-current] b{color:var(--color-accent-ink)}
+@media (prefers-reduced-motion:reduce){.hdr nav .menu{transform:none}}
+@media (max-width:60rem){.hdr nav{display:none}}
+
+/* ---------- hero ---------- */
+.hero2{padding-block:var(--space-3xl) var(--space-3xl)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);column-gap:var(--gap-columns);row-gap:var(--space-2xl);align-items:center;min-height:calc(80svh - var(--nav-h))}
+.hero2 h1{font-size:clamp(3.5rem,5.4vw + 1rem,6.25rem);line-height:.98}
+.hero2 .tag{margin-top:var(--space-lg);color:var(--color-ink-2);font-size:var(--text-lead);line-height:1.45;max-width:28ch}
+.stores{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-xl)}
+.night{padding-inline:calc(var(--gutter) * .5);padding-top:var(--space-xl)}
+.night-card{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:var(--gap-columns);row-gap:var(--space-xl);align-items:end;max-width:calc(var(--container) - var(--gutter));margin-inline:auto;padding:var(--space-3xl);border-radius:clamp(22px,2.4vw,36px);background-color:var(--color-ink);background-image:var(--grain);background-size:160px 160px;color:var(--color-paper);box-shadow:var(--shadow-sheet)}
+.night h2{font-size:clamp(2.1rem,3.4vw + .5rem,3.9rem);line-height:1.05;color:var(--color-paper);text-wrap:balance}
+.night-p{display:grid;gap:var(--space-md);font-size:var(--text-lead);line-height:1.5;color:var(--color-on-ink-2)}
+.night-p p:last-child{color:var(--color-paper)}
+.quote{font-family:var(--font-display);font-size:var(--text-section);line-height:1.08;letter-spacing:var(--tracking-display);max-width:26ch;text-wrap:balance}
+.end{padding-inline:calc(var(--gutter) * .5)}
+.end-card{max-width:calc(var(--container) - var(--gutter));margin-inline:auto;padding:var(--space-3xl) var(--space-2xl);border-radius:clamp(22px,2.4vw,36px);background-color:var(--color-ink);background-image:var(--grain);background-size:160px 160px;color:var(--color-paper);text-align:center;box-shadow:var(--shadow-sheet)}
+.end .quote{margin:0 auto var(--space-md);color:var(--color-paper)}
+.end-card p + p{color:var(--color-on-ink-2);max-width:46ch;margin-inline:auto;line-height:1.5}
+.end .stores{justify-content:center;margin-top:var(--space-xl)}
+.next{display:flex;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap;max-width:var(--container);margin:var(--space-2xl) auto 0;padding:var(--space-lg) calc(var(--gutter) * .5) 0;border-top:var(--rule-hair) solid var(--color-rule)}
+.next a{display:flex;flex-direction:column;gap:var(--space-2xs);text-decoration:none;color:var(--color-ink)}
+.next a.fwd{text-align:right;align-items:flex-end}
+.next a b{font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--text-2xl);letter-spacing:var(--tracking-display);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;text-decoration-color:var(--color-rule);transition:text-decoration-color var(--dur-short) var(--ease-out)}
+.next a.fwd b::after{content:" \2192"}
+.next a:hover b{text-decoration-color:var(--color-accent)}
+.next a:active b{color:var(--color-ink-2)}
+.next a:focus-visible{outline:2px solid var(--color-focus);outline-offset:4px;transition:none}
+
+/* ---------- footer: the home page statement ---------- */
+.foot{padding-block:var(--section-gap-s) var(--space-xl);background:var(--color-paper-2)}
+.foot h2{font-size:var(--text-title);font-family:var(--font-body);font-weight:500;letter-spacing:0;color:var(--color-muted)}
+.foot .mail{display:inline-block;margin-top:var(--space-sm);font-family:var(--font-display);font-size:clamp(1.125rem,5.6vw,5.25rem);line-height:1.05;letter-spacing:var(--tracking-display);color:var(--color-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;text-decoration-color:var(--color-rule);overflow-wrap:anywhere;transition:text-decoration-color var(--dur-short) var(--ease-out)}
+.foot .mail:hover{text-decoration-color:var(--color-accent)}
+.foot .mail:focus-visible{outline:2px solid var(--color-focus);outline-offset:4px;transition:none}
+.foot .where{margin-top:var(--space-md);color:var(--color-ink-2)}
+.foot .base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--space-md);margin-top:var(--space-3xl);padding-top:var(--space-lg);border-top:var(--rule-hair) solid var(--color-accent);font-size:var(--text-sm);color:var(--color-muted)}
+.foot .base a{font-weight:500;color:var(--color-ink-2);text-decoration:none}
+.foot .base a:hover{color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-accent)}
+.foot .base a:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px;transition:none}
+
+/* ---------- reveal (visible without scripting) ---------- */
+.js .rv{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;transform:none}
+}
+
+
+/* ---------- the rattle you can shake ---------- */
+.hero2 h1 span{display:block}
+.hero2 .status{margin-top:var(--space-md);color:var(--color-muted);font-size:var(--text-sm)}
+.shaker{position:relative;display:grid;justify-items:center}
+.shaker canvas{display:block;width:min(100%,560px);aspect-ratio:560/660;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.shaker canvas.held{cursor:grabbing}
+.shaker .btn{margin-top:0}
+
+/* ---------- philosophy ---------- */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2xl) var(--space-2xl);margin:0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--space-lg);align-items:center}
+.rules .pic{display:grid;place-items:center;height:160px}
+.rules .pic img{max-width:132px;max-height:160px;width:auto}
+.rules p{margin-top:var(--space-xs);color:var(--color-ink-2);max-width:42ch}
+
+/* ---------- one owl, five sheets ---------- */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap-columns);margin:0;padding:0;list-style:none}
+.steps img{width:min(100%,220px)}
+.steps b{display:block;margin-top:var(--space-md);font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--text-xl);line-height:1.15}
+.steps p{margin-top:var(--space-2xs);font-size:var(--text-sm);line-height:1.45;color:var(--color-ink-2);max-width:26ch}
+
+/* ---------- the toy box ---------- */
+.shelves{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--space-2xl) var(--space-md)}
+.shelf{grid-column:span var(--n)}
+.shelf h3{max-width:none;padding-bottom:var(--space-sm);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.shelf ul{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--space-md);margin:var(--space-lg) 0 0;padding:0;list-style:none}
+.shelf li{display:grid;justify-items:center;gap:var(--space-sm);text-align:center;font-size:var(--text-sm);line-height:1.25;color:var(--color-ink-2);grid-template-rows:150px auto}
+.shelf img{width:100%;height:150px;object-fit:contain;transition:transform var(--dur-long) var(--ease-out)}
+@media (hover:hover){.shelf li:hover img{transform:rotate(-6deg) scale(1.05)}}
+.phones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap-columns);margin:var(--space-3xl) 0 0;padding:0;list-style:none}
+.phones img{width:100%;border-radius:clamp(18px,2vw,30px);box-shadow:var(--shadow-sheet)}
+.phones p{margin-top:var(--space-md);font-size:var(--text-sm);line-height:1.4;color:var(--color-ink-2)}
+
+/* ---------- the building site ---------- */
+.wide{width:100%;border-radius:clamp(16px,1.8vw,28px);box-shadow:var(--shadow-sheet)}
+.fleet{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-2xl) var(--gap-columns);margin:var(--space-2xl) 0 0;padding:0;list-style:none}
+.fleet li{grid-column:span 2}.fleet li:nth-child(-n+2){grid-column:span 3}
+.fleet img{width:100%;border-radius:clamp(12px,1.2vw,20px)}
+.fleet h3{margin-top:var(--space-md)}.fleet p{margin-top:var(--space-2xs);color:var(--color-ink-2)}
+.town{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:var(--space-2xl);align-items:center;margin-top:var(--space-3xl)}
+.town p{margin-top:var(--space-md);color:var(--color-ink-2);font-size:var(--text-lead);line-height:1.45;max-width:34ch}
+.track{margin:0;padding-inline:0;padding-bottom:0;list-style:none}
+
+/* ---------- build timeline ---------- */
+.track{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-md);padding-top:var(--space-xl)}
+.track::before,.track::after{content:"";position:absolute;left:0;right:0;top:var(--space-md);height:1px;background:var(--color-rule)}
+.track::after{height:2px;margin-top:-0.5px;background:var(--color-accent);transform-origin:left;transition:transform 2.4s var(--ease-out)}
+.js .track:not(.in)::after{transform:scaleX(0)}
+.ms{position:relative;border-top:0}
+.ms::before{content:"";position:absolute;top:calc(-1 * var(--space-xl) + var(--space-md) - 6px);left:0;width:12px;height:12px;border-radius:50%;background:var(--color-paper);border:2px solid var(--color-accent)}
+.ms.big::before{background:var(--color-accent)}
+.ms time{font-size:var(--text-sm);font-weight:500;color:var(--color-muted);font-variant-numeric:tabular-nums}
+.ms b{display:block;margin-block:var(--space-2xs);font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--text-lg);line-height:1.15}
+.ms p{font-size:var(--text-sm);color:var(--color-ink-2);line-height:1.4}
+@media (prefers-reduced-motion:reduce){.js .track:not(.in)::after{transform:none}}
+/* ---------- narrow ---------- */
+@media (max-width:60rem){
+  .hero2{padding-block:var(--space-xl) var(--space-2xl)}
+  .hero-grid{min-height:0}
+  .hero-grid,.night-card,.town{grid-template-columns:minmax(0,1fr)}
+  .shaker canvas{width:min(100%,420px)}
+  .night-card,.end-card{padding:var(--space-2xl) var(--space-lg)}
+  section{padding-block:var(--space-3xl)}
+  .rules{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}
+  .shelves{grid-template-columns:minmax(0,1fr)}
+  .shelf{grid-column:auto}
+  .shelf ul{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:var(--space-lg) var(--space-md)}
+  .shelf li{grid-template-rows:120px auto}.shelf img{height:120px}
+  .phones{grid-template-columns:repeat(5,min(62vw,240px));overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1*var(--gutter));padding:0 var(--gutter) var(--space-lg);scroll-padding-inline:var(--gutter)}
+  .phones li{scroll-snap-align:start}
+  .track{grid-template-columns:minmax(0,1fr);gap:var(--space-lg);padding:0 0 0 var(--space-xl)}
+  .track::before,.track::after{left:5px;right:auto;top:0;bottom:0;width:1px;height:auto;margin-top:0}
+  .track::after{width:2px;left:4.5px;transform-origin:top}
+  .js .track:not(.in)::after{transform:scaleY(0)}
+  .ms::before{top:var(--space-3xs);left:calc(-1 * var(--space-xl))}
+}
+@media (max-width:48rem){
+  .steps{grid-template-columns:minmax(0,1fr);gap:var(--space-lg)}
+  .steps li{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:var(--space-lg);align-content:center}
+  .steps img{grid-row:1/3}.steps b{margin:0;align-self:end}
+  .fleet li,.fleet li:nth-child(-n+2){grid-column:1/-1}
+  .rules li{grid-template-columns:88px minmax(0,1fr)}.rules .pic{height:110px}.rules .pic img{max-width:88px;max-height:110px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr proof proof-top" id="hdr">
+  <div class="container bar">
+    <a href="index.html" class="wordmark" aria-label="Expressed Intent, home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="7" width="10" height="10" fill="currentColor"/><rect x="18.5" y="15" width="2" height="6" fill="currentColor"/></svg>
+      Expressed Intent
+    </a>
+    <div class="right">
+      <nav aria-label="Primary">
+        <ul>
+          <li class="has-menu"><a href="v1.html#work">Work</a>
+            <ul class="menu" aria-label="Work">
+              <li><a href="nugget-log.html"><b>Nugget Log</b><span>Log the little moments, together</span></a></li>
+              <li><a href="map-the-reel.html"><b>Map the Reel</b><span>Saved reels, turned into places</span></a></li>
+              <li><a href="step-to-base.html"><b>Step to Base</b><span>The way to housing, ages 18 to 24</span></a></li>
+              <li><a href="doorpost.html"><b>Doorpost</b><span>Rent, repairs and rules in one place</span></a></li>
+              <li><a href="paper-rattle-and-diggers.html" aria-current="page"><b>Paper Rattle and Paper Diggers</b><span>Two paper toy boxes for a phone</span></a></li>
+              <li><a href="paper-rattle-and-diggers.html"><b>Paper Rattle and Paper Diggers</b><span>Two paper toy boxes for a phone</span></a></li>
+            </ul>
+          </li>
+          <li><a href="v1.html#services">Services</a></li>
+          <li><a href="v1.html#process">Process</a></li>
+          <li><a href="v1.html#experience">Experience</a></li>
+          <li><a href="v1.html#studio">Studio</a></li>
+        </ul>
+      </nav>
+      <a href="#contact" class="btn">Let’s talk</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero2 proof">
+    <div class="container hero-grid">
+      <div class="rv">
+        <h1><span>Paper Rattle</span> <span>and Paper Diggers</span></h1>
+        <p class="tag">Two toy boxes for your phone, cut from paper. One is for a baby. The other is for the child who stops at every building site.</p>
+        <p class="status">Coming to the App Store</p>
+      </div>
+      <div class="shaker">
+        <canvas id="rattle" role="img" aria-label="A paper rabbit rattle with colored beads in its tummy. Drag it and the beads tumble."></canvas>
+        <button class="btn" id="shake" type="button">Shake the rattle</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="night" id="story">
+    <div class="night-card">
+      <h2 class="rv">“I wanted a cute rattle for my baby.”</h2>
+      <div class="night-p rv">
+        <p>It started there. A rattle on a phone still has to feel like a thing you could pick up, so we gave it a material: paper, with torn edges, creases and a shadow underneath.</p>
+        <p>One rattle grew into a box of 24 toys. Then the same paper made a digger.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="philosophy">
+    <div class="container">
+      <div class="sh"><h2 class="rv">Made for small hands, and for whoever is holding the phone</h2><p class="rv">The design philosophy is the same in both: calm to look at, simple to touch, easy to put away.</p></div>
+      <ul class="rules">
+        <li class="rv"><div class="pic"><img src="images/paper/toy-snail.webp" alt="" loading="lazy"></div><div><h3>Kind to the whole room</h3><p>Baby things don’t have to be loud to be fun. The colors are ones you’d be happy to live with, and the music can be turned off.</p></div></li>
+        <li class="rv"><div class="pic"><img src="images/paper/toy-chimes.webp" alt="" loading="lazy"></div><div><h3>Touch it and it answers</h3><p>Brush the leaves and they ring. Touch the dandelion and it drifts away, then grows back. There is no score and no wrong answer.</p></div></li>
+        <li class="rv"><div class="pic"><img src="images/paper/toy-duck.webp" alt="" loading="lazy"></div><div><h3>Every child can drive</h3><p>Turn the wheel, pull the lever, or take hold of the bucket. Or tap anywhere, and the machine takes the next step for you.</p></div></li>
+        <li class="rv"><div class="pic"><img src="images/paper/toy-hollow-stump.webp" alt="" loading="lazy"></div><div><h3>Hard to leave by accident</h3><p>Closing a toy takes two taps, so a stray hand is less likely to end the game. Settings sit behind a question for grown-ups.</p></div></li>
+        <li class="rv"><div class="pic"><img src="images/paper/toy-moon.webp" alt="" loading="lazy"></div><div><h3>It knows when to stop</h3><p>At night the eyes close and a music box plays. A timer then fades everything to dark.</p></div></li>
+        <li class="rv"><div class="pic"><img src="images/paper/toy-flowerpot.webp" alt="" loading="lazy"></div><div><h3>Nothing leaves the phone</h3><p>No accounts and nothing collected. Both work without the internet, so they work on a plane.</p></div></li>
+        </ul>
+    </div>
+  </section>
+
+  <section class="band" id="paper">
+    <div class="container">
+      <div class="sh"><h2 class="rv">How to make paper without any paper</h2><p class="rv">There are no photographs in either toy. Code draws each sheet in five steps, then stacks the sheets up. Here is the owl, one step at a time.</p></div>
+      <ol class="steps rv">
+        <li><img src="images/paper/owl-1.webp" alt="" width="400" height="649" loading="lazy"><b>Cut</b><p>A plain shape in one color, a little uneven, as scissors leave it.</p></li>
+        <li><img src="images/paper/owl-2.webp" alt="" width="400" height="649" loading="lazy"><b>Lift</b><p>A soft shadow raises each sheet off the one below.</p></li>
+        <li><img src="images/paper/owl-3.webp" alt="" width="400" height="649" loading="lazy"><b>Tear</b><p>A pale, uneven edge shows where the paper ripped.</p></li>
+        <li><img src="images/paper/owl-4.webp" alt="" width="400" height="649" loading="lazy"><b>Crumple</b><p>Creases, fibers and torn scraps, laid like feathers.</p></li>
+        <li><img src="images/paper/owl-5.webp" alt="" width="400" height="649" loading="lazy"><b>Light</b><p>Warm light from the upper right catches the edges.</p></li>
+        </ol>
+    </div>
+  </section>
+
+  <section id="rattle-app">
+    <div class="container">
+      <div class="sh"><h2 class="rv">Paper Rattle</h2><p class="rv">A toy box for babies. Shake the phone and beads tumble inside a rabbit, an owl or a hedgehog, each with a sound of its own.</p></div>
+      <div class="shelves">
+      <div class="shelf rv" style="--n:9"><h3>Shake and rattle</h3><ul><li><img src="images/paper/toy-rabbit.webp" alt="" width="145" height="360" loading="lazy"><span>Rabbit</span></li><li><img src="images/paper/toy-bee.webp" alt="" width="310" height="360" loading="lazy"><span>Bee</span></li><li><img src="images/paper/toy-hedgehog.webp" alt="" width="256" height="360" loading="lazy"><span>Hedgehog</span></li><li><img src="images/paper/toy-duck.webp" alt="" width="212" height="360" loading="lazy"><span>Duck</span></li><li><img src="images/paper/toy-frog.webp" alt="" width="262" height="360" loading="lazy"><span>Frog</span></li><li><img src="images/paper/toy-fish.webp" alt="" width="283" height="360" loading="lazy"><span>Fish</span></li><li><img src="images/paper/toy-owl.webp" alt="" width="214" height="360" loading="lazy"><span>Owl</span></li><li><img src="images/paper/toy-moth.webp" alt="" width="314" height="360" loading="lazy"><span>Moth</span></li><li><img src="images/paper/toy-snail.webp" alt="" width="263" height="360" loading="lazy"><span>Snail</span></li></ul></div>
+      <div class="shelf rv" style="--n:3"><h3>Sleepy friends</h3><ul><li><img src="images/paper/toy-moon.webp" alt="" width="235" height="360" loading="lazy"><span>Moon</span></li><li><img src="images/paper/toy-sheep.webp" alt="" width="193" height="360" loading="lazy"><span>Sheep</span></li><li><img src="images/paper/toy-bat.webp" alt="" width="314" height="360" loading="lazy"><span>Bat</span></li></ul></div>
+      <div class="shelf rv" style="--n:6"><h3>Meadow band</h3><ul><li><img src="images/paper/toy-guitar.webp" alt="" width="223" height="360" loading="lazy"><span>Guitar</span></li><li><img src="images/paper/toy-drums.webp" alt="" width="305" height="360" loading="lazy"><span>Drums</span></li><li><img src="images/paper/toy-pipes.webp" alt="" width="302" height="360" loading="lazy"><span>Pipes</span></li><li><img src="images/paper/toy-maracas.webp" alt="" width="297" height="360" loading="lazy"><span>Maracas</span></li><li><img src="images/paper/toy-chimes.webp" alt="" width="334" height="360" loading="lazy"><span>Chimes</span></li><li><img src="images/paper/toy-violin.webp" alt="" width="277" height="360" loading="lazy"><span>Violin</span></li></ul></div>
+      <div class="shelf rv" style="--n:3"><h3>Spin and drift</h3><ul><li><img src="images/paper/toy-seed-spinner.webp" alt="" width="222" height="360" loading="lazy"><span>Seed spinner</span></li><li><img src="images/paper/toy-drift-mobile.webp" alt="" width="311" height="360" loading="lazy"><span>Drift mobile</span></li><li><img src="images/paper/toy-dandelion.webp" alt="" width="204" height="360" loading="lazy"><span>Dandelion</span></li></ul></div>
+      <div class="shelf rv" style="--n:3"><h3>Who is hiding?</h3><ul><li><img src="images/paper/toy-hollow-stump.webp" alt="" width="592" height="360" loading="lazy"><span>Hollow stump</span></li><li><img src="images/paper/toy-flowerpot.webp" alt="" width="416" height="360" loading="lazy"><span>Flowerpot</span></li><li><img src="images/paper/toy-picnic-basket.webp" alt="" width="402" height="360" loading="lazy"><span>Picnic basket</span></li></ul></div>
+      </div>
+      <ul class="phones" tabindex="0" aria-label="Screens from Paper Rattle">
+        <li><img src="images/paper/s-stump.webp" alt="A paper owl popping out of an old tree stump" width="640" height="1385" loading="lazy"><p>Tap the stump. Someone is home.</p></li>
+        <li><img src="images/paper/s-chimes.webp" alt="Five paper leaves hanging from a branch as chimes" width="640" height="1385" loading="lazy"><p>Brush the leaves and they ring.</p></li>
+        <li><img src="images/paper/s-dandelion.webp" alt="A paper dandelion with its seeds flying off" width="640" height="1385" loading="lazy"><p>One touch and it drifts away.</p></li>
+        <li><img src="images/paper/s-sf.webp" alt="A paper rabbit and duck in front of the Golden Gate Bridge" width="640" height="1385" loading="lazy"><p>Older kids visit three cities.</p></li>
+        <li><img src="images/paper/s-moon.webp" alt="A sleeping paper moon rattle in a night sky" width="640" height="1385" loading="lazy"><p>Then the lights go down.</p></li>
+        </ul>
+    </div>
+  </section>
+
+  <section class="band" id="rattle-timeline">
+    <div class="container">
+      <div class="sh"><h2 class="rv">Paper Rattle, hour by hour</h2><p class="rv">New Year’s Day, 2027. Each time is when that version was saved.</p></div>
+      <ol class="track">
+        <li class="ms"><time>4:29 pm</time><b>The first rattles</b><p>Nine animals with beads inside, three scenes and a sleep mode. It was called Hushabell.</p></li>
+        <li class="ms"><time>4:35 pm</time><b>A full toy box</b><p>Instruments, spinners and hiding animals join in: 21 toys on five shelves.</p></li>
+        <li class="ms"><time>4:51 pm</time><b>A plainer name</b><p>Hushabell becomes Paper Rattle, which says what it is.</p></li>
+        <li class="ms"><time>5:44 pm</time><b>Less scenery</b><p>Trees, reeds and mushrooms come out from behind the shelves, so each toy stands alone.</p></li>
+        <li class="ms"><time>6:16 pm</time><b>Three cities</b><p>Paper San Francisco, Hong Kong and Paris, for older kids. Guitar, maracas and violin make 24 toys.</p></li>
+        <li class="ms"><time>6:37 pm</time><b>Shelves like drawers</b><p>Pull one down to see more of it. Let go and it snaps back.</p></li>
+        <li class="ms big"><time>7:22 pm</time><b>Packed for the store</b><p>App Store page, pictures and a short film, ready for Apple.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="diggers-app">
+    <div class="container">
+      <div class="sh"><h2 class="rv">Paper Diggers</h2><p class="rv">A building site for ages one to five, made from the rattle’s own paper. Some of the same animals came along to drive.</p></div>
+      <img class="wide rv" src="images/paper/d-machines.webp" alt="The Paper Diggers front page: a digger, dump truck, bulldozer, crane and cement mixer, each on its own strip of torn colored paper" width="2000" height="920" loading="lazy">
+      <ul class="fleet">
+        <li class="rv"><img src="images/paper/d-digger.webp" alt="Digger in Paper Diggers" width="1400" height="644" loading="lazy"><h3>Digger</h3><p>A rabbit scoops the dirt and loads the truck.</p></li>
+        <li class="rv"><img src="images/paper/d-truck.webp" alt="Dump truck in Paper Diggers" width="1400" height="644" loading="lazy"><h3>Dump truck</h3><p>A duck collects the rocks and tips them out.</p></li>
+        <li class="rv"><img src="images/paper/d-wall.webp" alt="Bulldozer in Paper Diggers" width="1400" height="644" loading="lazy"><h3>Bulldozer</h3><p>A hedgehog smashes the brick wall.</p></li>
+        <li class="rv"><img src="images/paper/d-crane.webp" alt="Crane in Paper Diggers" width="1400" height="644" loading="lazy"><h3>Crane</h3><p>An owl lifts the crates and stacks them.</p></li>
+        <li class="rv"><img src="images/paper/d-mixer.webp" alt="Cement mixer in Paper Diggers" width="1400" height="644" loading="lazy"><h3>Cement mixer</h3><p>A frog pours the cement.</p></li>
+        </ul>
+      <div class="town">
+        <div class="rv"><h3>Every job builds the town</h3><p>Each finished job adds a piece to a building. Five jobs finish it, and it joins the little town behind the machines.</p></div>
+        <img class="wide rv" src="images/paper/d-town.webp" alt="A green paper barn lit up with confetti as the crane finishes it, beside the rest of the town" width="2000" height="920" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="diggers-timeline">
+    <div class="container">
+      <div class="sh"><h2 class="rv">Paper Diggers, hour by hour</h2><p class="rv">The same night, two hours after the rattle was packed for the store.</p></div>
+      <ol class="track">
+        <li class="ms"><time>9:35 pm</time><b>Five machines</b><p>Digger, dump truck, bulldozer, crane and cement mixer, each with an animal driving.</p></li>
+        <li class="ms"><time>9:46 pm</time><b>One shared town</b><p>Every finished job, by any machine, adds a piece to the same building.</p></li>
+        <li class="ms"><time>10:08 pm</time><b>Buildings stay put</b><p>A building now keeps its place, and you see each new piece land.</p></li>
+        <li class="ms"><time>10:31 pm</time><b>A wall to knock down</b><p>The bulldozer gets paper bricks. They tumble, then it pushes the rubble away.</p></li>
+        <li class="ms"><time>10:39 pm</time><b>Two volume sliders</b><p>One for the machines and one for the music, so a parent can keep either.</p></li>
+        <li class="ms big"><time>11:00 pm</time><b>Packed for the store</b><p>App Store pages on a paper sky, with films for iPhone and iPad.</p></li>
+        <li class="ms"><time>11:10 pm</time><b>A tire for an icon</b><p>The tire beats the bucket, the bulldozer and the truck.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="end-card">
+      <p class="quote rv">What do you wish existed?</p>
+      <p>Ours was a rattle. Tell us about yours.</p>
+      <div class="stores rv">
+        <a class="btn btn--primary" href="mailto:hello@expressedintent.com?subject=Project%20inquiry">Start a project</a>
+      </div>
+    </div>
+    <div class="next">
+      <a href="v1.html#work"><span class="label">Back</span><b>All work</b></a>
+      <a class="fwd" href="nugget-log.html"><span class="label">Next project</span><b>Nugget Log</b></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="contact">
+  <div class="container">
+    <h2>Work with us</h2>
+    <a class="mail" href="mailto:hello@expressedintent.com">hello@expressedintent.com</a>
+    <p class="where">Bay Area, California</p>
+    <div class="base">
+      <a href="#top">Back to the top</a>
+      <span>© <span id="yr">2027</span> Expressed Intent, a Side Table LLC company. Bay Area, CA.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
+  const els = document.querySelectorAll('.rv,.track');
+  if (!('IntersectionObserver' in window)) els.forEach(el => el.classList.add('in'));
+  else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12}); els.forEach(el => io.observe(el)); }
+})();
+// The rabbit: paper pieces on a spring, with real beads loose in the window. Measured in the toy's own units.
+(() => {
+  const A = {"r":[[0,0,153,339,-49,-144],[157,0,153,340,-35.5,-144.5],[314,0,132,175,-51,-16.5],[450,0,132,175,-23,-16.5],[586,0,390,928,-102,-139],[0,932,263,264,-69.5,2],[267,932,64,65,-18,-13],[335,932,57,57,-16.08,-11.08],[396,932,72,74,-19.92,-15.42],[472,932,61,63,-17.04,-12.54],[537,932,68,69,-18.96,-13.96],[609,932,54,54,-15.62,-10.12],[667,932,60,62,-17.04,-12.04]],"parts":[[-30,-122,1.5],[30,-122,1.29],[-74,24,1.1],[74,24,0.9460000000000001]],"beads":[12.5,10.576923076923077,14.423076923076923,11.538461538461538,13.461538461538462,9.615384615384615,11.538461538461538],"w":[0,62,50],"e":[[-30,-78,8],[30,-78,8]]};
+  const cv = document.getElementById('rattle'), g = cv.getContext('2d'), im = new Image(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), [WX, WY, WR] = A.w;
+  const parts = A.parts.map(([x, y, k]) => ({x, y, k, a:0, v:0}));
+  const beads = A.beads.map((r, i) => ({r, x:(i % 3 - 1) * 26, y:i * 6 - 20, vx:0, vy:0}));
+  let x = 0, y = 0, vx = 0, vy = 0, an = 0, av = 0, grab = null, K = 1, D = 1, last = 0, raf = 0, seen = false, still = 0;
+  const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; D = Math.min(devicePixelRatio || 1, 2); cv.width = w * D; cv.height = h * D; K = h / 700; draw(); };
+  const put = i => { const [a, b, w, h, px, py] = A.r[i]; g.drawImage(im, a, b, w, h, px, py, w / 2, h / 2); };
+  const at = (px, py, a, f) => { g.save(); g.translate(px, py); g.rotate(a); f(); g.restore(); };
+  function draw() {
+    if (!im.complete || !im.naturalWidth) return;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    g.setTransform(K * D, 0, 0, K * D, cv.width / 2 + x * K * D, (335 + y) * K * D); g.rotate(an);
+    parts.forEach((p, i) => at(p.x, p.y, p.a, () => put(i)));
+    put(4); beads.forEach((b, i) => at(WX + b.x, WY + b.y, 0, () => put(6 + i))); put(5);
+    for (const [ex, ey, r] of A.e) {
+      g.fillStyle = '#3a221a'; g.beginPath(); g.ellipse(ex, ey, r * .92, r * 1.12, 0, 0, 7); g.fill();
+      g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(ex + r * .3, ey - r * .4, r * .3, 0, 7); g.fill();
+    }
+  }
+  function step(dt) {
+    const ox = vx, oy = vy, k = grab ? 620 : 130, c = grab ? 30 : 7;
+    vx += (((grab ? grab.x : 0) - x) * k - vx * c) * dt; vy += (((grab ? grab.y : 0) - y) * k - vy * c) * dt; x += vx * dt; y += vy * dt;
+    const ax = clamp((vx - ox) / dt, -16000, 16000), ay = clamp((vy - oy) / dt, -16000, 16000);
+    av += (-an * 95 - av * 6 + ax * .006) * dt; an = clamp(an + av * dt, -.7, .7);
+    for (const p of parts) { p.v += (-p.a * 110 - p.v * 6.5 - (ax * .0085 + av * 3.2) * p.k + ay * .0035 * p.k * Math.sign(p.x)) * dt; p.a = clamp(p.a + p.v * dt, -.6, .6); }
+    const cs = Math.cos(an), sn = Math.sin(an), fx = -ax * .55, fy = 1100 - ay * .55, gx = fx * cs + fy * sn, gy = fy * cs - fx * sn;
+    for (const b of beads) { b.vx = (b.vx + gx * dt) * (1 - .5 * dt); b.vy = (b.vy + gy * dt) * (1 - .5 * dt); b.x += b.vx * dt; b.y += b.vy * dt; }
+    for (let i = 0; i < beads.length; i++) for (let j = i + 1; j < beads.length; j++) {
+      const a = beads[i], b = beads[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, o = a.r + b.r - d;
+      if (o <= 0) continue;
+      const nx = dx / d, ny = dy / d, v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      a.x -= nx * o / 2; a.y -= ny * o / 2; b.x += nx * o / 2; b.y += ny * o / 2;
+      if (v < 0) { const m = -v * .72; a.vx -= nx * m; a.vy -= ny * m; b.vx += nx * m; b.vy += ny * m; }
+    }
+    for (const b of beads) { const d = Math.hypot(b.x, b.y), m = WR - 4 - b.r; if (d > m) { const nx = b.x / d, ny = b.y / d, v = b.vx * nx + b.vy * ny; b.x = nx * m; b.y = ny * m; if (v > 0) { b.vx -= nx * v * 1.55; b.vy -= ny * v * 1.55; } } }
+  }
+  function frame(t) {
+    raf = 0; const dt = clamp((t - last) / 1000, .001, .04); last = t;
+    for (let i = 0; i < 5; i++) step(dt / 5);
+    draw();
+    still = grab || Math.abs(vx) + Math.abs(vy) + Math.abs(x) + Math.abs(an) * 99 > .6 ? 0 : still + dt;      // rest once it has settled
+    if (seen && still < 1.5) raf = requestAnimationFrame(frame);
+  }
+  const go = () => { still = 0; if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const shake = () => { const k = calm ? 260 : 900; vx += (Math.random() < .5 ? -1 : 1) * k; vy -= k * .3; go(); };
+  cv.addEventListener('pointerdown', e => { grab = {id:e.pointerId, ox:e.clientX, oy:e.clientY, x:0, y:0}; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); go(); });
+  cv.addEventListener('pointermove', e => { if (!grab || grab.id !== e.pointerId) return; grab.x = clamp((e.clientX - grab.ox) / K, -120, 120); grab.y = clamp((e.clientY - grab.oy) / K, -60, 60); });
+  const drop = () => { grab = null; cv.classList.remove('held'); };
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, drop);
+  document.getElementById('shake').addEventListener('click', shake);
+  im.onload = () => { for (let i = 0; i < 400; i++) step(.008); size(); let greeted = calm;
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) { greeted ? go() : (greeted = true, setTimeout(shake, 700)); } }).observe(cv); };
+  new ResizeObserver(size).observe(cv);
+  im.src = 'images/paper/rabbit.webp';
+})();
+</script>
+</body>
+</html>
