@@ -60,41 +60,35 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 #card{visibility:hidden}
 #card.show{visibility:visible}
 #card.hold{pointer-events:auto}
-.shot{display:block;width:100%;height:160px;object-fit:cover;object-position:top;border-bottom:2px solid var(--line)}
 .words{padding:18px 20px 20px}
 .words h2{font:400 34px/1 var(--serif);letter-spacing:-.022em}
 .when{margin-top:8px;font-size:14px;color:var(--ink-2)}
 .txt{margin-top:12px;font-size:16px;line-height:1.45;text-wrap:pretty}
-.tags{margin-top:10px;font-size:14px;line-height:1.4;color:var(--ink-2);text-wrap:pretty}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .btn,.plates a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:3px;font-size:14px;font-weight:500;color:inherit;text-decoration:none;white-space:nowrap}
 .btn{border:1px solid var(--ink);transition:background .2s,color .2s}
 .btn:first-child,.btn:hover{background:var(--ink);color:var(--paper)}
 .btn:first-child:hover{background:var(--accent);border-color:var(--accent)}
 
-/* on the card: the picture edge to edge, then a dark caption in small type */
-.card .shot{height:148px;border-bottom:1px solid #34363b}
-.card .shot[src*=nugget]{object-position:0 69%}   /* the coloured tiles, not the empty top of the screen */
-.card .shot[src*=steptobase]{object-position:0 10%}
-.card .words{padding:14px 16px 16px;color:#fffdf7}
-.card h2{font-size:20px;line-height:1.15;letter-spacing:-.012em}
-.card .when{margin-top:3px;font-size:11.5px;color:#aaa79f}
-.card .txt{margin-top:9px;font-size:13px;line-height:1.5;color:#e6e3da}
-.card .tags{margin-top:7px;font-size:11.5px;line-height:1.45;color:#aaa79f}
-.card .links{flex-wrap:nowrap;align-items:center;gap:8px;margin-top:13px}
-.card .btn{min-height:28px;padding:0;border:0;border-radius:4px;background:none;font-size:11.5px;text-decoration:underline;text-decoration-color:rgba(255,253,247,.4);text-underline-offset:3px;transition:background .2s,text-decoration-color .2s}
-.card .btn:first-child{position:relative;min-height:22px;padding:0 6px;background:oklch(68% .172 50);color:#171a20;text-decoration:none}   /* the orange of the dot */
+/* on the card: name, when, one line, and where to go */
+.card .words{padding:18px 18px 18px;color:#fffdf7}
+.card h2{font-size:26px;line-height:1.1;letter-spacing:-.012em}
+.card .when{margin-top:4px;font-size:12.5px;color:#aaa79f}
+.card .txt{margin-top:12px;font-size:15px;line-height:1.45;color:#e6e3da}
+.card .links{flex-wrap:nowrap;align-items:center;gap:12px;margin-top:16px}
+.note{font-size:14px;color:var(--ink-2)}.card .note{font-size:12.5px;color:#aaa79f}
+.card .btn{min-height:28px;padding:0;border:0;border-radius:4px;background:none;font-size:13px;text-decoration:underline;text-decoration-color:rgba(255,253,247,.4);text-underline-offset:3px;transition:background .2s,text-decoration-color .2s}
+.card .btn:first-child{position:relative;min-height:26px;padding:0 9px;background:oklch(68% .172 50);color:#171a20;text-decoration:none}   /* the orange of the dot */
 .card .btn:first-child::after{content:'';position:absolute;inset:-5px -4px}   /* small to look at, still easy to hit */
 @media (hover:hover){.card .btn:hover{text-decoration-color:#fffdf7}.card .btn:first-child:hover{background:oklch(76% .15 55)}}
 @media (max-width:699px){
   .card{width:288px}.page{width:286px}
-  .card .txt{font-size:13.5px}
-  .card .when,.card .tags,.card .btn{font-size:12px}
+  .card .txt{font-size:16px}
+  .card .when,.card .note{font-size:13px}.card .btn{font-size:14px}
   .card .btn{min-height:44px}
-  .card .btn:first-child{min-height:26px;padding:0 7px}
+  .card .btn:first-child{min-height:30px;padding:0 10px}
   .card .btn:first-child::after{inset:-9px -4px}
 }
-@media (max-height:700px){.card .shot{height:112px}}
 
 /* studio links and the hint */
 .plates{position:fixed;left:20px;right:20px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
@@ -114,9 +108,7 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
   .name b{margin:-.285em 0 0 calc(19px + .014em)}      /* close enough for the p to hang between the I and the n */
   #tilt,.js #hint:not([hidden]){bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
   .btn{min-height:44px}
-  .shot{height:120px}
 }
-@media (max-height:700px){.shot{height:96px}}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
   .go s{animation:none;transform:translateY(-122%)}

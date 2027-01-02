@@ -188,7 +188,7 @@ addEventListener('pointerdown', () => document.documentElement.classList.add('po
 addEventListener('keydown', e => { if (!['Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) document.documentElement.classList.remove('pointer'); }, true);
 const stack = document.createElement('button');
 stack.type = 'button'; stack.className = 'f stack'; stack.ariaLabel = 'About us: open the book'; stack.ariaHasPopup = 'dialog';
-stack.innerHTML = '<span aria-hidden="true">Open “About us”</span>';
+stack.innerHTML = '<span aria-hidden="true">About us</span>';
 stack.d = { x: 1640, y: 0, w: 300, h: 0 };                       // roughly where they sit against the wall, for turning to them
 faces.push([stack, ` ${at(1088, 1723, 1531)} rotateY(17.2deg)`]);
 $('pics').append(stack); frames.push(stack);
