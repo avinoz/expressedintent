@@ -117,14 +117,14 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 
 /* ---------- the books on the table, and the article inside (book.js) ---------- */
 .stack{width:370px;height:139px}
-.stack span{position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);padding:28px 38px;border:6px solid var(--line);border-radius:9px;background:var(--paper);font:500 44px/1 var(--sans);white-space:nowrap;visibility:hidden}
-.stack.on span{visibility:visible}
-@media (hover:none){.stack.on span{visibility:hidden}}
+.prop span{position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);padding:28px 38px;border:6px solid var(--line);border-radius:9px;background:var(--paper);font:500 44px/1 var(--sans);white-space:nowrap;visibility:hidden}
+.prop.on span{visibility:visible}
+@media (hover:none){.prop.on span{visibility:hidden}}
 .pg{position:relative;--u:1px;overflow:hidden;font-size:15px;line-height:1.42}
 .pg h2,.pg h3,.pg dt,.say,.title{font-family:"Sofia Sans Extra Condensed","Arial Narrow",Impact,var(--sans);font-weight:900;letter-spacing:-.015em;text-transform:uppercase}
 .s{font-size:14px;line-height:1.3;font-weight:500}
 .pg .btn{min-height:46px;padding:0 17px;border-color:var(--paper);background:var(--paper);color:var(--ink);font-size:15px}
-.pg .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pg .btn.over,.sheet .pg .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 /* the black page is one picture, so it is drawn in units of a 600th of its width */
 .one{width:calc(600*var(--u));height:calc(790*var(--u));background:#121213;color:#f6f4ef}
 .one>*,.one span{position:absolute}
@@ -156,15 +156,15 @@ html.pointer :focus-visible{outline:none}                 /* set in room.js: the
 .say{font-size:132px;line-height:.79;white-space:nowrap}
 .ask{display:flex;justify-content:space-between;align-items:end;font-size:18px;line-height:1.35}
 
-.js #about{display:none}
-.js.reading #about{display:block;position:fixed;inset:0;overflow:hidden;color:var(--ink)}
+.js .reader{display:none}
+.js .reader.up{display:block;position:fixed;inset:0;overflow:hidden;color:var(--ink)}
 .js.reading .plates,.js.reading #hint,.js.reading #tilt{opacity:0;visibility:hidden}
-.reading .stack span{visibility:hidden}
-#flight{position:absolute;inset:0}
-html:not(.js) #flight,html:not(.js) #shut{display:none}
+.reading .prop span{visibility:hidden}
+.flight{position:absolute;inset:0}
+html:not(.js) .flight,html:not(.js) .shut{display:none}
 .book{position:absolute;left:50%;top:50%;width:0;height:0}
 .book,.block,.paper,.strip{transform-style:preserve-3d}
-.reading:has(#about:not(.settled)) .strip{will-change:transform}
+.reader:not(.settled) .strip{will-change:transform}
 .ground{position:absolute;top:-383px;height:766px;background:rgb(0 0 0/.6);box-shadow:0 26px 60px 22px rgb(0 0 0/.62);transform:translateZ(-22px)}
 .block i{position:absolute;display:block}
 .block .back{left:0;top:-395px;width:600px;height:790px;background:#a82a1e;transform:translateZ(calc(var(--t)*-1))}
@@ -187,8 +187,8 @@ html:not(.js) #flight,html:not(.js) #shut{display:none}
 .print .red{background:#a82a1e}
 .last .pg::before{content:"";position:absolute;inset:0 95% 0 0;z-index:1;opacity:var(--bend,0);background:linear-gradient(90deg,#120403 30%,transparent)}   /* the sliver of the next page left showing in the fold */
 /* light across an open page: dark in the fold, a soft shine where it bends over */
-.print .pg::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--bend,0);background:linear-gradient(90deg,#000b 0,#0005 5%,#0001 12%,#fff8 20%,#0001 31%,#0000 55%,#00000012 85%,#0002)}
-.rear .pg::after{background:linear-gradient(270deg,#000b 0,#0005 5%,#0001 12%,#fff8 20%,#0001 31%,#0000 55%,#00000012 85%,#0002)}
+.print .pg::after,.print .nb::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--bend,0);background:linear-gradient(90deg,#000b 0,#0005 5%,#0001 12%,#fff8 20%,#0001 31%,#0000 55%,#00000012 85%,#0002)}
+.rear .pg::after,.rear .nb::after{background:linear-gradient(270deg,#000b 0,#0005 5%,#0001 12%,#fff8 20%,#0001 31%,#0000 55%,#00000012 85%,#0002)}
 .rear .one::after{background:linear-gradient(270deg,#000d 0,#0006 5%,#fff0 13%,#ffffff3d 21%,#fff1 32%,#fff0 50%,#0000 80%,#0003)}
 .print .title{background:linear-gradient(90deg,rgb(60 0 0/.3),transparent 7%) #d2382a;color:#fff3df;font-size:240px;line-height:.76}
 .title span{position:absolute;left:40px;top:46px}
@@ -196,7 +196,7 @@ html:not(.js) #flight,html:not(.js) #shut{display:none}
 .print dl{position:absolute;left:42px;right:30px;bottom:62px}
 .pg .go{position:absolute;right:30px;bottom:18px;padding:8px 0;border:0;background:none;font:500 14px/1.3 var(--sans);color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .three .go{right:auto;left:42px}
-.pg .go:hover{color:var(--accent)}
+.pg .go.over,.sheet .pg .go:hover{color:var(--accent)}
 .print .lit{outline:3px solid #e8863c;outline-offset:3px}
 .settled .leaf .face{cursor:pointer}
 .small .rear .blank{background:#111}                    /* where a strip crosses the edge of the screen a hairline of what is behind it can show */
@@ -204,14 +204,14 @@ html:not(.js) #flight,html:not(.js) #shut{display:none}
 .small .one .s.a{display:none}
 #turn[hidden]{display:none}
 html:not(.js) #turn{display:none}
-#shut{position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer}
-#shut:hover{background:var(--ink);color:var(--paper)}
+.shut{position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer}
+.shut:hover{background:var(--ink);color:var(--paper)}
 
 /* one scrolling page: small screens, and the plain page. On big screens it is there for screen readers only */
 .js .sheet{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;opacity:0;pointer-events:none;clip-path:inset(50%)}
 .js .sheeted .sheet{opacity:1;pointer-events:auto;clip-path:none;z-index:1;background:#f7f6f2}
-.sheeted #flight{visibility:hidden}
-.sheeted .pg:not(.one){animation:up .6s cubic-bezier(.2,.7,.1,1) backwards}
+.sheeted .flight{visibility:hidden}
+.sheeted .pg:not(.one),.sheeted .nb{animation:up .6s cubic-bezier(.2,.7,.1,1) backwards}
 @keyframes up{from{transform:translateY(60vh)}}
 .sheet .one{--u:calc(100vw/600)}
 .sheet .pg:not(.one){padding:22px max(22px,calc(50% - 320px)) 44px;font-size:17px;line-height:1.5}
@@ -226,11 +226,39 @@ html:not(.js) #turn{display:none}
 .sheet .btn{margin-top:16px}
 html:not(.js) .sheet .one{--u:calc(min(100vw - 48px,700px)/600)}
 html:not(.js) .sheet{max-width:700px;margin:40px auto 110px}
-@media (prefers-reduced-motion:reduce){.sheeted .pg:not(.one){animation:none}}
+@media (prefers-reduced-motion:reduce){.sheeted .pg:not(.one),.sheeted .nb{animation:none}}
+
+/* ---------- the notebook on the sofa (notebook.js) ---------- */
+.note{width:342px;height:104px}
+.board{position:absolute;left:-612px;top:-405px;width:1224px;height:810px;border-radius:16px;background:#2747a0;transform:translateZ(-12px)}
+.body,.body i{transform-style:preserve-3d}
+.body i{position:absolute;display:block}
+.edge{position:absolute;left:-600px;top:395px;width:1200px;height:180px;transform-origin:0 0;transform:translateZ(120px) rotateX(-90deg);background:repeating-linear-gradient(#e4ddcd 0 4px,#cbc3b1 4px 6px)}
+.body .fore{left:594px;top:-394px;width:8px;height:788px;border:0;transform-origin:0 0;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#d9d2c2 0 3px,#c3bba9 3px 5px)}
+.body .fore.l{left:-594px}
+.pencil{position:absolute;left:0;top:-9px;width:520px;height:18px;transform-origin:0 50%;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%);
+  background:linear-gradient(#fff3,#0000 40%,#0003),linear-gradient(90deg,#e28078 6%,#a8a498 0 12%,#f0ac26 0 86%,#e0ba8c 0 96%,#302e30 0)}
+.print .nb::after{background:linear-gradient(90deg,#000a 0,#0004 5%,#0001 11%,#fff3 20%,#0000 32%,#0000 60%,#00000014 88%,#0002)}
+.rear .nb::after{background:linear-gradient(270deg,#000a 0,#0004 5%,#0001 11%,#fff3 20%,#0000 32%,#0000 60%,#00000014 88%,#0002)}
+/* everything sits on the lines: one every 36px, and text in multiples of that */
+.nb{--ruled:36px;position:relative;padding:84px 40px 0 58px;color:#232f52;font:500 31px/var(--ruled) Caveat,"Bradley Hand",cursive;
+  background:linear-gradient(#0000 calc(100% - 1.5px),#8fb4e6 0) 0 89px/100% var(--ruled) repeat-y,#fbf9f2}
+.nb h2{position:relative;top:-13px;margin:0 0 36px;font-weight:700;font-size:62px;line-height:72px;letter-spacing:-.01em}
+.nb h3{font-weight:700;font-size:37px;line-height:inherit}
+.nb p+h3,.nb p+p{margin-top:36px}
+.nb .btn{margin-top:36px;min-height:46px;padding:0 18px;border-color:#232f52;background:#232f52;color:#fbf9f2;font:500 15px/1 var(--sans)}
+.nb .btn.over,.sheet .nb .btn:hover{background:#2747a0;border-color:#2747a0}
+.front p{margin-top:138px;font-weight:700;font-size:150px;line-height:144px;letter-spacing:-.02em}
+.nb svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#4a5068;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.settled .note-book .leaf .face{cursor:auto}
+#notes .sheet{background:#fbf9f2}
+.sheet .nb{padding:84px max(24px,calc(50% - 290px)) 0;font-size:28px;background-position:0 89px}
+.sheet .nb h2{font-size:52px}
+.sheet .nb+.nb{padding-top:60px;padding-bottom:max(60px,env(safe-area-inset-bottom));background-position:0 65px}
+html:not(.js) #notes .sheet{margin-top:0}
 
 /* without scripting */
 html:not(.js) #view{padding:32px 24px 96px}
 html:not(.js) #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:40px 32px}
 html:not(.js) .frame{display:block;padding:0;border:0;background:none}
 html:not(.js) .frame img{display:block;height:320px;width:auto;max-width:100%;object-fit:contain}
-html:not(.js) .details .shot{display:none}

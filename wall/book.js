@@ -96,6 +96,14 @@ const matrix = ([w, x, y, z], k, p) => `matrix3d(${[1 - 2 * (y * y + z * z), 2 *
   2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0].map((n, i) => (i % 4 < 3 ? n * k : n).toFixed(6)).join()},${p.map(n => n.toFixed(3)).join()},1)`;
 const FLAT = [1, 0, 0, 0];
 
+// a printed button is cut across several strips: point at one piece and all of them light up
+const hovers = b => { for (const on of ['mouseover', 'mouseout']) b.addEventListener(on, e => {
+  const t = e.target.closest('.btn,.go'), to = e.relatedTarget?.closest?.('.btn,.go');
+  if (t) for (const c of t.closest('.paper').querySelectorAll(t.matches('.btn') ? '.btn' : '.go')) c.classList.toggle('over', on === 'mouseover' || to?.className.split(' ')[0] === t.className.split(' ')[0]);
+}); };
+hovers(book);
+makeAbout.kit = { hovers, W, H, EYE, DEG, N, MID, REST, rx, mul, clamp, mix, ease, el, paper, lay, spots, bounds, quat, slerp, matrix };      // the notebook is made of the same paper
+
 function pose(c) {
   cam = c;
   const { turn: t, s, vw, vh } = c, o = [STACK.x - c.CX, STACK.y - c.CY, STACK.z];
@@ -157,7 +165,7 @@ function size() {
 function start() {
   if (want) return;
   want = 1; leaf = leafTo = 0; warm(); sheet.scrollTop = 0;
-  root.classList.add('reading'); size();
+  root.classList.add('reading'); box.classList.add('up'); size();
   if (calm) { time = END(); reach(); }
   shut.focus({ preventScroll: true });
 }
@@ -179,7 +187,7 @@ function tick(dt) {
   if (want && time < END()) { time = Math.min(END(), time + dt); if (time === END()) reach(); }
   if (!want && time > 0) {
     time = Math.max(0, time - dt * 1.4);
-    if (!time) { root.classList.remove('reading'); canvas.style.filter = canvas.style.transform = ''; done(); }
+    if (!time) { root.classList.remove('reading'); box.classList.remove('up'); canvas.style.filter = canvas.style.transform = ''; done(); }
   }
 }
 let warmed = false;

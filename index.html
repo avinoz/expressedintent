@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&family=Sofia+Sans+Extra+Condensed:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&family=Caveat:wght@500;700&family=Sofia+Sans+Extra+Condensed:wght@900&display=swap" rel="stylesheet">
 <script>if(location.search!=="?plain")document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="wall/style.css?v=12">
+<link rel="stylesheet" href="wall/style.css?v=14">
 </head>
 <body>
 <h1 class="sr">Expressed Intent: our projects in one room</h1>
@@ -81,7 +81,7 @@
     </li>
   </ul>
 </main>
-<div id="about">
+<div id="about" class="reader">
   <button id="turn" class="sr" type="button">Turn the page</button>
   <article class="sheet">
     <section class="pg one">
@@ -115,16 +115,37 @@
       <div class="ask"><p>Have something to build? <br>Tell us about it.</p><a class="btn" href="mailto:hello@expressedintent.com">Start a project</a></div>
     </section>
   </article>
-  <div id="flight" aria-hidden="true"></div>
-  <button id="shut" type="button">Close</button>
+  <div id="flight" class="flight" aria-hidden="true"></div>
+  <button id="shut" class="shut" type="button">Close</button>
 </div>
+<div id="notes" class="reader">
+  <article class="sheet">
+    <section class="nb pay">
+      <h2>Pay by the project, <br>or by the month</h2>
+      <h3>By the project</h3>
+      <p>One fixed price, agreed before we begin and put in the contract. Half to begin, half when it goes live. Bigger builds split into three payments.</p>
+      <h3>By the month</h3>
+      <p>Set aside a number of hours. We put them toward whatever comes next on your list.</p>
+    </section>
+    <section class="nb one-screen">
+      <h2>Not sure yet? <br>Try one screen</h2>
+      <p>For a set fee, we map out all the pages and design the first one.</p>
+      <p>Go on to build the site with us inside 60 days and that fee comes off the price.</p>
+      <a class="btn" href="mailto:hello@expressedintent.com">Let’s talk</a>
+    </section>
+  </article>
+  <div class="flight" aria-hidden="true"></div>
+  <button class="shut" type="button">Close</button>
+</div>
+<template id="doodle"><svg viewBox="0 0 600 790"><path d="M92 168c60-6 128-5 190-2 5 66 4 132 1 196-62 5-126 4-189 1-5-64-4-130-2-195zM93 202c62-3 126-3 189 0M110 184h3M124 184h3M138 184h3M116 232c42-3 80-2 122 0M117 256c26-2 50-1 74 0M118 318c20-2 42-2 62-1 2 9 1 18 0 26-20 2-42 2-62 0-1-8-1-17 0-25z"/><path d="M312 264c36-22 62-20 90 2m-19-19l20 20-28 7"/><path d="M426 150c34-5 70-5 102-1 7 2 10 6 10 13 4 72 3 142 0 212-1 7-4 10-11 11-33 3-66 3-99 0-7-1-10-5-11-12-3-71-3-141 0-211 0-7 3-11 9-12zM462 168h32M438 198c27-3 54-3 81 0 1 24 1 48 0 72-27 2-54 2-81 0-1-24-1-48 0-72zM439 268l26-34 20 22 12-13 22 26M440 300c24-2 46-2 72 0M440 322c16-1 30-1 46 0"/><path d="M100 470l10 12 20-26M100 542l10 12 20-26M104 606c8-2 16-2 23 0 2 8 2 15 0 23-7 2-15 2-23 0-1-8-1-15 0-23zM160 474c70-8 150-3 232-7M160 546c50-7 118-2 176-6M160 620c90-8 180-4 282-8"/></svg></template>
 <button id="tilt" type="button" hidden>Turn on tilt to look around</button>
 <p id="hint" aria-hidden="true">Move to look around. Stop at a frame.</p>
 <nav class="plates" aria-label="Studio">
   <a href="v1.html" aria-label="v-1.0, the previous site">v-1.0</a>
   <a href="mailto:hello@expressedintent.com">Let’s talk</a>
 </nav>
-<script src="wall/book.js?v=7"></script>
-<script src="wall/room.js?v=18"></script>
+<script src="wall/book.js?v=8"></script>
+<script src="wall/notebook.js?v=1"></script>
+<script src="wall/room.js?v=20"></script>
 </body>
 </html>

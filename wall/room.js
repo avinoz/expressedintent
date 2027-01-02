@@ -7,7 +7,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------- the room ---------- */
-// The room is a 3D render saved as ten pictures: the empty room, a sharper close-up of its middle, then each piece of furniture. depth.bin says how far
+// The room is a 3D render saved as pictures: the empty room, a sharper close-up of its middle, then each piece of furniture. depth.bin says how far
 // away every part of them is, so each picture is laid back over its own shape and the room turns like a real one.
 // Room space: 1 unit is 1.25 mm, the picture wall is z=0, x runs right, y runs down, z comes toward you.
 const CX = 1100, CY = 1593, DIST = 5118.75;                       // the spot on the wall the camera turns around, and how far back it stands
@@ -18,6 +18,8 @@ const LAYERS = [
   ["shell", 0, 0, 325, 213, 8, 0],
   ["near", 600, 288, 400, 236, 4, 69764],
   ["sofa", 1460, 976, 374, 172, 2, 164801],
+  ["note-fall", 1652, 1078, 124, 32, 2, 384543],
+  ["note", 1652, 1078, 124, 32, 2, 388668],
   ["lamp", 636, 748, 88, 236, 2, 229676],
   ["chair", 792, 932, 190, 150, 2, 250769],
   ["small", 924, 1108, 184, 92, 2, 279610],
@@ -139,12 +141,12 @@ async function intro(loading) {
   root.classList.add('out');
   await pause(calm ? 30 : 1180);
   removeEventListener('resize', fit);
-  root.classList.add('in'); root.classList.remove('out'); view.inert = about.open;
+  root.classList.add('in'); root.classList.remove('out'); view.inert = reading();
 }
 
 async function load() {
-  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=12`; await i.decode(); got++; return i; };
-  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=12').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
+  const get = async ([n]) => { const i = new Image(); i.src = `${HERE}room/${n}.webp?v=13`; await i.decode(); got++; return i; };
+  const [depth, ...imgs] = await Promise.all([fetch(HERE + 'room/depth.bin?v=13').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { got++; return b; }), ...LAYERS.map(get)]);
   const d = new Uint16Array(depth);
   parts = LAYERS.map((l, i) => part(l, imgs[i], d));
   drawn = ''; root.classList.add('ready');
@@ -158,8 +160,8 @@ function paint(t, x, y, zoom) {
   gl.uniform4f(U.lens, 2 / vw, -2 / vh, x, y); gl.uniform1f(U.flen, s * DIST * zoom);
   gl.uniform2f(U.px, canvas.width, canvas.height); 
   for (const p of parts) {
-    const book = p.name === 'books' || p.name === 'red';
-    if (p.name === 'red' && about.up) continue;                     // it has left the table
+    const book = shining?.look.includes(p.name);
+    if (p.name === 'red' && about.up || p.name.startsWith('note') && notes.away) continue;      // it has left the table, or the sofa
     gl.uniform1f(U.dim, book ? dim * (1 - glow) : dim);
     if (p.wall > 1) gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniform4fv(U.box, p.box); gl.uniform1f(U.wall, p.wall);
@@ -187,17 +189,24 @@ const frames = [...document.querySelectorAll('#list .frame')].map(b => {
 addEventListener('pointerdown', () => document.documentElement.classList.add('pointer'), true);
 addEventListener('keydown', e => { if (!['Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) document.documentElement.classList.remove('pointer'); }, true);
 const stack = document.createElement('button');
-stack.type = 'button'; stack.className = 'f stack'; stack.ariaLabel = 'About us: open the book'; stack.ariaHasPopup = 'dialog';
+stack.type = 'button'; stack.className = 'f prop stack'; stack.ariaLabel = 'About us: open the book'; stack.ariaHasPopup = 'dialog';
 stack.innerHTML = '<span aria-hidden="true">About us</span>';
-stack.d = { x: 1640, y: 0, w: 300, h: 0 };                       // roughly where they sit against the wall, for turning to them
+stack.look = ['books', 'red']; stack.d = { x: 1640, y: 0, w: 300, h: 0 };                       // roughly where they sit against the wall, for turning to them
 faces.push([stack, ` ${at(1088, 1723, 1531)} rotateY(17.2deg)`]);
 $('pics').append(stack); frames.push(stack);
+// the notebook on the sofa: a pane standing along its near edge
+const note = document.createElement('button');
+note.type = 'button'; note.className = 'f prop note'; note.ariaLabel = 'How we work: open the notebook'; note.ariaHasPopup = 'dialog';
+note.innerHTML = '<span aria-hidden="true">How we work</span>';
+note.look = ['note']; note.d = { x: 2462, y: 0, w: 342, h: 0, down: .85 };              // well in front of the wall, so turn further for it, and look down
+faces.push([note, ` ${at(2042, 1782, 1398)} rotateY(-14deg)`]);
+$('pics').append(note); frames.push(note);
 
 /* ---------- the camera ---------- */
 let vw, vh, s, half, roam, drawn = '', dim = 0, glow = 0;           // s: screen pixels per room unit at the wall
 let mx = 0, my = 0;                                   // where the pointer (or a drag, or the keys) asks to look, -1 to 1
 let on = null, touch = false, pinned = false, drag = null, swallow = false, px = -1, py = -1;
-let want = null, wantAt = 0, last = 0;
+let want = null, wantAt = 0, last = 0, shining = null;      // shining: the magazine or the notebook, while it is pointed at
 const cur = { x: 0, y: 0 }, focus = { x: 0, y: 0 }, shift = { x: 0, y: 0 };
 const spread = () => 370 + Math.max(0, (3100 * s - vw) / 2 / s);   // how far to walk sideways, more on narrow screens
 const FREE = matchMedia('(hover: none)').matches, TALL = FREE ? 560 : 420;   // and how far up and down: a finger or a phone gets to see ceiling and floor
@@ -214,19 +223,41 @@ function size() {
   for (const e of [$('pics'), $('top')]) e.style.perspective = s * DIST + 'px';
   if (on) { const b = on, p = pinned; close(); open(b, p); for (const a of $('top').getAnimations({ subtree: true })) a.finish(); }   // the same card, moved: no need to play it again
 }
+// Two fingers pull the room a little closer or push it a little away. It gives less the further you go, never passes NEAR or FAR, and springs back on letting go.
+const NEAR = 1.22, FAR = .94, fingers = new Map();
+const lens = { z: 1, x: 0, y: 0, vz: 0, vx: 0, vy: 0, fx: 0, fy: 0 };   // how close, how far slid, how fast each is changing, and the spot between the fingers
+let pinch = null;
+const give = (v, most) => most * (1 - Math.exp(-v / most));
+function spread2() { const [a, b] = [...fingers.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 - vw / 2, y: (a.y + b.y) / 2 - vh / 2 }; }
+function stretch(dt) {
+  const to = { z: 1, x: 0, y: 0 };
+  if (pinch) {
+    const n = spread2(), r = n.d / pinch.d, pull = (v, m) => Math.sign(v) * give(Math.abs(v) * .5, m);
+    to.z = r > 1 ? 1 + give((r - 1) * .5, NEAR - 1) : 1 - give((1 - r) * .3, 1 - FAR);
+    to.x = pull(n.x - pinch.x, 24); to.y = pull(n.y - pinch.y, 24);
+  }
+  for (const k of ['z', 'x', 'y']) {
+    const v = 'v' + k, far = lens[k] - to[k], small = k === 'z' ? .0004 : .05;
+    if (pinch || calm) { lens[k] -= far * (1 - Math.exp(-dt / 35)); lens[v] = 0; }
+    else { lens[v] += (-190 * far - 17 * lens[v]) * dt / 1000; lens[k] += lens[v] * dt / 1000; }
+    if (!pinch && Math.abs(lens[k] - to[k]) < small && Math.abs(lens[v]) < small * 20) { lens[k] = to[k]; lens[v] = 0; }
+  }
+}
+
 // Looking around turns the camera a little and slides the picture, the way a shift lens does
 function pose(draw = true) {                                 // draw = false: only lay out the card and frames, to measure them
   const e = eye(), yaw = SHOT.yaw + cur.x * SWING.x, pitch = SHOT.pitch + cur.y * SWING.y, x = (CX - e.x) * s, y = (CY - e.y) * s;
-  const key = [yaw, pitch, x, y, dim, glow, about.time].map(n => n.toFixed(3)).join();
+  const near = draw ? lens.z : 1, slid = (v, f, by) => draw ? (v - f) * near + f + by : v, X = slid(x, lens.fx, lens.x), Y = slid(y, lens.fy, lens.y);
+  const key = [yaw, pitch, X, Y, near, dim, glow, about.time, notes.time].map(n => n.toFixed(3)).join();
   if (key === drawn) return;
   drawn = key;
   const t = `rotateX(${-pitch}deg) rotateY(${yaw}deg) scale3d(${s},${s},${s}) translate3d(${-CX}px,${-CY}px,0)`;
-  for (const n of ['pics', 'top']) $(n).style.transform = `translate(${x}px,${y}px)`;
+  for (const n of ['pics', 'top']) $(n).style.transform = `translate(${X}px,${Y}px)` + (near === 1 ? '' : ` scale(${near})`);
   for (const [f, own] of faces) f.style.transform = t + own;
   for (const c of [card, ghost]) if (c?.own) c.style.transform = t + c.own;
   if (!draw) return;
-  const t3 = turn(yaw, pitch), c = about.pose({ turn: t3, x, y, s, vw, vh, CX, CY, DIST }), z = c.zoom;
-  paint(t3, (x - c.x) * z + c.x, (y - c.y) * z + c.y, z);          // closing in on the books
+  const t3 = turn(yaw, pitch), c = (notes.up ? notes : about).pose({ turn: t3, x, y, s, vw, vh, CX, CY, DIST }), z = c.zoom;
+  paint(t3, z === 1 ? X : (x - c.x) * z + c.x, z === 1 ? Y : (y - c.y) * z + c.y, z * (z === 1 ? near : 1));          // closing in on the books
 }
 
 /* ---------- opening a project ---------- */
@@ -270,12 +301,12 @@ function open(b, pin = false) {
   if (on === b) { pinned = pinned || pin; return; }
   for (const a of unfolding) a.cancel();
   unfolding = [];
-  if (on) { if (on !== stack) leave(); on.classList.remove('on'); }
-  if (b === stack) {                                          // the books only light up; a click opens them
+  if (on) { if (!on.book) leave(); on.classList.remove('on'); }
+  if (b.book) {                                               // these only light up; a click opens them
     on = b; pinned = pin; want = null; b.classList.add('on');
     card.classList.remove('show', 'hold'); card.inert = true; focus.x = focus.y = 0; held.x = px; held.y = py;
     gl.uniform4f(U.open, 1e5, 1e5, 1e5, 1e5);
-    view.classList.add('lit'); hint.classList.add('gone'); about.warm();
+    view.classList.add('lit'); hint.classList.add('gone'); b.book.warm();
     return;
   }
   const d = b.d, k = 1 / s;
@@ -326,7 +357,7 @@ function open(b, pin = false) {
 function close() {
   if (!on) return;
   if (card.contains(document.activeElement)) { quiet = true; on.focus({ preventScroll: true }); quiet = false; }
-  if (on !== stack) leave();
+  if (!on.book) leave();
   on.classList.remove('on'); view.classList.remove('lit'); card.classList.remove('show', 'hold'); card.inert = true;
   on = want = null; pinned = false; focus.x = focus.y = 0;
 }
@@ -338,11 +369,11 @@ const toCard = () => { const r = card.getBoundingClientRect(); return Math.hypot
 
 // what the mouse is resting on; short waits keep things calm while crossing frames
 function look(now) {
-  if (about.open || touch || pinned || drag || px < 0 || !root.classList.contains('in')) return;
+  if (reading() || touch || pinned || drag || px < 0 || !root.classList.contains('in')) return;
   if (on && px === held.x && py === held.y) { want = null; return; }   // the room may glide on under a resting pointer: that isn't leaving
   const hit = document.elementFromPoint(px, py);
   let over = hit?.closest('#card') ? on : hit?.closest('.f') || null;
-  if (!over && on && beside(on, on === stack ? 8 : 28)) over = on;
+  if (!over && on && beside(on, on.book ? 8 : 28)) over = on;
   if (over === on) { want = null; near = toCard(); return; }
   if (on && card.classList.contains('hold')) {                // heading for the card's links: don't switch on the way
     const gap = toCard();
@@ -360,37 +391,42 @@ function tick(now) {
   const q = drag?.moved ? 1 - Math.exp(-dt / 70) : k;          // stay close under a finger, glide otherwise
   cur.x += (mx - cur.x) * q; cur.y += (my - cur.y) * q;
   shift.x += (focus.x - shift.x) * k; shift.y += (focus.y - shift.y) * k;
-  about.tick(dt);
-  const to = on || about.open ? 1 : 0, lit = on === stack && !about.open ? 1 : 0;
-  glow = lit || (about.up ? 0 : glow * Math.exp(-dt / 110) * (dim > .004));
+  stretch(dt); about.tick(dt); notes.tick(dt);
+  const to = on || reading() ? 1 : 0, lit = on?.book && !reading() ? 1 : 0;
+  if (lit) shining = on;
+  glow = lit || (notes.up && !notes.away ? 1 : about.up || notes.up ? 0 : glow * Math.exp(-dt / 110) * (dim > .004));
   dim = Math.abs(to - dim) < .004 ? to : dim + (to - dim) * (1 - Math.exp(-dt / (calm ? 1 : 110)));
   look(now); pose();
   requestAnimationFrame(tick);
 }
 
-/* ---------- the book on the table ---------- */
-const about = makeAbout(calm, () => {                          // called once it is back on the stack
+/* ---------- the magazine and the notebook ---------- */
+const landed = b => () => {                                    // called once it is back in its place
   view.inert = false; document.querySelector('.plates').inert = false;
-  quiet = true; stack.focus({ preventScroll: true }); quiet = false;
-});
-function read() {
-  close(); drag = null; mx = cur.x; my = cur.y;                // hold the room still from here
+  quiet = true; b.focus({ preventScroll: true }); quiet = false;
+};
+const about = stack.book = makeAbout(calm, landed(stack)), notes = note.book = makeNotes(calm, landed(note));
+const reading = () => about.open || notes.open;
+function read(book) {
+  if (about.up || notes.up) return;                            // one is still on its way back
+  close(); drag = pinch = null; fingers.clear(); Object.assign(lens, { z: 1, x: 0, y: 0, vz: 0, vx: 0, vy: 0 }); mx = cur.x; my = cur.y;                // hold the room still from here
   gl.uniform4f(U.open, 1e5, 1e5, 1e5, 1e5);                   // no frame stays lit
   view.inert = true; document.querySelector('.plates').inert = true;
-  about.start();
+  book.start();
 }
 
 /* ---------- pointer, touch, keys ---------- */
 const PULL = 2, FLICK = 260;                                 // the room moves twice as far as the finger; and how long a swipe carries on, in ms
 const drags = e => e.pointerType !== 'mouse' || calm;         // with reduced motion the mouse drags instead of steering
 addEventListener('pointermove', e => {
-  if (about.open) return;
+  if (reading()) return;
   if (e.pointerType === 'mouse') {
     px = e.clientX; py = e.clientY;
     touch = pinned = false;
     if (!calm) { mx = px / vw * 2 - 1; my = py / vh * 2 - 1; }
   }
-  if (!drag || e.pointerId !== drag.id) return;
+  if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch || !drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!drag.moved) {
     if (Math.hypot(dx, dy) < 8) return;
@@ -404,18 +440,32 @@ addEventListener('pointermove', e => {
 view.addEventListener('pointerdown', e => {
   swallow = false;
   if (e.pointerType !== 'mouse') touch = true;
+  if (e.pointerType === 'touch') {
+    if (e.isPrimary) { fingers.clear(); pinch = null; }        // a fresh touch: forget any finger whose lift was never reported
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size > 1) {
+      if (fingers.size === 2) {
+        pinch = spread2(); drag = null; mx = cur.x; my = cur.y; hint.classList.add('gone');
+        if (lens.z === 1) { lens.fx = pinch.x; lens.fy = pinch.y; }
+      }
+      swallow = true; return;
+    }
+  }
   if (!drags(e) || e.target.closest('#card')) return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, mx, my, moved: false, lx: e.clientX, ly: e.clientY, t: e.timeStamp, vx: 0, vy: 0 };
 });
+const lift = e => { if (fingers.delete(e.pointerId) && fingers.size < 2) pinch = null; };
 addEventListener('pointerup', e => {
+  const two = !!pinch || swallow && !drag; lift(e);
   if (drag?.moved && !calm && e.timeStamp - drag.t < 80) {     // let go mid-swipe and the room carries on a little
     mx = clamp(mx - drag.vx * FLICK / (half * s), -1, 1); my = lookY(my - drag.vy * FLICK / (TALL * s));
   }
-  swallow = !!drag?.moved; drag = null; });
-addEventListener('pointercancel', () => { drag = null; });
+  swallow = two || !!drag?.moved; drag = null; });
+addEventListener('pointercancel', e => { lift(e); drag = null; });
+for (const n of ['gesturestart', 'gesturechange']) view.addEventListener(n, e => e.preventDefault());      // iPhones: the room zooms, not the page
 document.documentElement.addEventListener('pointerleave', () => {
   px = -1;
-  if (touch || pinned || about.open) return;
+  if (touch || pinned || reading()) return;
   close(); if (!calm) mx = my = 0;
 });
 view.addEventListener('dragstart', e => e.preventDefault());
@@ -424,7 +474,7 @@ view.addEventListener('click', e => {
   if (e.target.closest('#card')) return;
   const b = e.target.closest('.f');
   if (!b) { close(); return; }
-  if (b === stack) { read(); return; }
+  if (b.book) { read(b.book); return; }
   if (touch && e.detail && on !== b) { e.preventDefault(); open(b, true); return; }   // first tap opens the card, second follows the link
   if (!b.href) open(b);
 });
@@ -435,17 +485,17 @@ for (const b of frames) b.addEventListener('focus', () => {
   if (quiet || !b.matches(':focus-visible')) return;
   px = -1;
   if (on !== b) close();
-  mx = clamp((b.d.x + b.d.w / 2 - VX) / 1250, -1, 1); my = 0;
+  mx = clamp((b.d.x + b.d.w / 2 - VX) / 1250, -1, 1); my = lookY(b.d.down || 0);
   cur.x = mx; cur.y = my;
   open(b, true);
 });
 addEventListener('keydown', e => {
-  if (about.open) return;                                     // book.js has the keys
+  if (reading()) return;                                     // book.js has the keys
   const step = { ArrowLeft: [-.3, 0], ArrowRight: [.3, 0], ArrowUp: [0, -.5], ArrowDown: [0, .5] }[e.key];
   if (step) { e.preventDefault(); close(); px = -1; hint.classList.add('gone'); mx = clamp(mx + step[0], -1, 1); my = clamp(my + step[1], -1, 1); }
   if (e.key === 'Escape') { close(); px = -1; }
   if (e.key !== 'Tab' || !on) return;
-  const links = on === stack ? [] : [...card.querySelectorAll('a')], i = links.indexOf(document.activeElement);
+  const links = on.book ? [] : [...card.querySelectorAll('a')], i = links.indexOf(document.activeElement);
   const go = t => { e.preventDefault(); t.focus({ preventScroll: true }); };
   if (document.activeElement === on && !e.shiftKey && links[0]) go(links[0]);
   else if (i === 0 && e.shiftKey) { quiet = true; go(on); quiet = false; }
@@ -465,7 +515,7 @@ const hand = matchMedia('(hover: none)').matches, tiltable = hand && !calm && 'D
 const TILT = { x: Math.sin(25 * Math.PI / 180), y: Math.sin(16 * Math.PI / 180) };   // how far to turn it to see from the middle to either end
 let was = null, tilted = 0, heldAt = null;
 function onTilt(e) {
-  if (about.open || e.beta === null || e.gamma === null) return;
+  if (reading() || e.beta === null || e.gamma === null) return;
   const r = Math.PI / 180, a = (e.alpha || 0) * r, b = e.beta * r, g = e.gamma * r, o = (screen.orientation?.angle ?? window.orientation ?? 0) * r;
   const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g), cO = Math.cos(o), sO = Math.sin(o);
   const X = [cA * cG - sA * sB * sG, sA * cG + cA * sB * sG, -cB * sG], Y = [-cB * sA, cA * cB, sB];      // the phone's own right and top, in the world
@@ -475,7 +525,7 @@ function onTilt(e) {
   };
   const p = was, dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
   was = now;
-  if (!p || p.o !== o || now.t - p.t > 500 || drag || !root.classList.contains('in')) return;
+  if (!p || p.o !== o || now.t - p.t > 500 || drag || pinch || !root.classList.contains('in')) return;
   const dx = dot(p.right, now.back), dy = -dot(p.up, now.back);
   if (Math.hypot(dx, dy) > .4) return;                         // a jump in the reading, not a movement
   let x = clamp(mx + dx / TILT.x, -1, 1), y = lookY(my + dy / TILT.y);
